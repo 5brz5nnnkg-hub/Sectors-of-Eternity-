@@ -1950,7 +1950,7 @@ function ec124CombatStats(p){
   armor:Math.round((ship('armor')+defense('armor')*(1+(p.bunker||0)*.01))*ab)
  };
 }
-function fleetPower(p,attack=false,owner=p.owner){const t=techOf(owner),wb=1+(t.weapons||0)*.10,sb=1+(t.shields||0)*.10,ab=1+(t.armor||0)*.10;const atk=SHIPS.reduce((n,s)=>n+(p[s.key]||0)*s.power,0),shields=SHIPS.reduce((n,s)=>n+(p[s.key]||0)*s.shield,0),armor=SHIPS.reduce((n,s)=>n+(p[s.key]||0)*s.armor,0);if(attack)return Math.round(atk*wb);const gb=1+(p.shieldGen||0)*.01;const fb=1+(p.fort||0)*.01;const bb=1+(p.bunker||0)*.01;const da=DEFENSE.reduce((n,d)=>n+(p[d.key]||0)*d.attack,0),ds=DEFENSE.reduce((n,d)=>n+(p[d.key]||0)*d.shield,0),dh=DEFENSE.reduce((n,d)=>n+(p[d.key]||0)*d.armor,0);return Math.round((atk+da*fb)*wb*.48+(shields+ds*gb)*sb*.34+(armor+dh*bb)*ab*.30)}function techOf(owner){return owner===0?state.tech:(state.aiTech?.[owner]||{weapons:0,engines:0,economy:0,shields:0,armor:0,resources:0,colonization:0})}function colonyLimit(owner){if(owner===0&&soe438Done())return Infinity;return 2+3*(techOf(owner).colonization||0)}function ownCount(owner){return state.planets.filter(p=>p.owner===owner).length}function soeFormatCombatNumber(value){if(typeof value!=='number'||!Number.isFinite(value))return value;const n=Math.round(value);if(Math.abs(n)>=1000000)return (n/1000000).toLocaleString('de-DE',{maximumFractionDigits:2})+' Mio.';return n.toLocaleString('de-DE');}
+function fleetPower(p,attack=false,owner=p.owner){const t=techOf(owner),wb=1+(t.weapons||0)*.10,sb=1+(t.shields||0)*.10,ab=1+(t.armor||0)*.10;const atk=SHIPS.reduce((n,s)=>n+(p[s.key]||0)*s.power,0),shields=SHIPS.reduce((n,s)=>n+(p[s.key]||0)*s.shield,0),armor=SHIPS.reduce((n,s)=>n+(p[s.key]||0)*s.armor,0);if(attack)return Math.round(atk*wb);const gb=1+(p.shieldGen||0)*.01;const fb=1+(p.fort||0)*.01;const bb=1+(p.bunker||0)*.01;const da=DEFENSE.reduce((n,d)=>n+(p[d.key]||0)*d.attack,0),ds=DEFENSE.reduce((n,d)=>n+(p[d.key]||0)*d.shield,0),dh=DEFENSE.reduce((n,d)=>n+(p[d.key]||0)*d.armor,0);return Math.round((atk+da*fb)*wb*.48+(shields+ds*gb)*sb*.34+(armor+dh*bb)*ab*.30)}function techOf(owner){return owner===0?state.tech:(state.aiTech?.[owner]||{weapons:0,engines:0,economy:0,shields:0,armor:0,resources:0,colonization:0})}function colonyLimit(owner){if(owner===0&&soe438Done())return Infinity;return 2+5*(techOf(owner).colonization||0)}function ownCount(owner){return state.planets.filter(p=>p.owner===owner).length}function soeFormatCombatNumber(value){if(typeof value!=='number'||!Number.isFinite(value))return value;const n=Math.round(value);if(Math.abs(n)>=1000000)return (n/1000000).toLocaleString('de-DE',{maximumFractionDigits:2})+' Mio.';return n.toLocaleString('de-DE');}
 const SOE426_TYPES=['Metallplanet','Kristallplanet','Neutrinoplanet','Energieplanet','Quantenplanet'];
 const SOE426_KEYS=['mine','crystal','deutMine','power','zeroReactor'];
 const SOE426_RES=['Metall','Trinium','Neutrino','Energie','Quantenenergie'];
@@ -2618,7 +2618,7 @@ const researchItems=[
  ['subspace','◉','Subraumtechnologie','+1 Galaxie Scanradius je Richtung und Stufe · Hauptplanet als Ausgangspunkt'],
  ['autoAusbau','⚙','Neuronale Bautechnologie','+1 Planet und +5 Zielstufen je Forschungsstufe'],
  ['economy','📈','Ökonomie','+5 % Metall, Trinium und Neutrino, +3 % Energie je Stufe'],
- ['colonization','🪐','Planetensiedlung','+3 zusätzliche Planeten je Stufe (für alle Imperien)'],
+ ['colonization','🪐','Planetensiedlung','+5 zusätzliche Planeten je Stufe (für alle Imperien)'],
  ['deepSensors','🔭','Tiefensensoren','Ab Techstation Stufe 20 · 1 Galaxie je Stufe gleichzeitig · 5 Min. + 1 Min. je weiterer Stufe · Nutzung: 100.000 Energie']
 ];
 // Forschungsreihenfolge bleibt auch bei laufenden Aufträgen unverändert.
@@ -4924,7 +4924,7 @@ body.soe149-lock #soe154Attack .a154-list{margin-top:0!important;min-height:0!im
  autopilot:{name:'Autopilot',items:[['Navigation','Ein zusätzliches Zwischenziel je Stufe'],['Route','Eigene, direkt verbundene Planeten automatisch anfliegen']]},
  subspace:{name:'Subraumtechnologie',items:[['Scanradius','Grundradius ±1 Galaxie; je Stufe +1 in beide Richtungen'],['Ausgangspunkt','Ausschließlich der Hauptplanet'],['Voraussetzungen','Techstation Stufe 25 und Tiefensensoren Stufe 1']]},
  economy:{name:'Ökonomie',items:[['Rohstoffproduktion','+5 % pro Forschungsstufe für Metall, Trinium und Neutrino'],['Energieproduktion','+3 % pro Forschungsstufe']]},
- colonization:{name:'Planetensiedlung',items:[['Planetenlimit','3 zusätzliche Planeten pro Forschungsstufe'],['Imperiumsweite Wirkung','Das Limit gilt für alle Planeten deines Imperiums']]},
+ colonization:{name:'Planetensiedlung',items:[['Planetenlimit','5 zusätzliche Planeten pro Forschungsstufe'],['Imperiumsweite Wirkung','Das Limit gilt für alle Planeten deines Imperiums']]},
  deepSensors:{name:'Tiefensensoren',items:[['Aufklärung','Eine Galaxie je Forschungsstufe gleichzeitig (max. 100)'],['Dauer','5 Minuten Grunddauer, +1 Minute je weiterer Stufe'],['Voraussetzung','Techstation Stufe 20'],['Forschungskosten','Metall, Trinium, Neutrino und Energie'],['Aktivierung','100.000 Energie']]}
  };
  function line(title,value){
@@ -4949,7 +4949,7 @@ body.soe149-lock #soe154Attack .a154-list{margin-top:0!important;min-height:0!im
    const summary=line('Aktuelle Planetensiedlung',used+' / '+(soe438Done()?'∞':limit)+' Planeten besetzt');
    const number=document.createElement('div');number.className='soe-rm-stat';number.textContent=soe438Done()?'Unendliche Expedition aktiv: kein Planetenlimit':free+' weitere Planeten können besetzt werden';
    summary.append(number);list.append(summary);
-   if(!soe438Done())list.append(line('Nächste Forschungsstufe (Stufe '+(level+1)+')','Neues Limit: '+(limit+3)+' Planeten · '+(free+3)+' freie Plätze bei unverändertem Besitz'));
+   if(!soe438Done())list.append(line('Nächste Forschungsstufe (Stufe '+(level+1)+')','Neues Limit: '+(limit+5)+' Planeten · '+(Math.max(0,limit+5-used))+' freie Plätze bei unverändertem Besitz'));
   }
   for(const [heading,value] of data.items)if(!heading.startsWith('Voraussetzung'))list.append(line(heading,value));
 
