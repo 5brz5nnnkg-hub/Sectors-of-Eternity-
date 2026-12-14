@@ -5316,10 +5316,10 @@ function soeReqList(rows){return '<div class="soeReqList"><b>Bauvoraussetzungen<
 function soeMegaReq(expedition){const p=state.planets[0];return [['Techstation',p.techStation,40],['Arkreaktor',p.arkReactor,30],['Arktower',p.starkTower,25],...(expedition?[['Arksphäre',soe416Project().phase,5,'Bauphase'],['Quantennexus',soe434Project().phase,5,'Bauphase'],['Singularitätsreaktor',soe437Project().phase,5,'Bauphase']]:[])];}
 </script><script>
 function soe460HyperTestGrant(){
- if(state.soe460HyperTestGranted)return;
- state.soe460HyperTestGranted=true;
- for(const [key,,field] of SOE_STORE_ITEMS){state.planets[0][key]=Math.max(18,soeStoreLevel(key));state[field]=10000000000;}
- state.chronomatter=10000000000;
+ if(state.soe460HyperTest100BGranted)return;
+ state.soe460HyperTest100BGranted=true;
+ for(const [key,,field] of SOE_STORE_ITEMS){state.planets[0][key]=Math.max(21,soeStoreLevel(key));state[field]=100000000000;}
+ state.chronomatter=100000000000;
  state.tech.hypergate=Math.max(1,Number(state.tech.hypergate)||0);
  save();
 }
