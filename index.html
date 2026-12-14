@@ -2684,11 +2684,11 @@ if(tab==='war'){
   html+='<p class="hint">Wähle einen eigenen Planeten auf der Sternenkarte. Von diesem Planeten aus kannst du Angriffe starten und Flotten verlegen.</p>';
  }else{
   const friendly=nearby.filter(i=>state.planets[i].owner===0);
-  const hyperMode=soe402WarOpen==='hyper'; const enemies=(hyperMode?state.planets.map((p,i)=>i).filter(i=>soe339Target(selected,i)&&techUnlocked('hypergate')&&soe339Ready()):nearby.filter(i=>!soe339Target(selected,i))).filter(i=>state.planets[i].owner!==0);
+  const hyperMode=soe402WarOpen==='hyper'; const enemies=(hyperMode?state.planets.map((p,i)=>i).filter(i=>soe339Target(selected,i)&&soe460HyperUseUnlocked()&&soe339Ready()):nearby.filter(i=>!soe339Target(selected,i))).filter(i=>state.planets[i].owner!==0);
   html+='<section class="soe-war-attack" data-war-panel="'+(hyperMode?'hyper':'attack')+'" '+(hyperMode||soe402WarOpen==='attack'?'':'hidden')+'><h3>'+(hyperMode?'◎ Hyperraumtor von ':'⚔ Angriff von ')+''+p.name+'</h3>';
   const activeAttackBases=soeActiveAttackBases();
   const otherBaseLocked=!soeCanAttackFrom(selected);
-  if(hyperMode&&(selected!==0||!techUnlocked('hypergate')||!(state.tech.hypergate>0)||!soe339Ready())){html+='<p class="hint">Hyperraumtor benötigt den Hauptplaneten, abgeschlossene Forschung und eine abgelaufene Abklingzeit (24 Stunden).</p>';}else if(otherBaseLocked){
+  if(hyperMode&&(selected!==0||!soe460HyperUseUnlocked()||!(state.tech.hypergate>0)||!soe339Ready())){html+='<p class="hint">Hyperraumtor benötigt den Hauptplaneten, abgeschlossene Forschung und eine abgelaufene Abklingzeit (24 Stunden).</p>';}else if(otherBaseLocked){
    html+='<p class="hint" style="color:#ffd18b">🔒 Angriffe von '+escapeHTML(p.name)+' sind vorübergehend gesperrt. Aktive Angriffsbasen: <strong>'+escapeHTML(activeAttackBases.map(i=>state.planets[i]?.name||'Unbekannt').join(', '))+'</strong>. Alle verfügbaren Angriffsbasen sind belegt. '+soeAttackBaseLimit()+' Angriffsbasen sind gleichzeitig möglich.</p>';
   }else if(enemies.length&&shipCount(p)>1){
    const target=enemies.includes(soeAttackTargetBySource.get(selected))?soeAttackTargetBySource.get(selected):enemies[0];
@@ -2903,6 +2903,7 @@ function soeMaxQueue(action){
  else toast('Keine weiteren Aufträge möglich (Rohstoffe, Voraussetzungen oder Warteschlange).');
 }
 function soe339Distance(a,b){const d=Math.abs(a-b);return Math.min(d,GALAXY_COUNT-d)}
+function soe460HyperUseUnlocked(){return (state.tech.hypergate||0)>0&&(state.soe460HyperTestGranted||techUnlocked('hypergate'));}
 function soe339Target(from,to){return from===0&&isGate(to)&&galaxyOf(to)!==galaxyOf(0)&&(state.tech.hypergate||0)>0&&soe339Distance(galaxyOf(to),galaxyOf(0))<=1+state.tech.hypergate;}
 function soe339Cost(fleet){return {neutrino:0,zero:2500000,energy:5000000+Math.ceil(SHIPS.reduce((n,u)=>n+(Number(fleet[u.key])||0)*u.fuel,0)*0.2)}}
 function soe339Ready(){return Date.now()>=(Number(state.hypergateLast)||0)+86400000;}
@@ -3114,7 +3115,7 @@ function soeBattleSalvage(attacking,defending,result,owner,defenderOwner){
  if(wallet){const old={};for(const k of Object.keys(reward)){old[k]=Number(wallet[k])||0;wallet[k]=old[k]+reward[k];}if(winner===0)soeClampResources();for(const k of Object.keys(reward))credited[k]=Math.max(0,Math.floor(wallet[k]-old[k]+1e-7));}
  return {winner,reward,credited};
 }
-function attack(from,to,owner,chosenFleet=null,bypassDelay=false,hyper=false){hyper=hyper||(!bypassDelay&&owner===0&&soe339Target(from,to));if(!bypassDelay&&hyper&&(!soe339Target(from,to)||!soe339Ready()||!techUnlocked('hypergate'))){toast('Hyperraumtor gesperrt oder Abklingzeit aktiv.');return false;}if(!bypassDelay&&owner!==0&&!soe364CanAttack(owner,from))return false;
+function attack(from,to,owner,chosenFleet=null,bypassDelay=false,hyper=false){hyper=hyper||(!bypassDelay&&owner===0&&soe339Target(from,to));if(!bypassDelay&&hyper&&(!soe339Target(from,to)||!soe339Ready()||!soe460HyperUseUnlocked())){toast('Hyperraumtor gesperrt oder Abklingzeit aktiv.');return false;}if(!bypassDelay&&owner!==0&&!soe364CanAttack(owner,from))return false;
 if(!bypassDelay&&owner===0){
  if(!soeCanAttackFrom(from)){
   toast('⚔ Angriff gesperrt: Alle '+soeAttackBaseLimit()+' Angriffsbasen sind belegt.');
@@ -3249,7 +3250,7 @@ let soe385Production=null;let soe384Worker=null,soe384Pending=null,soe384Ready=n
 function soe384Prepare(){if(soe384Disabled||soe384Pending||!state?.planets)return;try{if(!soe384Worker){const url=URL.createObjectURL(new Blob([soe444PlanetYield.toString(),";self.onmessage=e=>{const eData=e.data;const {id,owners,size,count,gate}=eData;const result=[];for(let g=0;g<count;g++){let owner=null,complete=true,n=0;for(let i=g*size;i<(g+1)*size;i++){if(i%size===gate)continue;const o=owners[i];if(!Number.isInteger(o)||o<0||o===3||(owner!==null&&owner!==o)){complete=false;break;}owner=o;n++;}if(complete&&n>0)result.push([g,owner]);}const start=performance.now();const totals=[0,0,0,0,0],full=new Map(result);for(const [i,m,c,e,d,z,type,terra] of eData.worlds){const bonus=i%size!==gate&&full.get(Math.floor(i/size))===0?1.1:1;const values=soe444PlanetYield(m,c,e,d,z,eData.economy,bonus,type,terra);for(let j=0;j<5;j++)totals[j]+=values[j];}self.postMessage({id,result,totals,ms:performance.now()-start});};"],{type:'text/javascript'}));try{soe384Worker=new Worker(url)}finally{URL.revokeObjectURL(url)}soe384Worker.onmessage=e=>{const p=soe384Pending;if(!p||e.data.id!==p.id)return;soe384Pending=null;soe384Ready={...p,result:e.data.result};soe385Production={...p,totals:e.data.totals};soe385Metric("Worker Produktion",e.data.ms);soe385Metric("Worker Antwortzeit",performance.now()-p.started);};soe384Worker.onerror=()=>{soe384Disabled=true;soe384Pending=null;soe384Ready=null;soe384Worker?.terminate();soe384Worker=null;};}const owners=state.planets.map(p=>p?.owner);const id=++soe384Id;const worlds=soe385Worlds(),economy=state.tech.economy;soe384Pending={id,owners,world:state,worlds,economy,started:performance.now()};soe384Worker.postMessage({id,owners,size:GALAXY_SIZE,count:GALAXY_COUNT,gate:GATE_LOCAL,worlds,economy});}catch(e){soe384Disabled=true;soe384Pending=null;soe384Ready=null;soe384Worker?.terminate();soe384Worker=null;}}
 function soe384GalaxyOwners(){const r=soe384Ready;soe384Ready=null;if(r&&r.world===state&&r.owners.length===state.planets.length&&state.planets.every((p,i)=>p?.owner===r.owners[i]))return new Map(r.result);return soeFullGalaxyOwners();}
 function soe377Round(){state.realtimeMinutes-=1;state.turn++;const galaxyOwners=soe384GalaxyOwners();for(const owner of SOE_AI_IDS){soeAIProduce(owner,galaxyOwners);aiTurn(owner)}}
-function realtimeStep(){if(!state||ownCount(0)===0)return;soe460TestMigration();const now=Date.now();const last=Number(state.lastRealtimeAt)||now;soe369NeutralGrowth(now);const delta=Math.max(0,Math.min(now-last,30*86400000));if(delta>0){const [m,c,e,d,z]=production();const q=state.arkMegaProject;const extra=q?.phase===9&&q.endAt>0&&q.endAt<=now?Math.max(0,now-Math.max(now-delta,q.endAt))/60000*.25:0;const factor=delta/60000+extra;state.metal+=m*factor;state.crystal+=c*factor;state.energy+=e*factor;state.deuterium+=d*factor;state.zeroEnergy=(Number(state.zeroEnergy)||0)+z*factor;soeClampResources();state.lastRealtimeAt=now;state.realtimeMinutes=(state.realtimeMinutes||0)+factor;state.realtimeMinutes=Math.min(state.realtimeMinutes,600);soe377Schedule()}const nexusFinished=soe434Finish(now);soe437Finish(now);const genesisFinished=soe438Finish(now);const megaFinished=soe416Finish(now)||genesisFinished;if(nexusFinished){save();render();}processQueues();processPendingAttacks();soe426Run(now);novaProcess(now);if(megaFinished){save();if(tab==='research')renderTab();}if((!state._soeAutoSaveAt||now-state._soeAutoSaveAt>=5000)&&now-soe383AutoAttempt>=5000){soe383AutoAttempt=now;save()}if(tab==='ranking'&&now-soe376RankAt>=5000){soe376RankAt=now;const body=document.querySelector('.soe-ranking-cards');if(body){const rows=soeRankingRows();if(body.innerHTML!==rows)body.innerHTML=rows;}}}
+function realtimeStep(){if(!state||ownCount(0)===0)return;soe460TestMigration();soe460HyperTestGrant();const now=Date.now();const last=Number(state.lastRealtimeAt)||now;soe369NeutralGrowth(now);const delta=Math.max(0,Math.min(now-last,30*86400000));if(delta>0){const [m,c,e,d,z]=production();const q=state.arkMegaProject;const extra=q?.phase===9&&q.endAt>0&&q.endAt<=now?Math.max(0,now-Math.max(now-delta,q.endAt))/60000*.25:0;const factor=delta/60000+extra;state.metal+=m*factor;state.crystal+=c*factor;state.energy+=e*factor;state.deuterium+=d*factor;state.zeroEnergy=(Number(state.zeroEnergy)||0)+z*factor;soeClampResources();state.lastRealtimeAt=now;state.realtimeMinutes=(state.realtimeMinutes||0)+factor;state.realtimeMinutes=Math.min(state.realtimeMinutes,600);soe377Schedule()}const nexusFinished=soe434Finish(now);soe437Finish(now);const genesisFinished=soe438Finish(now);const megaFinished=soe416Finish(now)||genesisFinished;if(nexusFinished){save();render();}processQueues();processPendingAttacks();soe426Run(now);novaProcess(now);if(megaFinished){save();if(tab==='research')renderTab();}if((!state._soeAutoSaveAt||now-state._soeAutoSaveAt>=5000)&&now-soe383AutoAttempt>=5000){soe383AutoAttempt=now;save()}if(tab==='ranking'&&now-soe376RankAt>=5000){soe376RankAt=now;const body=document.querySelector('.soe-ranking-cards');if(body){const rows=soeRankingRows();if(body.innerHTML!==rows)body.innerHTML=rows;}}}
 
 let soe376RankAt=0;
 function soe376Visible(q){return (q.owner??0)===0||q.planet===selected&&ec90Intel(selected)}
@@ -5314,6 +5315,14 @@ function soeReqList(rows){return '<div class="soeReqList"><b>Bauvoraussetzungen<
 
 function soeMegaReq(expedition){const p=state.planets[0];return [['Techstation',p.techStation,40],['Arkreaktor',p.arkReactor,30],['Arktower',p.starkTower,25],...(expedition?[['Arksphäre',soe416Project().phase,5,'Bauphase'],['Quantennexus',soe434Project().phase,5,'Bauphase'],['Singularitätsreaktor',soe437Project().phase,5,'Bauphase']]:[])];}
 </script><script>
+function soe460HyperTestGrant(){
+ if(state.soe460HyperTestGranted)return;
+ state.soe460HyperTestGranted=true;
+ for(const [key,,field] of SOE_STORE_ITEMS){state.planets[0][key]=Math.max(18,soeStoreLevel(key));state[field]=10000000000;}
+ state.chronomatter=10000000000;
+ state.tech.hypergate=Math.max(1,Number(state.tech.hypergate)||0);
+ save();
+}
 function soe460TestMigration(){
  if(state.soe460GalaxyBalanceMigration)return;
  state.soe460GalaxyBalanceMigration=true;
