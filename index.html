@@ -2155,7 +2155,7 @@ function renderMap(){
   const scanned=Number((state.scanExpiries||{})[activeGalaxy]||0)>Date.now();
   const known=ec90Intel(i),own=known?p.owner:3,chosen=selected===i;
   const path='M'+poly.map(v=>v[0].toFixed(2)+' '+v[1].toFixed(2)).join('L')+'Z';
-  out+=`<path data-planet="${i}" tabindex="0" role="button" aria-label="Gebiet ${esc(p.name)}" d="${path}" fill="${own===3?'#ffffff':COLORS[own]}" fill-opacity="${own===0&&p.terraformer?'1':own===3?'.38':'.47'}" stroke="#8baecc" stroke-opacity=".72" stroke-width="1.7" stroke-linejoin="round" style="cursor:pointer;transition:fill .2s"><title>${esc(p.name)} · ${esc(known?OWNERS[p.owner]:"Unbekannt")} · Gebiet anklicken</title></path>`;
+  out+=`<path data-planet="${i}" tabindex="0" role="button" aria-label="Gebiet ${esc(p.name)}" d="${path}" fill="${own===3?'#ffffff':COLORS[own]}" fill-opacity="${own===0&&p.terraformer?'1':own===3?'.38':'.47'}" stroke="#000000" stroke-opacity="1" stroke-width="1.7" stroke-linejoin="round" style="cursor:pointer;transition:fill .2s"><title>${esc(p.name)} · ${esc(known?OWNERS[p.owner]:"Unbekannt")} · Gebiet anklicken</title></path>`;
   // Combat status is shown as compact neutral icons at the planets, not as territory colors.
 
  }
