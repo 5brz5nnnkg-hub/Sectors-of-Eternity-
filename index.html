@@ -2722,8 +2722,8 @@ if(tab==='war'&&state.planets[selected]?.owner===0){
 }
 if(tab==='war'){
  const journeys=[
-  ...(state.pendingAttacks||[]).filter(q=>Number(q.endAt)>Date.now()&&(soe434Active()||q.owner===0||state.planets[q.to]?.owner===0)).map(q=>({...q,soeKind:'attack'})),
-  ...(state.flightQueue||[]).filter(q=>(soe434Active()||(q.owner??0)===0)&&Number(q.endAt)>Date.now()).map(q=>({...q,soeKind:'move'}))
+  ...(state.pendingAttacks||[]).filter(q=>Number(q.endAt)>Date.now()&&(Number(q.owner)===0||state.planets[q.to]?.owner===0)).map(q=>({...q,soeKind:'attack'})),
+  ...(state.flightQueue||[]).filter(q=>Number(q.owner??0)===0&&Number(q.endAt)>Date.now()).map(q=>({...q,soeKind:'move'}))
  ].sort((a,b)=>(Number(a.endAt)||Infinity)-(Number(b.endAt)||Infinity));
  let flightHtml='<section class="soe-flight-jobs"><strong>⏳ Laufende Angriffe und Flottenflüge ('+journeys.length+')</strong>';
  if(journeys.length){
