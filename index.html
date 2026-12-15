@@ -2750,7 +2750,7 @@ if(tab==='war'){
    const remaining=Math.max(0,Math.ceil((Number(q.endAt)-Date.now())/1000));
    const progress=Math.max(0,Math.min(100,(1-remaining/duration)*100));
    const heading=q.soeKind==='attack'?(q.owner===0?'⚔ Eigener Angriff':(q.hyper?'🌀 Hyperraumangriff':state.planets[q.to]?.owner===0?'🛡 Eingehender Angriff':'⚔ Gegnerischer Angriff')):(Number(q.owner||0)!==0?'🚀 Gegnerische Flottenverlegung':(q.hyper?'◎ Hyperraum-Verlegung':'🚀 Flottenverlegung'));
-   return '<div class="soe-flight-job '+(q.soeKind==='attack'&&q.owner!==0?'soe-flight-enemy':'soe-flight-own')+'"><div class="soe-flight-job-line"><span>'+heading+' · '+escapeHTML(state.planets[q.from]?.name||'Start')+' → '+escapeHTML(state.planets[q.to]?.name||'Ziel')+'</span><b>'+liveClock(q)+'</b></div><small>'+escapeHTML(fleetSummary(q.fleet||{}))+'</small><div class="ec-unit-progress"><span class="ec-live-track" data-end="'+q.endAt+'" data-duration="'+duration+'" style="width:'+progress+'%"></span></div>'+ (q.soeKind==='attack'&&q.owner===0?'<button type="button" class="danger" style="margin-top:8px" data-soe-cancel-flight="'+escapeHTML(String(q.id))+'">✕ Angriff abbrechen</button>':'')+'</div>';
+   return '<div class="soe-flight-job '+(q.soeKind==='attack'&&q.owner!==0?'soe-flight-enemy':'soe-flight-own')+'"><div class="soe-flight-job-line"><span>'+heading+' · '+escapeHTML(state.planets[q.from]?.name||'Start')+' → '+escapeHTML(state.planets[q.to]?.name||'Ziel')+(q.soeKind==='attack'&&state.planets[q.from]?.owner!==q.owner?' · Startplanet erobert':'')+'</span><b>'+liveClock(q)+'</b></div><small>'+escapeHTML(fleetSummary(q.fleet||{}))+'</small><div class="ec-unit-progress"><span class="ec-live-track" data-end="'+q.endAt+'" data-duration="'+duration+'" style="width:'+progress+'%"></span></div>'+ (q.soeKind==='attack'&&q.owner===0?'<button type="button" class="danger" style="margin-top:8px" data-soe-cancel-flight="'+escapeHTML(String(q.id))+'">✕ Angriff abbrechen</button>':'')+'</div>';
   }).join('');
  }else flightHtml+='<p class="hint">Noch kein Angriff oder Flottenflug unterwegs. Der Countdown erscheint hier automatisch nach dem Start. Normale Angriffe benötigen 15 Minuten, Hyperraumsprünge 5 Minuten.</p>';
  flightHtml+='</section>';
@@ -3121,7 +3121,9 @@ function soe123SurvivorSummary(report){
 }
 function showBattle(report){if(!report)return;const esc=escapeHTML;const result=report.result;const outcome=result.winner==='attacker'?'🏆 Angreifer siegt und erobert das System':'🛡 Verteidiger hält das System';let html='<div class="battle-summary"><b>'+outcome+'</b><p>'+esc(report.from)+' → '+esc(report.to)+'</p><p class="soe-battle-clarify">📋 Historischer Kampfbericht: Die Einheiten oben entsprechen dem Stand vor diesem Kampf. Die Tabelle „Überlebende Einheiten“ zeigt die Verluste und den Bestand direkt danach. Die Planetenübersicht zeigt den aktuellen Bestand und kann nach weiteren Kämpfen, Bauaufträgen oder Flottenbewegungen abweichen.</p><span class="battle-badge">'+result.attackerInitial+' angreifende Schiffe · '+result.defenderInitial+' verteidigende Schiffe · '+result.rounds.length+' Kampfrunden'+(result.timedOut?' (Zeitlimit)':'')+'</span></div>';
 if(report.attacking&&report.defending){html+='<div class="combat-overview">'+'<div class="soe-battle-contender '+(result.winner==='attacker'?'soe-winner':'soe-loser')+'">'+combatSide(report.attackerName,report.attacking,false,report.attackerOwner??0,report.attackerTech)+'</div>'+'<div class="soe-battle-contender '+(result.winner==='defender'?'soe-winner':'soe-loser')+'">'+combatSide(report.defenderName,report.defending,true,report.defenderOwner??3,report.defenderTech,report.defenderFort||0)+'</div>'+'</div>';}
+if(report.originLost)html+='<div class="battle-summary"><b>Angriff trotz verlorenem Startplaneten</b><p>Der Startplanet wurde vor der Ankunft erobert. Die bereits gestartete Angriffsflotte hat ihren Auftrag ausgeführt.</p></div>';
 html+=soe123SurvivorSummary(report);html+=soe411RapidReport(result.rounds);
+if(report.retreat?.count)html+='<div class="battle-summary"><b>Rückzug der Angriffsflotte</b><p>'+esc(soe461RetreatText(report.retreat))+'</p></div>';
 if(report.salvage){const v=report.salvage;const fmt=n=>Math.floor(Number(n)||0).toLocaleString('de-DE');html+='<div class="battle-summary"><b>Wrackbergung · '+(v.winner===null?'Keine Belohnung (beide Flotten vernichtet)':esc(OWNERS[v.winner]||'Neutral'))+'</b>'+Object.entries({metal:'Metall',crystal:'Trinium',deuterium:'Neutrino',energy:'Energie',zeroEnergy:'Quantenenergie'}).map(([k,label])=>'<p>'+label+': +'+fmt(v.credited[k])+(v.reward[k]>v.credited[k]?' (geborgen: '+fmt(v.reward[k])+', Lagerlimit)':'')+'</p>').join('')+'</div>';}
 
 if(report.conquest){const c=report.conquest;html+='<div class="battle-summary"><b>Eroberungsbonus · 7 Tage Produktion</b>'+ (c.blocked?'<p>Sperrfrist aktiv bis '+new Date(c.until).toLocaleString('de-DE')+'</p>':Object.entries({metal:'Metall',crystal:'Trinium',deuterium:'Neutrino',energy:'Energie',zeroEnergy:'Quantenenergie'}).map(([k,n])=>'<p>'+n+': +'+(c.reward[k]||0).toLocaleString('de-DE')+'</p>').join('')+'<p>Nächster Bonus ab '+new Date(c.until).toLocaleString('de-DE')+'</p>')+'</div>';}if(report.chronomatter)html+='<div class="battle-summary"><b>Chronomaterie für den Gewinner: +'+report.chronomatter.toLocaleString('de-DE')+'</b></div>';
@@ -3227,6 +3229,29 @@ function soeBattleSalvage(attacking,defending,result,owner,defenderOwner){
  if(wallet){const old={};for(const k of Object.keys(reward)){old[k]=Number(wallet[k])||0;wallet[k]=old[k]+reward[k];}if(winner===0)soeClampResources();for(const k of Object.keys(reward))credited[k]=Math.max(0,Math.floor(wallet[k]-old[k]+1e-7));}
  return {winner,reward,credited};
 }
+// A launched fleet belongs to its original owner, even after its home planet falls.
+function soe461ReturnFleet(owner,from,to,fleet){
+ const count=shipCount(fleet);
+ if(!count)return {count:0,planet:null,lost:false};
+ let destination=state.planets[from]?.owner===owner?from:null;
+ if(destination===null){
+  let best=Infinity;
+  for(let i=0;i<state.planets.length;i++){
+   if(state.planets[i]?.owner!==owner)continue;
+   const distance=state.planets[to]?flightSeconds(to,i):i;
+   if(distance<best){best=distance;destination=i;}
+  }
+ }
+ if(destination===null)return {count,planet:null,lost:true};
+ const p=state.planets[destination];
+ SHIPS.forEach(u=>p[u.key]=(p[u.key]||0)+(fleet[u.key]||0));
+ return {count,planet:p.name,lost:false};
+}
+function soe461RetreatText(retreat){
+ if(!retreat.count)return 'Keine Schiffe überleben.';
+ if(retreat.lost)return soeRawResourceFmt(retreat.count)+' überlebende Schiffe gehen verloren: Kein eigener Rückzugsplanet vorhanden.';
+ return soeRawResourceFmt(retreat.count)+' überlebende Schiffe kehren nach '+retreat.planet+' zurück.';
+}
 function attack(from,to,owner,chosenFleet=null,bypassDelay=false,hyper=false){hyper=hyper||(!bypassDelay&&owner===0&&soe339Target(from,to));if(!bypassDelay&&hyper&&(!soe339Target(from,to)||!soe339Ready()||!soe460HyperUseUnlocked())){toast('Hyperraumtor gesperrt oder Abklingzeit aktiv.');return false;}if(!bypassDelay&&owner!==0&&!soe364CanAttack(owner,from))return false;
 if(!bypassDelay&&owner===0){
  if(!soeCanAttackFrom(from)){
@@ -3234,7 +3259,7 @@ if(!bypassDelay&&owner===0){
   return false;
  }
 }
-if(!(connected(from,to)||gateConnected(from,to)||hyper))return false;const a=state.planets[from],b=state.planets[to];if(a.owner!==owner||b.owner===owner||(!bypassDelay&&shipCount(a)<=1))return false;if(b.owner===3&&ownCount(owner)>=colonyLimit(owner)){if(owner===0)toast('🪐 Erst Planetensiedlung erforschen! Kolonielimit: '+colonyLimit(owner));return false}const fleet={};SHIPS.forEach(s=>fleet[s.key]=a[s.key]||0);if(chosenFleet){let count=0;for(const ship of SHIPS){const q=Number(chosenFleet[ship.key]);if(!Number.isInteger(q)||q<0||(!bypassDelay&&q>(a[ship.key]||0))){toast('Ungültige Schiffsauswahl');return false}fleet[ship.key]=q;count+=q}if(count<1){toast('Wähle mindestens ein Schiff für den Angriff.');return false}if(!bypassDelay&&count>=shipCount(a)){toast('Mindestens ein Schiff muss auf dem Ausgangsplaneten bleiben.');return false}}else{const leave=SHIPS.find(s=>fleet[s.key]>0);fleet[leave.key]--;}const flightCost=hyper?soe339Cost(fleet):flightResourceCosts(fleet,from,to);
+if(!(connected(from,to)||gateConnected(from,to)||hyper))return false;const a=state.planets[from],b=state.planets[to];if(!a||!b||(!bypassDelay&&(a.owner!==owner||shipCount(a)<=1))||b.owner===owner)return false;if(b.owner===3&&ownCount(owner)>=colonyLimit(owner)){if(owner===0)toast('🪐 Erst Planetensiedlung erforschen! Kolonielimit: '+colonyLimit(owner));return false}const fleet={};SHIPS.forEach(s=>fleet[s.key]=a[s.key]||0);if(chosenFleet){let count=0;for(const ship of SHIPS){const q=Number(bypassDelay?(chosenFleet[ship.key]??0):chosenFleet[ship.key]);if(!Number.isInteger(q)||q<0||(!bypassDelay&&q>(a[ship.key]||0))){toast('Ungültige Schiffsauswahl');return false}fleet[ship.key]=q;count+=q}if(count<1){toast('Wähle mindestens ein Schiff für den Angriff.');return false}if(!bypassDelay&&count>=shipCount(a)){toast('Mindestens ein Schiff muss auf dem Ausgangsplaneten bleiben.');return false}}else{const leave=SHIPS.find(s=>fleet[s.key]>0);fleet[leave.key]--;}const flightCost=hyper?soe339Cost(fleet):flightResourceCosts(fleet,from,to);
 if(!bypassDelay){
  if(owner===0){
   if(hyper&&state.energy<flightCost.energy){toast('Nicht genug Energie!');return false;}
@@ -3258,12 +3283,12 @@ if(!bypassDelay){
  save();return true;
 }
 if(owner===0&&!bypassDelay){if(state.deuterium<flightCost.neutrino){toast('Nicht genug Neutrino! Benötigt: '+flightCost.neutrino);return false}if((state.zeroEnergy||0)<flightCost.zero){toast('Nicht genug Quantenenergie! Benötigt: '+flightCost.zero);return false}state.deuterium-=flightCost.neutrino;state.zeroEnergy-=flightCost.zero;state.spent+=flightCost.neutrino+flightCost.zero;soeMilitarySpend(0,flightCost.neutrino+flightCost.zero)}if(!bypassDelay)soeAttackHistory(owner).push(Date.now());
- if(!bypassDelay)SHIPS.forEach(s=>a[s.key]-=fleet[s.key]);const defending={};SHIPS.forEach(s=>defending[s.key]=b[s.key]||0);const defenderOwner=b.owner,attacker=OWNERS[owner],defender=OWNERS[defenderOwner];DEFENSE.forEach(d=>defending[d.key]=b[d.key]||0);defending.shieldGen=b.shieldGen||0;defending.bunker=b.bunker||0;if(isGate(to))defending.fort=(b.fort||0)+25;const combatSnapshot={attacking:{...fleet},defending:{...defending},attackerName:attacker,defenderName:defender,attackerTech:{...techOf(owner)},defenderTech:{...techOf(defenderOwner)},attackerOwner:owner,defenderOwner:defenderOwner,defenderFort:b.fort||0};const result=simulateCombat(fleet,defending,owner,defenderOwner,b.fort||0,b.arkReactor||0,b.starkTower||0);
+ if(!bypassDelay)SHIPS.forEach(s=>a[s.key]-=fleet[s.key]);const defending={};SHIPS.forEach(s=>defending[s.key]=b[s.key]||0);const defenderOwner=b.owner,attacker=OWNERS[owner],defender=OWNERS[defenderOwner];DEFENSE.forEach(d=>defending[d.key]=b[d.key]||0);defending.shieldGen=b.shieldGen||0;defending.bunker=b.bunker||0;if(isGate(to))defending.fort=(b.fort||0)+25;const combatSnapshot={originLost:a.owner!==owner,attacking:{...fleet},defending:{...defending},attackerName:attacker,defenderName:defender,attackerTech:{...techOf(owner)},defenderTech:{...techOf(defenderOwner)},attackerOwner:owner,defenderOwner:defenderOwner,defenderFort:b.fort||0};const result=simulateCombat(fleet,defending,owner,defenderOwner,b.fort||0,b.arkReactor||0,b.starkTower||0);
 soeRecordBattleStatistics(owner,defenderOwner,fleet,defending,result);
 combatSnapshot.chronomatter=soe457Reward(owner,defenderOwner,fleet,defending,result);
 combatSnapshot.salvage=soeBattleSalvage(fleet,defending,result,owner,defenderOwner);
 if(combatSnapshot.salvage.winner===3){b.soeNeutralSalvage=b.soeNeutralSalvage||{};for(const [k,v] of Object.entries(combatSnapshot.salvage.reward)){b.soeNeutralSalvage[k]=(b.soeNeutralSalvage[k]||0)+v;combatSnapshot.salvage.credited[k]=v;}}
-if(result.winner==='attacker'){combatSnapshot.conquest=soe461Conquest(b,to,owner);SHIPS.forEach(s=>b[s.key]=result.attacker[s.key]);const captureDamage=soeCaptureInfrastructure(b);combatSnapshot.captureDamage=captureDamage.lossPercent;b.owner=owner;DEFENSE.forEach(d=>{b[d.key]=Math.max(0,Math.floor((result.defender[d.key]||0)*(100-captureDamage.lossPercent)/100))});note(attacker+' erobert '+b.name+' von '+defender+' nach '+result.rounds.length+' Kampfrunden! '+result.attackerRemaining+' Schiffe überleben. Gebäude durch Kampf um '+captureDamage.lossPercent+' % reduziert.');if(owner===0){selected=to;activeGalaxy=galaxyOf(to);origin=null;toast('🏆 '+b.name+' erobert!')}}else{SHIPS.forEach(s=>{b[s.key]=result.defender[s.key];a[s.key]+=result.attacker[s.key]});DEFENSE.forEach(d=>{if(d.key!=="shieldGen"&&d.key!=="bunker")b[d.key]=result.defender[d.key]||0});note(attacker+' scheitert bei '+b.name+' nach '+result.rounds.length+' Kampfrunden. '+result.attackerRemaining+' Schiffe kehren zurück.');if(owner===0)toast('Angriff abgewehrt!')}
+if(result.winner==='attacker'){combatSnapshot.conquest=soe461Conquest(b,to,owner);SHIPS.forEach(s=>b[s.key]=result.attacker[s.key]);const captureDamage=soeCaptureInfrastructure(b);combatSnapshot.captureDamage=captureDamage.lossPercent;b.owner=owner;DEFENSE.forEach(d=>{b[d.key]=Math.max(0,Math.floor((result.defender[d.key]||0)*(100-captureDamage.lossPercent)/100))});note(attacker+' erobert '+b.name+' von '+defender+' nach '+result.rounds.length+' Kampfrunden! '+result.attackerRemaining+' Schiffe überleben. Gebäude durch Kampf um '+captureDamage.lossPercent+' % reduziert.');if(owner===0){selected=to;activeGalaxy=galaxyOf(to);origin=null;toast('🏆 '+b.name+' erobert!')}}else{SHIPS.forEach(s=>{b[s.key]=result.defender[s.key]||0});DEFENSE.forEach(d=>{if(d.key!=="shieldGen"&&d.key!=="bunker")b[d.key]=result.defender[d.key]||0});combatSnapshot.retreat=soe461ReturnFleet(owner,from,to,result.attacker);note(attacker+' scheitert bei '+b.name+' nach '+result.rounds.length+' Kampfrunden. '+soe461RetreatText(combatSnapshot.retreat));if(owner===0)toast('Angriff abgewehrt!')}
 soeAddBattleMessage(from,to,owner,defenderOwner,result,combatSnapshot);lastBattle={from:state.planets[from].name,to:b.name,result,...combatSnapshot};if(owner===0){state.lastCompletedBattle=lastBattle}return true}
 function soe364Pay(owner,key,level,qty=1,commit=false){
  const w=soeAIWallet(owner),c=costs(key,level),n=soeAIExtraNeutrino(key,c),v=[c[0],c[1],c[2],n],keys=['metal','crystal','energy','deuterium'];
@@ -3337,21 +3362,22 @@ function cancelPendingAttack(id){
 function processPendingAttacks(){
  const now=Date.now();const jobs=state.pendingAttacks||[];
  jobs.sort((a,b)=>Number(a.endAt)-Number(b.endAt));
+ let processed=false;
  while(jobs.length&&Number(jobs[0].endAt)<=now){
-  const q=jobs.shift();
-  const src=state.planets[q.from],dst=state.planets[q.to];if(!src)continue;
-  if(!dst||src.owner!==q.owner||dst.owner===q.owner){
-  const fallback=src.owner===q.owner?src:state.planets.find(p=>p.owner===q.owner);
-  if(fallback)SHIPS.forEach(unit=>fallback[unit.key]=(fallback[unit.key]||0)+(q.fleet[unit.key]||0));
-  note('Angriff abgebrochen: Ziel oder Besitzer hat sich geändert. Überlebende Flotte zurückgeführt, Treibstoff verbraucht.');
-  continue
- }
-  if(!attack(q.from,q.to,q.owner,q.fleet,true,!!q.hyper)){
-   const fallback=src.owner===q.owner?src:state.planets.find(p=>p.owner===q.owner);
-   if(fallback)SHIPS.forEach(unit=>fallback[unit.key]=(fallback[unit.key]||0)+(q.fleet[unit.key]||0));
-   note('Angriff konnte nicht aufgelöst werden; Flotte zurückgeführt.');
+  const q=jobs.shift();processed=true;
+  const src=state.planets[q.from],dst=state.planets[q.to];
+  if(dst?.owner===q.owner){
+   SHIPS.forEach(u=>dst[u.key]=(dst[u.key]||0)+(q.fleet[u.key]||0));
+   note('🚀 Angriffsziel '+dst.name+' gehört bereits zum eigenen Imperium der Angriffsflotte. Flotte dort stationiert.');
+   continue;
+  }
+  if(!src||!dst||!attack(q.from,q.to,q.owner,q.fleet,true,!!q.hyper)){
+   const retreat=soe461ReturnFleet(q.owner,q.from,q.to,q.fleet);
+   note('Angriff konnte nicht aufgelöst werden. '+soe461RetreatText(retreat)+' Treibstoff bleibt verbraucht.');
   }
  }
+ if(processed)save();
+ return processed;
 }
 function soe370FlightSignature(){return JSON.stringify([(state.flightQueue||[]).filter(q=>soe434Active()||(q.owner??0)===0),(state.pendingAttacks||[]).filter(q=>soe434Active()||q.owner===0||state.planets[q.to]?.owner===0)]);}
 let soe377Timer=null,soe377State=null,soe377Total=0,soe377Done=0,soe377RenderedTurn=-1;
@@ -3362,7 +3388,7 @@ let soe385Production=null;let soe384Worker=null,soe384Pending=null,soe384Ready=n
 function soe384Prepare(){if(soe384Disabled||soe384Pending||!state?.planets)return;try{if(!soe384Worker){const url=URL.createObjectURL(new Blob([soe444PlanetYield.toString(),";self.onmessage=e=>{const eData=e.data;const {id,owners,size,count,gate}=eData;const result=[];for(let g=0;g<count;g++){let owner=null,complete=true,n=0;for(let i=g*size;i<(g+1)*size;i++){if(i%size===gate)continue;const o=owners[i];if(!Number.isInteger(o)||o<0||o===3||(owner!==null&&owner!==o)){complete=false;break;}owner=o;n++;}if(complete&&n>0)result.push([g,owner]);}const start=performance.now();const totals=[0,0,0,0,0],full=new Map(result);for(const [i,m,c,e,d,z,type,terra] of eData.worlds){const bonus=i%size!==gate&&full.get(Math.floor(i/size))===0?1.1:1;const values=soe444PlanetYield(m,c,e,d,z,eData.economy,bonus,type,terra);for(let j=0;j<5;j++)totals[j]+=values[j];}self.postMessage({id,result,totals,ms:performance.now()-start});};"],{type:'text/javascript'}));try{soe384Worker=new Worker(url)}finally{URL.revokeObjectURL(url)}soe384Worker.onmessage=e=>{const p=soe384Pending;if(!p||e.data.id!==p.id)return;soe384Pending=null;soe384Ready={...p,result:e.data.result};soe385Production={...p,totals:e.data.totals};soe385Metric("Worker Produktion",e.data.ms);soe385Metric("Worker Antwortzeit",performance.now()-p.started);};soe384Worker.onerror=()=>{soe384Disabled=true;soe384Pending=null;soe384Ready=null;soe384Worker?.terminate();soe384Worker=null;};}const owners=state.planets.map(p=>p?.owner);const id=++soe384Id;const worlds=soe385Worlds(),economy=state.tech.economy;soe384Pending={id,owners,world:state,worlds,economy,started:performance.now()};soe384Worker.postMessage({id,owners,size:GALAXY_SIZE,count:GALAXY_COUNT,gate:GATE_LOCAL,worlds,economy});}catch(e){soe384Disabled=true;soe384Pending=null;soe384Ready=null;soe384Worker?.terminate();soe384Worker=null;}}
 function soe384GalaxyOwners(){const r=soe384Ready;soe384Ready=null;if(r&&r.world===state&&r.owners.length===state.planets.length&&state.planets.every((p,i)=>p?.owner===r.owners[i]))return new Map(r.result);return soeFullGalaxyOwners();}
 function soe377Round(){state.realtimeMinutes-=1;state.turn++;const galaxyOwners=soe384GalaxyOwners();for(const owner of SOE_AI_IDS){soeAIProduce(owner,galaxyOwners);aiTurn(owner)}}
-function realtimeStep(){if(!state||ownCount(0)===0)return;soe460TestMigration();soe460HyperTestGrant();soe461TestGrant();const now=Date.now();const last=Number(state.lastRealtimeAt)||now;soe369NeutralGrowth(now);const delta=Math.max(0,Math.min(now-last,30*86400000));if(delta>0){soe461ChronoProduction(delta);soeClampResources();const [m,c,e,d,z]=production();const q=state.arkMegaProject;const extra=q?.phase===9&&q.endAt>0&&q.endAt<=now?Math.max(0,now-Math.max(now-delta,q.endAt))/60000*.25:0;const factor=delta/60000+extra;state.metal+=m*factor;state.crystal+=c*factor;state.energy+=e*factor;state.deuterium+=d*factor;state.zeroEnergy=(Number(state.zeroEnergy)||0)+z*factor;soeClampResources();state.lastRealtimeAt=now;state.realtimeMinutes=(state.realtimeMinutes||0)+factor;state.realtimeMinutes=Math.min(state.realtimeMinutes,600);soe377Schedule()}const nexusFinished=soe434Finish(now);soe437Finish(now);const genesisFinished=soe438Finish(now);const megaFinished=soe416Finish(now)||genesisFinished;if(nexusFinished){save();render();}processQueues();processPendingAttacks();soe426Run(now);novaProcess(now);if(megaFinished){save();if(tab==='research')renderTab();}if((!state._soeAutoSaveAt||now-state._soeAutoSaveAt>=5000)&&now-soe383AutoAttempt>=5000){soe383AutoAttempt=now;save()}if(tab==='ranking'&&now-soe376RankAt>=5000){soe376RankAt=now;const body=document.querySelector('.soe-ranking-cards');if(body){const rows=soeRankingRows();if(body.innerHTML!==rows)body.innerHTML=rows;}}}
+function realtimeStep(){if(!state)return;if(ownCount(0)===0){state.lastRealtimeAt=Date.now();processPendingAttacks();return;}soe460TestMigration();soe460HyperTestGrant();soe461TestGrant();const now=Date.now();const last=Number(state.lastRealtimeAt)||now;soe369NeutralGrowth(now);const delta=Math.max(0,Math.min(now-last,30*86400000));if(delta>0){soe461ChronoProduction(delta);soeClampResources();const [m,c,e,d,z]=production();const q=state.arkMegaProject;const extra=q?.phase===9&&q.endAt>0&&q.endAt<=now?Math.max(0,now-Math.max(now-delta,q.endAt))/60000*.25:0;const factor=delta/60000+extra;state.metal+=m*factor;state.crystal+=c*factor;state.energy+=e*factor;state.deuterium+=d*factor;state.zeroEnergy=(Number(state.zeroEnergy)||0)+z*factor;soeClampResources();state.lastRealtimeAt=now;state.realtimeMinutes=(state.realtimeMinutes||0)+factor;state.realtimeMinutes=Math.min(state.realtimeMinutes,600);soe377Schedule()}const nexusFinished=soe434Finish(now);soe437Finish(now);const genesisFinished=soe438Finish(now);const megaFinished=soe416Finish(now)||genesisFinished;if(nexusFinished){save();render();}processQueues();processPendingAttacks();soe426Run(now);novaProcess(now);if(megaFinished){save();if(tab==='research')renderTab();}if((!state._soeAutoSaveAt||now-state._soeAutoSaveAt>=5000)&&now-soe383AutoAttempt>=5000){soe383AutoAttempt=now;save()}if(tab==='ranking'&&now-soe376RankAt>=5000){soe376RankAt=now;const body=document.querySelector('.soe-ranking-cards');if(body){const rows=soeRankingRows();if(body.innerHTML!==rows)body.innerHTML=rows;}}}
 
 let soe376RankAt=0;
 function soe376Visible(q){return (q.owner??0)===0||q.planet===selected&&ec90Intel(selected)}
