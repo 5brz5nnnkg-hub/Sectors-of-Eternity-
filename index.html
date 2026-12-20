@@ -4128,7 +4128,9 @@ const init=()=>{
  art['Schlachtkreuzer']=art['Schlachtschiff']||art['Schlachtkreuzer'];
  let sourceChoice=null,draft={},mode='attack',lastKey='',lastSelected=null;
  const safe=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[c]));
- const isFull=()=>document.body.classList.contains('soe149-lock');
+ const mobileAttack=()=>document.documentElement.classList.contains('soe-mobile-attack-open');
+ const legacyFull=()=>document.body.classList.contains('soe149-lock');
+ const isFull=()=>legacyFull()||mobileAttack();
  const sourcesFor=()=>state.planets.map((p,i)=>({p,i})).filter(({p})=>p.owner===0&&shipCount(p)>0)
   .sort((a,b)=>Number(b.i===selected)-Number(a.i===selected) || Number((connected(b.i,selected)||gateConnected(b.i,selected)))-Number((connected(a.i,selected)||gateConnected(a.i,selected))) || shipCount(b.p)-shipCount(a.p));
  // Ein Schiff der niedrigsten vorhandenen Klasse bleibt stets als Garnison zurück.
@@ -4136,7 +4138,7 @@ const init=()=>{
  const sendLimit=(planet,ship)=>Math.max(0,Math.floor(Number(planet?.[ship.key])||0)-(weakestKey(planet)===ship.key?1:0));
  const number=n=>Math.floor(Number(n)||0).toLocaleString('de-DE');
  function align(){
-  if(!isFull())return;
+  if(!legacyFull())return;
   const map=document.querySelector('.soe149-map-full .mapbox');
   if(!map)return;
   const rect=map.getBoundingClientRect();
@@ -4199,7 +4201,7 @@ const init=()=>{
    <div class="a154-list">${units}</div>
    <div class="a154-summary"><span id="a154Count">Gesamt: 0 Schiffe</span><span id="a154Capacity">Ausgewählt: 0</span></div>
    <div class="a154-actions"><button type="button" id="a154SelectAll">✓ ALLE AUSWÄHLEN</button><button type="button" id="a154Launch">⚔ ANGRIFF STARTEN</button></div><div class="a154-note" id="a154Note"></div>`;
-  ui.querySelector('#a154Exit').onclick=()=>document.getElementById('soe152Exit')?.click();
+  ui.querySelector('#a154Exit').onclick=()=>{if(mobileAttack())document.dispatchEvent(new Event('soe-mobile-attack-close'));else document.getElementById('soe152Exit')?.click();};
   ui.querySelector('#a154SelectAll').onclick=()=>{
    // Bei der niedrigsten vorhandenen Schiffsklasse ein Schiff zurücklassen.
    SHIPS.forEach(ship=>{
@@ -4226,6 +4228,7 @@ const init=()=>{
  document.querySelectorAll('#galaxyPrev,#galaxyNext').forEach(b=>b.addEventListener('click',()=>{lastKey='';setTimeout(()=>draw(true),120)}));
  document.getElementById('soe149FullBtn')?.addEventListener('click',()=>{lastKey='';setTimeout(()=>draw(true),60)});
  document.getElementById('galaxyFallback')?.addEventListener('click',()=>{lastKey='';setTimeout(()=>draw(true),100)});
+ document.addEventListener('soe-mobile-attack-layout',()=>{if(mobileAttack()){lastKey='';try{draw(true)}catch(err){console.error('Mobiles Flottenfenster',err)}}});
  window.addEventListener('resize',align);
  if(window.ResizeObserver){const mapEl=document.querySelector('.mapbox');if(mapEl)new ResizeObserver(align).observe(mapEl);}
  setInterval(()=>{if(isFull()){try{draw()}catch(err){console.error('Flottenfenster',err)}}else {lastKey='';lastSelected=null;}},600);
@@ -5793,10 +5796,66 @@ html.soe-mobile-app.soe-mobile-landscape #soeMobileWindowHead button{min-height:
 html.soe-mobile-app.soe-mobile-landscape #soeMobileMapTools button{padding:3px 5px!important}
 @media (max-width:650px){html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen="tab"]>.wrap>.galaxy-layout>.panel:first-child{display:none!important}}
 
-html.soe-mobile-app #soeMobileDialogBody .soe-mobile-legend-row{display:block;margin:7px 0;padding:5px;border-bottom:1px solid #28465c;color:#eaf7ff}
 
 html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen="tab"] #soe195ScanBtn{font-size:0!important;min-width:28px!important;padding:3px!important}
 html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen="tab"] #soe195ScanBtn::after{content:"🔭";font-size:16px}
+
+/* Mobile follow-up: one navigation only, no map legend button. */
+html.soe-mobile-app body>.command-nav,html.soe-mobile-app .command-nav{display:none!important}
+#soeMobileAttackToggle{display:none!important}
+html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen="map"] #soeMobileAttackToggle{display:inline-flex!important;align-items:center;justify-content:center;white-space:nowrap;min-width:76px!important}
+html.soe-mobile-app #soeMobileAttackToggle[aria-pressed="true"]{background:#087d9b!important;border-color:#76e6f4!important}
+html.soe-mobile-app .map-controls .soe149-toolbar{order:0!important;min-width:0!important}
+html.soe-mobile-app .map-controls #soe195ScanBtn{font-size:0!important;min-width:34px!important;max-width:38px!important;width:34px!important;padding:3px!important}
+html.soe-mobile-app .map-controls #soe195ScanBtn::after{content:"🔭";font-size:17px}
+html.soe-mobile-app .map-controls .soe149-toolbar:has(#soe195ScanBtn[style*="none"]){display:none!important}
+
+/* Landscape combat map: a compact header and permanent bottom navigation,
+   with the real fullscreen attack controls beside the map. */
+html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen="map"]>header{grid-template-columns:auto minmax(0,1fr)!important;gap:4px!important;padding-top:calc(2px + env(safe-area-inset-top,0px))!important;padding-bottom:3px!important}
+html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen="map"]>header>div:first-child{flex-direction:row!important;align-items:center!important;justify-content:center!important;min-width:0!important}
+html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen="map"]>header #soeHomeButton,
+html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen="map"]>header #soeSettingsTrigger{min-width:0!important;width:auto!important;flex:0 0 auto!important;min-height:32px!important;height:32px!important;max-height:32px!important;padding:3px 6px!important}
+html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen="map"]>header #resources>.res{height:36px!important;min-height:36px!important;max-height:36px!important;flex-direction:row!important;text-align:left!important;gap:2px!important}
+html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen="map"]>header #resources .ec62-copy{align-items:flex-start!important;flex:1 1 0!important;min-width:0!important}
+html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen="map"]>header #resources .ec62-copy small:last-child{display:none!important}
+html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen="map"]>header #resources .ec62-copy b{font-size:10px!important;white-space:nowrap!important;display:block!important;text-overflow:ellipsis!important}
+html.soe-mobile-app.soe-mobile-landscape #soeMobileNav button{min-height:36px!important;height:36px!important;gap:1px!important}
+html.soe-mobile-app.soe-mobile-landscape #soeMobileNav button .soe-mobile-icon{font-size:13px!important}
+
+/* The attack panel is a separate, scrollable column; the map stays clickable. */
+html.soe-mobile-app.soe-mobile-landscape.soe-mobile-attack-open body[data-soe-mobile-screen="map"]>.wrap>.galaxy-layout>.command-panel{display:flex!important;order:-1!important;flex:0 0 clamp(224px,35%,364px)!important;width:auto!important;height:100%!important;max-height:100%!important;min-width:0!important;overflow:hidden!important;padding:4px!important}
+html.soe-mobile-app.soe-mobile-landscape.soe-mobile-attack-open body[data-soe-mobile-screen="map"]>.wrap>.galaxy-layout>.command-panel>:not(#soe154Attack){display:none!important}
+html.soe-mobile-app.soe-mobile-landscape.soe-mobile-attack-open body[data-soe-mobile-screen="map"]>.wrap>.galaxy-layout>.command-panel>#soe154Attack{display:flex!important;flex:1 1 0!important;height:auto!important;min-height:0!important;width:100%!important;min-width:0!important;flex-direction:column!important;gap:4px!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch}
+html.soe-mobile-app.soe-mobile-landscape.soe-mobile-attack-open #soe154Attack .a154-title{min-height:28px!important;padding:0!important;flex:0 0 auto!important;justify-content:space-between!important;border-bottom:1px solid #28566b!important}
+html.soe-mobile-app.soe-mobile-landscape.soe-mobile-attack-open #soe154Attack .a154-title>strong{display:block!important;font-size:12px!important;color:#9be7f8!important}
+html.soe-mobile-app.soe-mobile-landscape.soe-mobile-attack-open #soe154Attack #a154Exit{min-width:34px!important;min-height:28px!important;padding:2px 6px!important;font-size:14px!important}
+html.soe-mobile-app.soe-mobile-landscape.soe-mobile-attack-open #soe154Attack .a154-target{padding:3px 0!important;gap:2px!important;align-items:center!important;flex:0 0 auto!important;font-size:11px!important;justify-content:flex-start!important}
+html.soe-mobile-app.soe-mobile-landscape.soe-mobile-attack-open #soe154Attack .a154-target>span{display:flex!important;align-items:center!important;gap:3px!important;min-width:0!important;max-width:100%!important}
+html.soe-mobile-app.soe-mobile-landscape.soe-mobile-attack-open #soe154Attack .a154-target strong{font-size:12px!important;overflow:hidden;text-overflow:ellipsis}
+html.soe-mobile-app.soe-mobile-landscape.soe-mobile-attack-open #soe154Attack #a154Source{max-width:100%!important;min-width:70px!important;flex:1!important;min-height:30px!important;padding:3px!important;font-size:16px!important}
+html.soe-mobile-app.soe-mobile-landscape.soe-mobile-attack-open #soe154Attack .a154-list{flex:1 1 0!important;min-height:76px!important;padding:0!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch}
+html.soe-mobile-app.soe-mobile-landscape.soe-mobile-attack-open #soe154Attack .a154-unit{grid-template-columns:37px minmax(0,1fr) minmax(49px,65px) 42px!important;gap:3px!important;min-height:39px!important;padding:3px!important;margin:2px 0!important}
+html.soe-mobile-app.soe-mobile-landscape.soe-mobile-attack-open #soe154Attack .a154-unit img{width:37px!important;height:32px!important;object-fit:contain!important}
+html.soe-mobile-app.soe-mobile-landscape.soe-mobile-attack-open #soe154Attack .a154-unit-name strong{font-size:11px!important;overflow-wrap:anywhere!important}
+html.soe-mobile-app.soe-mobile-landscape.soe-mobile-attack-open #soe154Attack .a154-unit-name small{font-size:9px!important;white-space:normal!important;overflow-wrap:anywhere!important}
+html.soe-mobile-app.soe-mobile-landscape.soe-mobile-attack-open #soe154Attack .a154-unit input{width:100%!important;min-width:0!important;font-size:16px!important;padding:3px!important;min-height:30px!important}
+html.soe-mobile-app.soe-mobile-landscape.soe-mobile-attack-open #soe154Attack .a154-unit button{padding:2px!important;min-height:30px!important;font-size:10px!important}
+html.soe-mobile-app.soe-mobile-landscape.soe-mobile-attack-open #soe154Attack .a154-summary{flex:0 0 auto!important;font-size:10px!important;padding:4px!important;gap:3px!important}
+html.soe-mobile-app.soe-mobile-landscape.soe-mobile-attack-open #soe154Attack .a154-actions{flex:0 0 auto!important;grid-template-columns:1fr 1fr!important;gap:4px!important}
+html.soe-mobile-app.soe-mobile-landscape.soe-mobile-attack-open #soe154Attack #a154SelectAll,
+html.soe-mobile-app.soe-mobile-landscape.soe-mobile-attack-open #soe154Attack #a154Launch{min-height:34px!important;height:auto!important;padding:4px!important;font-size:10px!important;white-space:normal!important;line-height:1.15!important}
+html.soe-mobile-app.soe-mobile-landscape.soe-mobile-attack-open #soe154Attack .a154-note{flex:0 0 auto!important;font-size:10px!important;line-height:1.2!important;min-height:0!important;overflow-wrap:anywhere!important}
+html.soe-mobile-app.soe-mobile-landscape.soe-mobile-attack-open #soe154Attack .a154-note:empty{display:none!important}
+
+@media (max-width:740px) and (orientation:landscape){
+ html.soe-mobile-app.soe-mobile-landscape.soe-mobile-attack-open .map-controls #galaxyPrev,
+ html.soe-mobile-app.soe-mobile-landscape.soe-mobile-attack-open .map-controls #galaxyNext{width:29px!important;min-width:29px!important}
+ html.soe-mobile-app.soe-mobile-landscape.soe-mobile-attack-open #soeMobileMapTools{gap:2px!important}
+ html.soe-mobile-app.soe-mobile-landscape.soe-mobile-attack-open #soeMobileMapTools button{padding:3px 4px!important;min-width:27px!important}
+ html.soe-mobile-app.soe-mobile-landscape.soe-mobile-attack-open body[data-soe-mobile-screen="map"] #soeMobileAttackToggle{min-width:59px!important;font-size:10px!important}
+ html.soe-mobile-app.soe-mobile-landscape.soe-mobile-attack-open .map-controls #soe195ScanBtn{min-width:27px!important;width:27px!important}
+}
 </style>
 <script id="soe-mobile-viewport-navigation">
 /* Mobile navigation intentionally delegates to the existing tab and map handlers. */
@@ -5817,15 +5876,24 @@ html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen="tab"] #soe
   const winHead=document.createElement('div');winHead.id='soeMobileWindowHead';winHead.innerHTML='<div><strong id="soeMobileTitle"></strong><small id="soeMobilePlanet"></small></div><button type="button" aria-label="Fenster schließen und Sternenkarte anzeigen">✕ Karte</button>';command.append(winHead);
   const overviewHead=document.createElement('div');overviewHead.id='soeMobileOverviewHead';overviewHead.innerHTML='<strong>Planetendetails</strong><button type="button" aria-label="Planetendetails schließen">✕ Karte</button>';wrap.append(overviewHead);
   const details=document.createElement('button');details.id='soeMobilePlanetDetails';details.type='button';details.textContent='Info';details.setAttribute('aria-label','Details zum ausgewählten Planeten');switcher.append(details);
-  const tools=document.createElement('div');tools.id='soeMobileMapTools';tools.innerHTML='<button type="button" data-mobile-zoom="-1" aria-label="Karte verkleinern">−</button><button type="button" data-mobile-zoom="1" aria-label="Karte vergrößern">+</button><button type="button" data-mobile-legend>Legende</button>';controls.insertBefore(tools,controls.querySelector('#galaxyNext'));
+  const tools=document.createElement('div');tools.id='soeMobileMapTools';tools.innerHTML='<button type="button" data-mobile-zoom="-1" aria-label="Karte verkleinern">−</button><button type="button" data-mobile-zoom="1" aria-label="Karte vergrößern">+</button><button type="button" id="soeMobileAttackToggle" aria-pressed="false" aria-label="Angriffsoptionen ein- oder ausblenden">⚔ Angriff</button>';controls.insertBefore(tools,controls.querySelector('#galaxyNext'));
   if(settings){const extra=document.createElement('div');extra.id='soeMobileExtra';for(const key of ['trade','messages','alliance','overview']){const b=document.createElement('button');b.type='button';b.dataset.soeMobileView=key;b.textContent=labels[key];extra.append(b)}settings.append(extra);}
   const dialog=document.createElement('dialog');dialog.id='soeMobileDialog';dialog.innerHTML='<div class="soe-mobile-dialog-head"><h2 id="soeMobileDialogTitle"></h2><button type="button">✕ Schließen</button></div><div id="soeMobileDialogBody"></div>';dialog.setAttribute('aria-labelledby','soeMobileDialogTitle');body.append(dialog);dialog.querySelector('button').onclick=()=>dialog.close();
-  let active=false,screen='map',current=null,zoom=1;
+  let active=false,screen='map',current=null,zoom=1,attackOpen=true,wasLandscape=false;
+  const attackToggle=tools.querySelector('#soeMobileAttackToggle');
+  function updateAttackLayout(){
+   const open=active&&orientationQuery.matches&&screen==='map'&&attackOpen;
+   const changed=root.classList.contains('soe-mobile-attack-open')!==open;
+   root.classList.toggle('soe-mobile-attack-open',open);
+   attackToggle.setAttribute('aria-pressed',String(open));
+   if(changed)document.dispatchEvent(new Event('soe-mobile-attack-layout'));
+  }
   function size(){if(!active)return;const h=window.visualViewport?.height||window.innerHeight;root.style.setProperty('--soe-mobile-height',Math.max(1,Math.floor(h))+'px');root.style.setProperty('--soe-mobile-top', Math.max(0,Math.floor(window.visualViewport?.offsetTop||0))+'px');}
   function activeTab(){return tabs.querySelector('button.active')?.dataset.tab||'build';}
   function update(){
    if(!active)return;
    if(screen==='tab')current=activeTab();
+   updateAttackLayout();
    const title=document.getElementById('planetTitle')?.textContent?.trim()||'Planet';
    const info=document.getElementById('planetInfo')?.textContent?.trim()||'';
    const label=labels[current]||'Planetenmenü';
@@ -5837,7 +5905,7 @@ html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen="tab"] #soe
   }
   function show(key){
    if(!active)return;
-   if(key==='map'||key==='overview'){screen=key;body.dataset.soeMobileScreen=screen;update();if(key==='overview')document.getElementById('planetOverview').scrollTop=0;return;}
+   if(key==='map'||key==='overview'){if(key==='map'&&screen!=='map'&&orientationQuery.matches)attackOpen=true;screen=key;body.dataset.soeMobileScreen=screen;update();if(key==='overview')document.getElementById('planetOverview').scrollTop=0;return;}
    const b=tabs.querySelector('button[data-tab="'+key+'"]');if(!b)return;
    const changed=screen!=='tab'||current!==key;
    screen='tab';current=key;body.dataset.soeMobileScreen=screen;
@@ -5852,13 +5920,14 @@ html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen="tab"] #soe
   function popup(title,bodyText){dialog.querySelector('h2').textContent=title;const dst=document.getElementById('soeMobileDialogBody');dst.replaceChildren();for(const line of bodyText){const p=document.createElement('p');p.textContent=line;dst.append(p)}if(!dialog.open)dialog.showModal();}
   tools.addEventListener('click',e=>{
    const b=e.target.closest('button');if(!active||!b)return;
-   if(b.hasAttribute('data-mobile-legend')){const bonus=document.getElementById('soeGalaxyBonusLabel'),legend=document.getElementById('soeFactionLegend');const lines=bonus&&!bonus.hidden&&bonus.textContent?[bonus.textContent]:[];popup('Kartenlegende',lines);const dst=document.getElementById('soeMobileDialogBody');for(const item of Array.from(legend?.children||[])){const row=document.createElement('div');row.className='soe-mobile-legend-row';row.append(item.cloneNode(true));dst.append(row);}if(!dst.children.length){const p=document.createElement('p');p.textContent='Keine Kartensymbole verfügbar.';dst.append(p)}return;}
+   if(b===attackToggle){attackOpen=!attackOpen;updateAttackLayout();return;}
    const delta=Number(b.dataset.mobileZoom);if(!delta)return;const next=Math.max(1,Math.min(3,zoom+delta*.5));if(next===zoom)return;
    const x=(mapBox.scrollLeft+mapBox.clientWidth/2)/zoom,y=(mapBox.scrollTop+mapBox.clientHeight/2)/zoom;zoom=next;mapBox.style.setProperty('--soe-map-size',Math.round(zoom*100)+'%');
    requestAnimationFrame(()=>{mapBox.scrollLeft=x*zoom-mapBox.clientWidth/2;mapBox.scrollTop=y*zoom-mapBox.clientHeight/2});
    tools.querySelector('[data-mobile-zoom="-1"]').disabled=zoom<=1;tools.querySelector('[data-mobile-zoom="1"]').disabled=zoom>=3;
   });
   tools.querySelector('[data-mobile-zoom="-1"]').disabled=true;
+  document.addEventListener('soe-mobile-attack-close',()=>{if(active&&orientationQuery.matches&&screen==='map'){attackOpen=false;updateAttackLayout();}});
   // On the narrow dashboard, full unabridged resource values are available in a small scrollable window.
   function resourceDetail(e){
    if(!active)return;
@@ -5878,8 +5947,8 @@ html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen="tab"] #soe
   function sync(){
    const enable=mobileQuery.matches;
    if(enable&&!active){closeLegacyFull();active=true;screen='map';current=null;body.dataset.soeMobileScreen='map';switcher.setAttribute('aria-hidden','false');root.classList.add('soe-mobile-app');window.scrollTo(0,0);}
-   else if(!enable&&active){active=false;root.classList.remove('soe-mobile-app','soe-mobile-landscape');delete body.dataset.soeMobileScreen;switcher.setAttribute('aria-hidden','true');root.style.removeProperty('--soe-mobile-height');root.style.removeProperty('--soe-mobile-top');if(dialog.open)dialog.close();return;}
-   if(!active)return;root.classList.toggle('soe-mobile-landscape',orientationQuery.matches);size();update();
+   else if(!enable&&active){active=false;root.classList.remove('soe-mobile-app','soe-mobile-landscape','soe-mobile-attack-open');wasLandscape=false;attackOpen=true;delete body.dataset.soeMobileScreen;switcher.setAttribute('aria-hidden','true');root.style.removeProperty('--soe-mobile-height');root.style.removeProperty('--soe-mobile-top');if(dialog.open)dialog.close();return;}
+   if(!active)return;const landscape=orientationQuery.matches;if(landscape&&!wasLandscape)attackOpen=true;wasLandscape=landscape;root.classList.toggle('soe-mobile-landscape',landscape);size();update();
   }
   // Existing game render() changes the active tab and selected planet. Reflect those changes without replacing inputs.
   const observer=new MutationObserver(update);
