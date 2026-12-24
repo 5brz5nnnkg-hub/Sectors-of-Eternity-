@@ -1599,22 +1599,26 @@ function soe461FlightDistance(from,to){
 function jumpFuel(fleet,from,to){const d=Math.min(Math.abs(galaxyOf(from)-galaxyOf(to)),GALAXY_COUNT-Math.abs(galaxyOf(from)-galaxyOf(to)));if(d===0)return flightFuel(fleet,from,to);return Math.ceil((5000*d+SHIPS.reduce((n,s)=>n+(fleet[s.key]||0)*s.fuel,0)*(24+9*d))*fuelMultiplier(0))}
 const COLORS=['#53d7f8','#ff7183','#ffd078','#8a95ad','#a68aff','#65e2b4','#fa9c67','#ed82d7','#7eb7ff','#d6e66e','#ff7d9e','#c49aff'];const OWNERS=['Dein Imperium','Rote Legion','Goldenes Konsortium','Unabhängig','Nebula-Dynastie','Sternenwächter','Eisenallianz','Schattenflotte','Nova-Kollektiv','Solarorden','Titanenbund','Astral-Legion'];OWNERS.push('Smaragd-Kartell','Orion-Pakt','Saphir-Dominion','Phönix-Orden','Kobalt-Syndikat','Stellar-Konföderation','Dämmerungsbund','Pulsar-Koalition','Kosmos-Legion');
 COLORS.push('#3de0a6','#f3a15d','#65b7ff','#f16d4f','#9b83f5','#8be2d8','#e7a6d9','#b5db67','#ffca78');
-const TYPES=['Terranisch','Eiswelt','Wüstenplanet','Gasriese','Vulkanwelt'];const COST={commandShip:[50000000,30000000,15000000],energyCore:[250000,150000,100000],quantumCore:[1000000,750000,500000],autopilot:[250000,150000,75000],autoAusbau:[10000000,7500000,5000000],orbitalyard:[50000000,30000000,10000000,20000000],terafab:[200000000,120000000,0,80000000],storeMetal:[210,130,45],storeCrystal:[180,220,45],storeNeutrino:[240,185,60],storeEnergy:[170,150,75],storeZero:[320,260,100],zeroReactor:[480,420,180],starkTower:[900000,750000,375000],arkReactor:[85000,72000,34000],arkPlasma:[5200,4300,2000],bomber:[430,280,105],destroyer:[12600,8550,3150],battleship:[1400,950,350],asgard:[4200,2850,1050],aurora:[37800,25650,9450],oblivion:[113400,76950,28350],luminara:[340200,230850,85050],deathstar:[1360800,923400,340200],leviathan:[8000000,5000000,2000000],techStation:[180,145,60],deepSensors:[1500,1250,520],subspace:[150000,250000,100000],hypergate:[5000000,5000000,2500000,7500000],robotFactory:[240,180,85],nanoFactory:[950,780,340],replicaFactory:[3500,2800,1200],mine:[95,35,12],crystal:[70,90,12],power:[65,50,0],shipyard:[135,100,45],defenseYard:[420,320,145],fort:[120,80,30],deutMine:[110,85,25],fighter:[55,30,10],cruiser:[170,110,40],weapons:[180,150,65],engines:[135,125,55],economy:[145,145,55],shields:[200,190,90],armor:[230,200,95],resources:[210,180,80],colonization:[280,230,110],rocket:[55,30,10],particle:[80,45,18],laser:[120,75,32],plasma:[300,220,90],beam:[520,390,170],swarm:[1560,1170,510],shieldGen:[230,190,75],bunker:[170,110,50]};const SHIPS=[
+const TYPES=['Terranisch','Eiswelt','Wüstenplanet','Gasriese','Vulkanwelt'];const COST={defBunker:[60,35,10],transporter:[75,45,20],army:[50,30,10],commandShip:[62500000,37500000,18750000],energyCore:[250000,150000,100000],quantumCore:[1000000,750000,500000],autopilot:[250000,150000,75000],autoAusbau:[10000000,7500000,5000000],orbitalyard:[50000000,30000000,10000000,20000000],terafab:[200000000,120000000,0,80000000],storeMetal:[210,130,45],storeCrystal:[180,220,45],storeNeutrino:[240,185,60],storeEnergy:[170,150,75],storeZero:[320,260,100],zeroReactor:[480,420,180],starkTower:[900000,750000,375000],arkReactor:[85000,72000,34000],arkPlasma:[7300,6050,2800],bomber:[1000,625,250],destroyer:[64800,39600,15600],battleship:[4050,2475,975],asgard:[16200,9900,3900],aurora:[259200,158400,62400],oblivion:[518400,316800,124800],luminara:[2073600,1267200,499200],deathstar:[10000000,6250000,2500000],leviathan:[10000000,6250000,2500000],techStation:[180,145,60],deepSensors:[1500,1250,520],subspace:[150000,250000,100000],hypergate:[5000000,5000000,2500000,7500000],robotFactory:[240,180,85],nanoFactory:[950,780,340],replicaFactory:[3500,2800,1200],mine:[95,35,12],crystal:[70,90,12],power:[65,50,0],shipyard:[135,100,45],defenseYard:[420,320,145],fort:[120,80,30],deutMine:[110,85,25],fighter:[115,65,25],cruiser:[340,210,85],weapons:[180,150,65],engines:[135,125,55],economy:[145,145,55],shields:[200,190,90],armor:[230,200,95],resources:[210,180,80],colonization:[280,230,110],rocket:[80,45,15],particle:[200,130,60],laser:[170,110,45],plasma:[425,310,130],beam:[730,550,240],swarm:[2185,1640,715],shieldGen:[230,190,75],bunker:[170,110,50]};const SHIPS=[
+{key:'army',name:'Arme',power:1,shield:1,armor:1,fuel:1,yard:0,baseProductionSeconds:10},
+{key:'transporter',name:'Transporter',power:0,shield:2,armor:3,fuel:2,yard:0,baseProductionSeconds:15},
 {key:'fighter',name:'Jäger',power:2,shield:1,armor:2,fuel:3,yard:0},
 {key:'cruiser',name:'Kreuzer',power:7,shield:5,armor:8,fuel:12,yard:2},
-{key:'bomber',name:'Helicarrier',power:11,shield:7,armor:11,fuel:18,yard:4},
-{key:'battleship',name:'Schlachtkreuzer',power:23,shield:17,armor:24,fuel:26,yard:6},
-{key:'asgard',name:'Prometheus',power:32,shield:26,armor:38,fuel:45,yard:8},
-{key:'destroyer',name:'Zerstörer',power:52,shield:58,armor:65,fuel:75,yard:10},
-{key:'aurora',name:'Aurora',power:80,shield:95,armor:105,fuel:110,yard:12},
-{key:'oblivion',name:'Oblivion',power:95,shield:108,armor:125,fuel:130,yard:14},
-{key:'luminara',name:'Luminara',power:105,shield:118,armor:140,fuel:145,yard:16}, {key:'deathstar',name:'Phalanx',yard:18,legacyYard:18,power:2000,shield:1800,armor:2400,fuel:450,yard:18},
-{key:'commandShip',name:'Kommandoschiff',power:100,shield:500,armor:1000,fuel:350,yard:20,zeroEnergyCost:10000000}];
+{key:'bomber',name:'Helicarrier',power:18,shield:12,armor:20,fuel:18,yard:4},
+{key:'battleship',name:'Schlachtkreuzer',power:40,shield:30,armor:50,fuel:26,yard:6},
+{key:'asgard',name:'Prometheus',power:80,shield:65,armor:100,fuel:45,yard:8},
+{key:'destroyer',name:'Zerstörer',power:160,shield:140,armor:210,fuel:75,yard:10},
+{key:'aurora',name:'Aurora',power:320,shield:280,armor:420,fuel:110,yard:12},
+{key:'oblivion',name:'Oblivion',power:240,shield:420,armor:620,fuel:130,yard:14},
+{key:'luminara',name:'Luminara',power:700,shield:720,armor:900,fuel:145,yard:16}, {key:'deathstar',name:'Phalanx',yard:18,legacyYard:18,power:2000,shield:1800,armor:2400,fuel:450,yard:18},
+{key:'commandShip',name:'Kommandoschiff',power:100,shield:500,armor:1000,fuel:350,yard:20,zeroEnergyCost:12500000}];
 // Jede höhere Klasse hat einen Zielbonus gegen die unmittelbar niedrigere.
 // Aurora ist ein Spezialschiff mit Vorteilen gegen mehrere untere Klassen.
 // Je schwaecher die Zielklasse, desto groesser die Mehrfachschusszahl.
 // Aurora hat gegen mehrere niedrigere Klassen Vorteile; Phalanx nicht gegen Aurora.
+const SOE465_CAPITAL_RAPID={army:30,transporter:30,fighter:30,cruiser:25,bomber:20,battleship:15,asgard:10,destroyer:8,aurora:5,oblivion:3,luminara:2,defBunker:12,rocket:12,particle:10,laser:9,plasma:8,beam:6};
 const EC89_RAPID={
+ army:{},transporter:{},defBunker:{},
  fighter:{},
  cruiser:{fighter:3},
  bomber:{fighter:5,cruiser:3,rocket:5,particle:4,laser:4,plasma:3,beam:2},
@@ -1625,14 +1629,19 @@ const EC89_RAPID={
  oblivion:{fighter:10,cruiser:10,bomber:10,rocket:240,particle:200,laser:160,plasma:120,beam:80,swarm:40,shieldGen:40,bunker:40},
  luminara:{fighter:12,cruiser:11,bomber:9,battleship:8,asgard:7,destroyer:5,aurora:3,oblivion:2},
  commandShip:{},
- deathstar:{fighter:12,cruiser:11,bomber:9,battleship:8,asgard:6,destroyer:5,rocket:12,particle:10,laser:9,plasma:8,beam:6,leviathan:2},
- leviathan:{fighter:100,cruiser:80,bomber:60,battleship:40,asgard:30,destroyer:20,aurora:10,oblivion:8,luminara:5,deathstar:2},
+ deathstar:{...SOE465_CAPITAL_RAPID,leviathan:2},
+ leviathan:{...SOE465_CAPITAL_RAPID,deathstar:2},
  arkPlasma:{fighter:100,cruiser:80,bomber:60,battleship:40,asgard:20,destroyer:10,aurora:5},
  swarm:{fighter:3,cruiser:3,bomber:3,battleship:3,asgard:3,destroyer:3,aurora:3,luminara:3}
 };
+// Neue günstige Einheiten übernehmen die bestehenden Klassen-Zielboni gegen leichte Schiffe / Anlagen.
+for(const rapid of Object.values(EC89_RAPID)){
+ if(rapid.fighter){rapid.army=rapid.fighter;rapid.transporter=rapid.fighter;}
+ if(rapid.rocket)rapid.defBunker=rapid.rocket;
+}
 function ec89Shots(key,target){return EC89_RAPID[key]?.[target]||1}
 function ec89Info(key){const u=SHIPS.find(x=>x.key===key);if(!u)return '';const r=EC89_RAPID[key]||{};return Object.entries(r).map(([k,v])=>{const t=[...SHIPS,...DEFENSE].find(x=>x.key===k);return '<div class="ec-rapid-line">'+(t?.name||k)+' ×'+v+'</div>'}).join('')||'Kein spezieller Mehrfachschuss'}
-const DEFENSE=[{key:"rocket",name:"Raketenwerfer",attack:5,shield:3,armor:11,points:2},{key:"laser",name:"Laserkanone",attack:9,shield:5,armor:16,points:7},{key:"particle",name:"Photonenkanone",attack:15,shield:8,armor:24,points:4},{key:"plasma",name:"Plasmakanone",attack:43,shield:22,armor:55,points:20},{key:"beam",name:"Teilchenstrahlkanone",attack:72,shield:35,armor:88,points:32},{key:"swarm",name:"Drohnenschwarm",attack:144,shield:70,armor:176,points:64},{key:"arkPlasma",name:"Ark-Phasenstrahl",attack:240,shield:130,armor:300,points:120}];DEFENSE.forEach(d=>{d.attack=Math.round(d.attack*1.5);d.shield=Math.round(d.shield*1.5);d.armor=Math.round(d.armor*1.5)});DEFENSE.push({key:"leviathan",name:"Leviathan",attack:1500,shield:2100,armor:2700,points:2000});const DEF_KEYS=DEFENSE.map(d=>d.key);const SOE_DEF_YARD_UNLOCK={rocket:0,laser:2,particle:4,plasma:6,beam:8,swarm:10,arkPlasma:12,leviathan:18};function soeDefenseYardRequired(key){return SOE_DEF_YARD_UNLOCK[key]??0}function soeDefenseYardUnlocked(p,key){return (p.defenseYard||0)>=soeDefenseYardRequired(key)&&(key!=="leviathan"||((p.arkReactor||0)>=10&&["weapons","shields","armor"].every(k=>Number(techOf(p.owner)[k]||0)>=30)))}const shipCount=p=>SHIPS.reduce((n,s)=>n+(p[s.key]||0),0);const shipStrength=p=>SHIPS.reduce((n,s)=>n+(p[s.key]||0)*s.power,0);const fleetSummary=p=>SHIPS.filter(s=>(p[s.key]||0)>0).map(s=>(p[s.key]||0)+' '+s.name).join(' · ')||'Keine Schiffe';let state,selected=0,origin=null,tab='build';const $=id=>document.getElementById(id);const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));const rand=n=>Math.floor(Math.random()*n);const SOE_AI_GALAXIES=[{owner:4,galaxy:0},{owner:1,galaxy:1},{owner:2,galaxy:2},{owner:5,galaxy:3},{owner:6,galaxy:4},{owner:7,galaxy:5},{owner:8,galaxy:6},{owner:9,galaxy:7},{owner:10,galaxy:8},{owner:11,galaxy:9}];
+const DEFENSE=[{key:"rocket",name:"Raketenwerfer",attack:5,shield:3,armor:11,points:2},{key:"laser",name:"Laserkanone",attack:9,shield:5,armor:16,points:7},{key:"particle",name:"Photonenkanone",attack:15,shield:8,armor:24,points:4},{key:"plasma",name:"Plasmakanone",attack:43,shield:22,armor:55,points:20},{key:"beam",name:"Teilchenstrahlkanone",attack:72,shield:35,armor:88,points:32},{key:"swarm",name:"Drohnenschwarm",attack:144,shield:70,armor:176,points:64},{key:"arkPlasma",name:"Ark-Phasenstrahl",attack:240,shield:130,armor:300,points:120}];DEFENSE.forEach(d=>{d.attack=Math.round(d.attack*1.5);d.shield=Math.round(d.shield*1.5);d.armor=Math.round(d.armor*1.5)});DEFENSE.push({key:"leviathan",name:"Leviathan",attack:1500,shield:2100,armor:2700,points:2000});DEFENSE.unshift({key:"defBunker",name:"Bunker",attack:2,shield:2,armor:3,points:1,baseProductionSeconds:12});const DEF_KEYS=DEFENSE.map(d=>d.key);const SOE_DEF_YARD_UNLOCK={defBunker:0,rocket:0,laser:2,particle:4,plasma:6,beam:8,swarm:10,arkPlasma:12,leviathan:18};function soeDefenseYardRequired(key){return SOE_DEF_YARD_UNLOCK[key]??0}function soeDefenseYardUnlocked(p,key){return (p.defenseYard||0)>=soeDefenseYardRequired(key)&&(key!=="leviathan"||((p.arkReactor||0)>=10&&["weapons","shields","armor"].every(k=>Number(techOf(p.owner)[k]||0)>=30)))}const shipCount=p=>SHIPS.reduce((n,s)=>n+(p[s.key]||0),0);const shipStrength=p=>SHIPS.reduce((n,s)=>n+(p[s.key]||0)*s.power,0);const fleetSummary=p=>SHIPS.filter(s=>(p[s.key]||0)>0).map(s=>(p[s.key]||0)+' '+s.name).join(' · ')||'Keine Schiffe';let state,selected=0,origin=null,tab='build';const $=id=>document.getElementById(id);const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));const rand=n=>Math.floor(Math.random()*n);const SOE_AI_GALAXIES=[{owner:4,galaxy:0},{owner:1,galaxy:1},{owner:2,galaxy:2},{owner:5,galaxy:3},{owner:6,galaxy:4},{owner:7,galaxy:5},{owner:8,galaxy:6},{owner:9,galaxy:7},{owner:10,galaxy:8},{owner:11,galaxy:9}];
 // Galaxy 1: player + one AI. Galaxies 2-10: two independent AI empires each.
 const SOE_SECOND_AI_GALAXIES=Array.from({length:9},(_,i)=>({owner:12+i,galaxy:i+1}));
 SOE_AI_GALAXIES.push(...SOE_SECOND_AI_GALAXIES);
@@ -1645,7 +1654,7 @@ function soeExpand100(){
  for(const {owner,galaxy} of SOE_AI_GALAXIES.filter(x=>x.galaxy>=10)){
  const p=state.planets.slice(galaxy*GALAXY_SIZE,(galaxy+1)*GALAXY_SIZE).find((p,i)=>p.owner===3&&!isGate(i));if(!p)continue;
  Object.assign(p,{owner,mine:2,crystal:1,power:2,fighter:11,cruiser:2});state.aiTech[owner]={weapons:0,engines:0,energyCore:0,quantumCore:0,economy:0,shields:0,armor:0,resources:0,colonization:0};state.aiSpent[owner]=0;state.aiResearchQueue[owner]=null;state.aiResources[owner]={metal:10000,crystal:8000,energy:1000,deuterium:2000,zeroEnergy:0};}
- state.planets.forEach(p=>{if(!Number.isFinite(p.commandShip))p.commandShip=0});state.soe100Galaxies=true;
+ state.planets.forEach(p=>{for(const key of ['army','transporter','defBunker','commandShip'])if(!Number.isFinite(p[key]))p[key]=0});state.soe100Galaxies=true;
 }
 function soeEnsureGalaxyAI(){
  if(state.soeGalaxyAIInitializedV2)return;
@@ -1962,8 +1971,8 @@ if(state.planets.length===600)soeExpand100();if(state.planets.length!==GALAXY_SI
 function soeStoreLevel(key){return (Number(state.planets[0]?.[key])||0)}
 function soeStoreCap(key){return 50000*Math.pow(2,soeStoreLevel(key))}
 function soeClampResources(){for(const [key,,field] of SOE_STORE_ITEMS){const cap=soeStoreCap(key),v=Math.max(0,Number(state[field])||0);state.soe461Overflow??={};const ceiling=Math.max(cap,Number(state.soe461Overflow[field])||0);state[field]=Math.min(ceiling,v);state.soe461Overflow[field]=Math.max(0,state[field]>cap?state[field]:0);}}
-const SOE316_SHIP_PRICES={'commandShip':[50000000,30000000,15000000],'fighter':[90,50,20],'cruiser':[270,165,65],'bomber':[810,495,195],'battleship':[3240,1980,780],'asgard':[12960,7920,3120],'destroyer':[51840,31680,12480],'aurora':[207360,126720,49920],'oblivion':[414720,253440,99840],'luminara':[1658880,1013760,399360],'deathstar':[8000000,5000000,2000000],'leviathan':[8000000,5000000,2000000]};
-function costs(k,level=0){if(k==="energyCore"||k==="quantumCore")return COST[k].map(v=>Math.ceil(v*Math.pow(1.55,level)));if(k==='terraformer')return [2500000,1500000,0,1000000];if(k==='terraforming')return [250000,500000,0,250000].map(v=>Math.ceil(v*Math.pow(1.15,level)));if(k==='autopilot')return COST[k].map(v=>Math.ceil(v*Math.pow(1.5,level)));if(k==='orbitalyard'||k==='terafab')return COST[k].map(v=>v*Math.pow(2,level));if(k==='subspace'||k==='hypergate')return COST[k].map(v=>Math.ceil(v*Math.pow(1.55,level)));if(Object.prototype.hasOwnProperty.call(SOE316_SHIP_PRICES,k))return SOE316_SHIP_PRICES[k].slice();const premium={deepSensors:4.5,robotFactory:1.68,nanoFactory:105,replicaFactory:150};const factor=premium[k]||1.12;return COST[k].map(v=>Math.ceil(v*factor*Math.pow(1.55,level)))}// Forschung: Metall, Trinium, Neutrino und Energie.
+const SOE316_SHIP_PRICES={"army":[50,30,10],"transporter":[75,45,20],"fighter":[115,65,25],"cruiser":[340,210,85],"bomber":[1000,625,250],"battleship":[4050,2475,975],"asgard":[16200,9900,3900],"destroyer":[64800,39600,15600],"aurora":[259200,158400,62400],"oblivion":[518400,316800,124800],"luminara":[2073600,1267200,499200],"deathstar":[10000000,6250000,2500000],"commandShip":[62500000,37500000,18750000],"defBunker":[60,35,10],"rocket":[80,45,15],"laser":[170,110,45],"particle":[200,130,60],"plasma":[425,310,130],"beam":[730,550,240],"swarm":[2185,1640,715],"arkPlasma":[7300,6050,2800],"leviathan":[10000000,6250000,2500000]};
+function costs(k,level=0){if(k==="energyCore"||k==="quantumCore")return COST[k].map(v=>Math.ceil(v*Math.pow(1.55,level)));if(k==='terraformer')return [3125000,1875000,0,1250000];if(k==='terraforming')return [250000,500000,0,250000].map(v=>Math.ceil(v*Math.pow(1.15,level)));if(k==='autopilot')return COST[k].map(v=>Math.ceil(v*Math.pow(1.5,level)));if(k==='orbitalyard'||k==='terafab')return COST[k].map(v=>v*Math.pow(2,level));if(k==='subspace'||k==='hypergate')return COST[k].map(v=>Math.ceil(v*Math.pow(1.55,level)));if(Object.prototype.hasOwnProperty.call(SOE316_SHIP_PRICES,k))return SOE316_SHIP_PRICES[k].slice();const premium={deepSensors:4.5,robotFactory:1.68,nanoFactory:105,replicaFactory:150};const factor=premium[k]||1.12;return COST[k].map(v=>Math.ceil(v*factor*Math.pow(1.55,level)))}// Forschung: Metall, Trinium, Neutrino und Energie.
 function soeResearchCost(k,level){return costs(k,level)}
 function soeResearchTrinium(k,c){return c[1]}
 function soeResearchNeutrino(k,c){if(k==='terraforming')return c[3];if(k==='autopilot')return Math.ceil(c[0]*0.4);return k==='hypergate'?Math.ceil(7500000*Math.pow(1.55,Math.max(0,Math.round(Math.log(c[1]/5000000)/Math.log(1.55))))):k==='subspace'?Math.ceil(350000*Math.pow(1.55,Math.max(0,Math.round(Math.log(c[1]/250000)/Math.log(1.55))))):c[1]}
@@ -1972,14 +1981,15 @@ function soeResearchPay(k,c){const t=soeResearchTrinium(k,c),n=soeResearchNeutri
 function soeResearchCostText(k,c){return `⚙ ${soeRawResourceFmt(c[0])} · 💎 ${soeRawResourceFmt(soeResearchTrinium(k,c))} Trinium · 🛢 ${soeRawResourceFmt(soeResearchNeutrino(k,c))} Neutrino · ⚡ ${soeRawResourceFmt(c[2])}`}
 function soeResearchWait(c,k){const have=[state.metal,state.crystal,state.deuterium,state.energy],r=production(),gain=[r[0],r[1],r[3],r[2]],need=[c[0],soeResearchTrinium(k,c),soeResearchNeutrino(k,c),c[2]];let minutes=0;for(let i=0;i<4;i++){const missing=Math.max(0,need[i]-have[i]);if(missing){if(!(gain[i]>0))return 'Ressourcen fehlen';minutes=Math.max(minutes,missing/gain[i])}}return minutes>0?'Ressourcen in ca. '+clockLeft(Math.ceil(minutes*60)):'Bald verfügbar'}
 // V1.48: Ab Schlachtkreuzer (Werft 3) ist Neutrino der vierte Baurohstoff.
-function soe463ShipExtras(key){return key==='commandShip'?{zeroEnergy:10000000,chronomatter:100000}:{zeroEnergy:0,chronomatter:0}}
+function soe463ShipExtras(key){return key==='commandShip'?{zeroEnergy:12500000,chronomatter:0}:{zeroEnergy:0,chronomatter:0}}
 function soe463ShipExtraTotal(key){const e=soe463ShipExtras(key);return e.zeroEnergy+e.chronomatter}
-function soeShipNeutrinoCost(unit){if(unit.key==='commandShip')return 20000000;return unit.key==='deathstar'?Math.ceil(costs(unit.key)[1]*0.20):(unit.yard>=3?Math.ceil(costs(unit.key)[1]*0.20):0)}
+function soeShipNeutrinoCost(unit){if(unit.key==='commandShip')return 25000000;return unit.key==='deathstar'?Math.ceil(costs(unit.key)[1]*0.20):(unit.yard>=3?Math.ceil(costs(unit.key)[1]*0.20):0)}
 function soeShipArkRequired(unit){return ({oblivion:3,luminara:6,deathstar:10})[unit.key]||0}
 function soeShipArkUnlocked(unit,p){return (p.arkReactor||0)>=soeShipArkRequired(unit)}
-function soe365ShipResearchLevel(unit){if(unit.key==='commandShip')return 0;return (SHIPS.findIndex(s=>s.key===unit.key)+1)*3}
-function soe365ShipResearchUnlocked(unit,p){if(unit.key==='commandShip')return true;const t=techOf(p.owner),level=soe365ShipResearchLevel(unit);return level>0&&['weapons','shields','armor'].every(k=>Number(t[k]||0)>=level)}
-function soe365ShipUnlocked(unit,p){if(unit.key==='commandShip')return (p.shipyard||0)>=20&&(p.orbitalyard||0)>=1;return p.shipyard>=unit.yard&&soeShipArkUnlocked(unit,p)&&soe365ShipResearchUnlocked(unit,p)}
+const SOE465_SHIP_TECH_LEVEL={army:0,transporter:0,fighter:3,cruiser:6,bomber:9,battleship:12,asgard:15,destroyer:18,aurora:21,oblivion:24,luminara:27,deathstar:30,commandShip:0};
+function soe365ShipResearchLevel(unit){return SOE465_SHIP_TECH_LEVEL[unit.key]??0;}
+function soe365ShipResearchUnlocked(unit,p){const t=techOf(p.owner),level=soe365ShipResearchLevel(unit);return level===0||['weapons','shields','armor'].every(k=>Number(t[k]||0)>=level)}
+function soe365ShipUnlocked(unit,p){if(unit.key==='commandShip')return (p.shipyard||0)>=20&&(p.orbitalyard||0)>=1;return (p.shipyard||0)>=unit.yard&&soeShipArkUnlocked(unit,p)&&soe365ShipResearchUnlocked(unit,p)}
 function soeShipCanPay(unit,qty){const c=costs(unit.key),e=soe463ShipExtras(unit.key);return canPay(c.map(v=>v*qty))&&state.deuterium>=soeShipNeutrinoCost(unit)*qty&&(!e.zeroEnergy||Number(state.zeroEnergy||0)>=e.zeroEnergy*qty)&&(!e.chronomatter||soe457Balance()>=e.chronomatter*qty)}
 function soeShipPay(unit,qty){const c=costs(unit.key).map(v=>v*qty);pay(c,true);const n=soeShipNeutrinoCost(unit)*qty;state.deuterium-=n;const e=soe463ShipExtras(unit.key),z=e.zeroEnergy*qty,h=e.chronomatter*qty;if(z)state.zeroEnergy-=z;if(h){soe457Balance();state.chronomatter-=h;}state.spent+=n+z+h;soeMilitarySpend(0,n+z+h)}
 function soeShipCostText(unit,c,qty=1){const n=soeShipNeutrinoCost(unit)*qty,e=soe463ShipExtras(unit.key);return 'Metall '+soeRawResourceFmt(c[0]*qty)+' · Trinium '+soeRawResourceFmt(c[1]*qty)+(n?' · Neutrino '+soeRawResourceFmt(n):'')+' · Energie '+soeRawResourceFmt(c[2]*qty)+(e.zeroEnergy?' · Quantenenergie '+soeRawResourceFmt(e.zeroEnergy*qty):'')+(e.chronomatter?' · Chronomaterie '+soeRawResourceFmt(e.chronomatter*qty):'')}
@@ -1988,7 +1998,7 @@ function soeShipAffordable(unit){const c=costs(unit.key),resources=[state.metal,
 function soe463ShipWait(unit,c){const e=soe463ShipExtras(unit.key);if(soeShipNeutrinoCost(unit)>state.deuterium)return 'Neutrino fehlt';if(e.zeroEnergy>Number(state.zeroEnergy||0))return 'Quantenenergie fehlt';if(e.chronomatter&&e.chronomatter>soe457Balance())return 'Chronomaterie fehlt';return ecResourceWait(c)}
 function canPay(c){return state.metal>=c[0]&&state.crystal>=c[1]&&state.energy>=c[2]&&state.deuterium>=(c[3]||0)}function pay(c,military=false){if(military)soeMilitarySpend(0,c[0]+c[1]+c[2]);state.metal-=c[0];state.crystal-=c[1];state.energy-=c[2];state.deuterium-=c[3]||0;state.spent+=(c[0]+c[1]+c[2]+(c[3]||0))}function soeRawResourceFmt(n){return Math.floor(Number(n)||0).toLocaleString("de-DE")}function costText(c){if(c.length===4&&c[2]>0)return `⚙ ${soeRawResourceFmt(c[0])} · 💎 ${soeRawResourceFmt(c[1])} · 🛢 ${soeRawResourceFmt(c[3])} · ⚡ ${soeRawResourceFmt(c[2])}`;if(c.length===4)return `⚙ ${soeRawResourceFmt(c[0])} · 💎 ${soeRawResourceFmt(c[1])} · 🛢 ${soeRawResourceFmt(c[3])}`;return `⚙ ${soeRawResourceFmt(c[0])} · 💎 ${soeRawResourceFmt(c[1])} · ⚡ ${soeRawResourceFmt(c[2])}`}
 // V2.68: Drohnenschwarm benötigt zusätzlich Neutrino; Energie wird als vierter Rohstoff angezeigt.
-const SOE_SWARM_NEUTRINO=510;function soeDefenseNeutrino(key){return key==='leviathan'?1000000:key==='swarm'?SOE_SWARM_NEUTRINO:0;}
+const SOE_SWARM_NEUTRINO=640;function soeDefenseNeutrino(key){return key==='leviathan'?1250000:key==='swarm'?SOE_SWARM_NEUTRINO:0;}
 function soeDefenseCostText(key,c,qty=1){return 'Metall '+soeRawResourceFmt(c[0]*qty)+' · Trinium '+soeRawResourceFmt(c[1]*qty)+(soeDefenseNeutrino(key)?' · Neutrino '+soeRawResourceFmt(soeDefenseNeutrino(key)*qty):'')+' · Energie '+soeRawResourceFmt(c[2]*qty)}
 function soe328DefenseTotal(key,qty){return 'Gesamtkosten für '+soeRawResourceFmt(qty)+' Anlage(n): '+soeDefenseCostText(key,costs(key),qty)}
 function soeDefenseAffordable(key,c){const available=[state.metal,state.crystal,state.energy];const limits=c.map((v,i)=>v>0?Math.floor(available[i]/v):999999);if(soeDefenseNeutrino(key))limits.push(Math.floor(state.deuterium/soeDefenseNeutrino(key)));return Math.max(0,Math.min(9999,...limits))}
@@ -2273,7 +2283,7 @@ function renderMap(){
  if(soe375MapChanged)svg.querySelectorAll('[data-planet]').forEach(el=>{const choose=()=>{const picked=Number(el.getAttribute('data-planet'));selected=picked;tab=state.planets[selected]?.owner===0?'build':'war';render()};el.addEventListener('click',choose);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose()}})});
 }
 document.addEventListener('click',function(e){const b=e.target.closest('[data-gate-target]');if(!b)return;const target=Number(b.dataset.gateTarget);if(!Number.isInteger(target)||target<0||target>=state.planets.length||!gateConnected(selected,target)||state.planets[selected].owner!==0)return;origin=selected;selected=target;activeGalaxy=galaxyOf(target);tab='war';render();});document.addEventListener('click',function(e){const b=e.target.closest('#galaxyPrev,#galaxyNext');if(!b)return;const next=(activeGalaxy+(b.id==='galaxyNext'?1:GALAXY_COUNT-1))%GALAXY_COUNT;const sel=$('galaxySelect');if(sel){sel.value=String(next);sel.dispatchEvent(new Event('change',{bubbles:true}));}else{activeGalaxy=next;render();}});
-const SHIP_ART={"commandShip":"./kommandoschiff.webp","oblivion":soe376Image("./art-023.webp"),"fighter":soe376Image("./art-016.webp"),"cruiser":soe376Image("./art-017.webp"),"bomber":soe376Image("./art-018.webp"),"destroyer":soe376Image("./art-019.webp"),"battleship":soe376Image("./art-049.webp"),"asgard":soe376Image("./art-021.webp"),"aurora":SOE375_IMAGES[0],"deathstar":SOE375_IMAGES[1],"luminara":SOE375_IMAGES[2]};
+const SHIP_ART={"army":soe376Image("./art-016.webp"),"transporter":soe376Image("./art-018.webp"),"commandShip":"./kommandoschiff.webp","oblivion":soe376Image("./art-023.webp"),"fighter":soe376Image("./art-016.webp"),"cruiser":soe376Image("./art-017.webp"),"bomber":soe376Image("./art-018.webp"),"destroyer":soe376Image("./art-019.webp"),"battleship":soe376Image("./art-049.webp"),"asgard":soe376Image("./art-021.webp"),"aurora":SOE375_IMAGES[0],"deathstar":SOE375_IMAGES[1],"luminara":SOE375_IMAGES[2]};
 SHIP_ART.luminara=SOE375_IMAGES[2];SHIP_ART.deathstar=SOE375_IMAGES[1];
 const UI_ART={0: soe376Image("./art-050.webp"), 1: soe376Image("./art-051.webp"), 2: soe376Image("./art-052.webp"), 3: soe376Image("./art-053.webp"), 4: soe376Image("./art-054.webp"), 5: soe376Image("./art-055.webp"), 6: soe376Image("./art-056.webp"), 7: soe376Image("./art-057.webp"), 8: soe376Image("./art-058.webp"), 9: soe376Image("./art-059.webp"), 10: soe376Image("./art-060.webp"), 11: soe376Image("./art-061.webp"), 12: soe376Image("./art-062.webp"), 13: soe376Image("./art-063.webp"), 14: soe376Image("./art-064.webp"), 15: soe376Image("./art-065.webp")};
 const ART_FOR={mine:0,crystal:1,power:2,shipyard:3,fort:4,deutMine:5,weapons:6,shields:7,armor:8,engines:9,economy:10,resources:11,colonization:12,laser:14,plasma:14,shieldGenerator:7,bunker:8};
@@ -2284,7 +2294,7 @@ const EC910_FACTORY_ART={"shipyard":SOE375_IMAGES[3],"nanoFactory":soe376Image("
 const EC922_BUILDING_ART={"fort": soe376Image("./art-087.webp"), "shieldGen": soe376Image("./art-088.webp"), "bunker": soe376Image("./art-089.webp")};
 const EC930_RESEARCH_ART={'weapons': soe376Image('./art-090.webp'), 'shields': soe376Image('./art-091.webp'), 'armor': soe376Image('./art-092.webp'), 'engines': soe376Image('./art-093.webp'), 'economy': soe376Image('./art-094.webp'), 'colonization': soe376Image('./art-095.webp')};
 const SOE430_AUTO_ART=soe376Image('./art-096.webp');
-function artFor(k){if(k==='commandShip')return './kommandoschiff.webp';if(k==='energyCore')return artFor('engines');if(k==='quantumCore')return artFor('subspace');if(k==='terraforming')return './terraformingtechnologie.webp';if(k==='terraformer')return './terraformer.webp';if(k==='autopilot')return soe376Image('./art-114.webp');if(k==='leviathan')return soe376Image('./art-113.webp');if(k==='autoAusbau')return SOE430_AUTO_ART;if(k==='hypergate')return soe376Image('./art-097.webp');if(k==='subspace')return soe376Image('./art-098.webp');if(k==='defenseYard')return soe376Image('./art-099.webp');if(k==='laser')return soe376Image('./art-100.webp');if(k==='rocket')return SOE375_IMAGES[4];if(k==='swarm')return soe376Image('./art-101.webp');if(k.startsWith('store')){const i=SOE_STORE_ITEMS.find(x=>x[0]===k)?.[4]??0;return i===3?SOE13_ENERGY_ICON:i===4?SOE14_ZERO_ICON:EC73_ART[i]};return EC930_RESEARCH_ART[k]||EC922_BUILDING_ART[k]||EC919_DEFENSE_ART[k]||EC910_FACTORY_ART[k]||EC73_ART[EC73_ART_MAP[k]]||UI_ART[ART_FOR[k]??14]}
+function artFor(k){if(k==='army'||k==='transporter')return SHIP_ART[k];if(k==='defBunker')return artFor('rocket');if(k==='commandShip')return './kommandoschiff.webp';if(k==='energyCore')return './energiekern.webp';if(k==='quantumCore')return './quantenkern.webp';if(k==='terraforming')return './terraformingtechnologie.webp';if(k==='terraformer')return './terraformer.webp';if(k==='autopilot')return soe376Image('./art-114.webp');if(k==='leviathan')return soe376Image('./art-113.webp');if(k==='autoAusbau')return SOE430_AUTO_ART;if(k==='hypergate')return soe376Image('./art-097.webp');if(k==='subspace')return soe376Image('./art-098.webp');if(k==='defenseYard')return soe376Image('./art-099.webp');if(k==='laser')return soe376Image('./art-100.webp');if(k==='rocket')return SOE375_IMAGES[4];if(k==='swarm')return soe376Image('./art-101.webp');if(k.startsWith('store')){const i=SOE_STORE_ITEMS.find(x=>x[0]===k)?.[4]??0;return i===3?SOE13_ENERGY_ICON:i===4?SOE14_ZERO_ICON:EC73_ART[i]};return EC930_RESEARCH_ART[k]||EC922_BUILDING_ART[k]||EC919_DEFENSE_ART[k]||EC910_FACTORY_ART[k]||EC73_ART[EC73_ART_MAP[k]]||UI_ART[ART_FOR[k]??14]}
 const EC915_ART={techStation:soe376Image('./art-102.webp'),deepSensors:soe376Image('./art-103.webp')};
 const EC915_PREV_ART=artFor;artFor=function(k){return EC915_ART[k]||EC915_PREV_ART(k)};
 // 9.2.5: eigenständige, passende Gebäudebilder und stabiler Fallback.
@@ -2439,7 +2449,22 @@ function soeSetRankingPage(page){soeRankingPage=Math.max(0,Math.min(Math.ceil((S
 function soeRankingRows(){return rankings().slice(soeRankingPage*10,soeRankingPage*10+10).map((r,i)=>'<button type="button" class="soe-rank-compact" onclick="soeOpenRank('+Number(r.owner)+')"><span>'+ (soeRankingPage*10+i+1)+'. <b class="soe-rank-faction" style="color:'+ (COLORS[r.owner]||'#fff') +'">'+escapeHTML(soeFactionSymbol(r.owner))+'</b> '+escapeHTML(OWNERS[r.owner])+'</span><strong>'+soePointsFormat(r.total)+'</strong><small class="soeRankBreakdown">Wirtschaft '+soePointsFormat(r.economy)+' · Militär '+soePointsFormat(r.military)+' · Forschung '+soePointsFormat(r.research)+'</small><span aria-hidden="true">›</span></button>').join('')}
 function soeOpenRank(owner){const rows=rankings(),idx=rows.findIndex(r=>r.owner===owner),r=rows[idx];if(!r)return;const st=soeStatFor(owner);let d=document.getElementById('soeRankDialog');if(!d){d=document.createElement('dialog');d.id='soeRankDialog';document.body.appendChild(d);d.addEventListener('click',e=>{if(e.target===d)d.close()});}d.innerHTML='<div class="soe-rank-detail"><h3>🏆 '+escapeHTML(OWNERS[owner])+'</h3><p>Galaktischer Rang '+(idx+1)+'</p>'+[['Wirtschaft',soePointsFormat(r.economy)],['Militär',soePointsFormat(r.military)],['Forschung',soePointsFormat(r.research)],['Gesamtpunkte',soePointsFormat(r.total)],['Zerstörte Einheiten',soePointsFormat(st.destroyed)],['Eingenommene Planeten',soePointsFormat(st.conquered)],['Aktuell besetzte Planeten',soePointsFormat(state.planets.filter((p,i)=>p.owner===owner&&!isGate(i)).length)]].map(([k,v])=>'<div class="soe-rank-detail-row"><span>'+k+'</span><strong>'+v+'</strong></div>').join('')+'<button type="button" onclick="this.closest(\'dialog\').close()">Schließen</button></div>';if(!d.open)d.showModal();}
 
+const SOE465_OLD_UNIT_COSTS={"fighter":[90,50,20,0],"cruiser":[270,165,65,0],"bomber":[810,495,195,99],"battleship":[3240,1980,780,396],"asgard":[12960,7920,3120,1584],"destroyer":[51840,31680,12480,6336],"aurora":[207360,126720,49920,25344],"oblivion":[414720,253440,99840,50688],"luminara":[1658880,1013760,399360,202752],"deathstar":[8000000,5000000,2000000,1000000],"commandShip":[50000000,30000000,15000000,20000000,10000000,100000],"rocket":[62,34,12,0],"laser":[135,85,36,0],"particle":[90,51,21,0],"plasma":[337,247,101,0],"beam":[583,437,191,0],"swarm":[1748,1311,572,510],"arkPlasma":[5825,4817,2240,0],"leviathan":[8000000,5000000,2000000,1000000]};
+function soe465PreserveQueueCosts(){
+ for(const q of state.unitQueue||[]){
+  if((q.owner??0)!==0)continue;
+  const old=SOE465_OLD_UNIT_COSTS[q.key];
+  if(!old)continue;
+  if(!Array.isArray(q.paidUnitCost))q.paidUnitCost=old.slice(0,3);
+  if(q.paidUnitNeutrino==null)q.paidUnitNeutrino=old[3]||0;
+  if(q.kind==='ship'){
+   if(q.paidUnitZero==null)q.paidUnitZero=old[4]||0;
+   if(q.paidUnitChrono==null)q.paidUnitChrono=old[5]||0;
+  }
+ }
+}
 function normalizeQueues(){
+ soe465PreserveQueueCosts();
  for(const q of state.buildQueue||[]){if(!Number.isFinite(q.total)||q.total<q.left)q.total=Math.max(1,q.left)}
  if(state.researchQueue&&(!Number.isFinite(state.researchQueue.total)||state.researchQueue.total<state.researchQueue.left))state.researchQueue.total=Math.max(1,state.researchQueue.left);
  for(const owner of SOE_AI_IDS){const q=state.aiResearchQueue?.[owner];if(q&&(!Number.isFinite(q.total)||q.total<q.left))q.total=Math.max(1,q.left)}
@@ -2650,7 +2675,7 @@ function soeTradeBind(){
 }
 
 var novaTab='normal',novaGalaxy=0,novaTarget=-1;
-function novaCost(){return [10000000,7500000,5000000]}
+function novaCost(){return [12500000,9375000,6250000]}
 function novaMinutes(a,b){return 5*(1+Math.abs(galaxyOf(a)-galaxyOf(b)))}
 let soe422Open='';
 function soe422Toggle(kind){soe422Open=soe422Open===kind?'':kind;renderTab();}
@@ -2933,9 +2958,10 @@ function render(){if(soeBackgroundWarRefresh&&soe357Press!==null){soe357Deferred
  const count=Math.max(0,Math.floor(Number(qty)||0));
  if(!count)return 0;
  const units=kind==='ship'?SHIPS:DEFENSE;
- const rank=Math.max(0,units.findIndex(unit=>unit.key===key));
- // Schwere Klassen benötigen mehr Produktionszeit als leichte.
- const perUnit=(kind==='ship'?25:20)*Math.pow(3.6,rank);
+ const unit=units.find(u=>u.key===key),normalUnits=units.filter(u=>u.baseProductionSeconds==null);
+ const rank=Math.max(0,normalUnits.findIndex(u=>u.key===key));
+ // Neue Einstiegseinheiten haben eigene Bauzeiten. Bestehende Klassen behalten ihren bisherigen Rang.
+ const perUnit=unit?.baseProductionSeconds??((kind==='ship'?25:20)*Math.pow(3.6,rank));
  const base=count*perUnit*(kind==='ship'?Math.pow(.87,Math.max(0,(p.shipyard||0)-1)):1);
  // Arktower: doppelte Schiffsproduktion ab Stufe 1, Verteidigungsproduktion ab Stufe 2.
   const arkMultiplier=(Number(p.starkTower)||0)>=(kind==='ship'?1:2)?2:1;
@@ -2951,10 +2977,10 @@ function enqueueUnits(planet,key,qty,label,kind){
  state.unitQueue=state.unitQueue||[];const p=state.planets[planet];const now=Date.now();
  const lanes=kind==='ship'?1+Math.max(0,Math.floor(p.orbitalyard||0)):1;const ends=new Map();for(const q of state.unitQueue){if(q.planet===planet&&q.kind===kind&&(q.owner??0)===0){const l=q.lane||0;ends.set(l,Math.max(ends.get(l)||now,q.endAt));}}let lane=0;for(let l=0;l<lanes;l++){if((ends.get(l)||now)<(ends.get(lane)||now))lane=l;if(!ends.has(lane))break;}const previous=ends.get(lane)||now;
  const duration=unitProductionSeconds(planet,qty,kind,key);
- state.unitQueue.push({planet,key,qty,label,kind,lane,owner:0,duration,startAt:previous,endAt:previous+duration*1000,delivered:0,...(kind==='ship'?{paidUnitCost:costs(key),paidUnitNeutrino:soeShipNeutrinoCost(SHIPS.find(u=>u.key===key)),paidUnitZero:soe463ShipExtras(key).zeroEnergy,paidUnitChrono:soe463ShipExtras(key).chronomatter}:{})});
+ state.unitQueue.push({planet,key,qty,label,kind,lane,owner:0,duration,startAt:previous,endAt:previous+duration*1000,delivered:0,paidUnitCost:costs(key),paidUnitNeutrino:kind==='ship'?soeShipNeutrinoCost(SHIPS.find(u=>u.key===key)):soeDefenseNeutrino(key),...(kind==='ship'?{paidUnitZero:soe463ShipExtras(key).zeroEnergy,paidUnitChrono:soe463ShipExtras(key).chronomatter}:{})});
 }
 function cancelShipJob(q){
- realtimeStep();
+ realtimeStep();soe465PreserveQueueCosts();
  const jobs=state.unitQueue||[],i=jobs.indexOf(q);
  if(i<0||q.kind!=='ship'||(q.owner??0)!==0||state.planets[q.planet]?.owner!==0)return;
  const unit=SHIPS.find(u=>u.key===q.key);if(!unit)return;
@@ -3401,7 +3427,7 @@ if(result.winner==='attacker'){combatSnapshot.conquest=soe461Conquest(b,to,owner
 soeAddBattleMessage(from,to,owner,defenderOwner,result,combatSnapshot);lastBattle={from:state.planets[from].name,to:b.name,result,...combatSnapshot};if(owner===0){state.lastCompletedBattle=lastBattle}return true}
 function soe364Pay(owner,key,level,qty=1,commit=false){
  const w=soeAIWallet(owner),c=costs(key,level),n=soeAIExtraNeutrino(key,c),v=[c[0],c[1],c[2],n],keys=['metal','crystal','energy','deuterium'];
- const e=soe463ShipExtras(key);if(e.zeroEnergy){v.push(e.zeroEnergy,e.chronomatter);keys.push('zeroEnergy','chronomatter');}
+ const e=soe463ShipExtras(key);if(e.zeroEnergy){v.push(e.zeroEnergy);keys.push('zeroEnergy');}if(e.chronomatter){v.push(e.chronomatter);keys.push('chronomatter');}
  if(!v.every((x,i)=>Number.isFinite(x)&&(Number(w[keys[i]])||0)>=x*qty))return false;
  if(commit){keys.forEach((k,i)=>w[k]-=v[i]*qty);const total=v.reduce((a,b)=>a+b,0)*qty;state.aiSpent[owner]=(Number(state.aiSpent[owner])||0)+total;if([...SHIPS,...DEFENSE].some(u=>u.key===key))soeMilitarySpend(owner,total);}
  return true;
@@ -3580,8 +3606,8 @@ function show(key){
  const bonuses=ec89Info(key);
  const p=state.planets[selected]||{}, ark=soeShipArkRequired(ship);
  const researchLevel=soe365ShipResearchLevel(ship), research=techOf(p.owner);
- const requirements=key==='commandShip'?soeReqList([['Schiffswerft',p.shipyard,20],['Orbitalwerft',p.orbitalyard,1]]):soeReqList([['Raumschiffwerft',p.shipyard,ship.yard],...(ark>0?[['Arkreaktor',p.arkReactor,ark]]:[]),... [['weapons','Waffentechnologie'],['shields','Schildtechnologie'],['armor','Panzertechnologie']].map(([k,n])=>[n,research[k],researchLevel])]);
- const info='<h3>🚀 '+ship.name+'</h3>'+(SHIP_ART[key]?'<img loading="lazy" decoding="async" class="soe-ship-detail-art" src="'+SHIP_ART[key]+'" alt="'+ship.name+' – Schiffsklasse">':'')+'<div class="ec93-info-grid ec933-info-text-only"><div><p><b>⚔ Angriff:</b> '+effectiveStat(ship.power,'weapons')+' &nbsp; <b>🛡 Schild:</b> '+effectiveStat(ship.shield,'shields')+' &nbsp; <b>◈ Panzerung:</b> '+effectiveStat(ship.armor,'armor')+'</p><p><b>🏭 Werft:</b> Stufe '+ship.yard+' &nbsp; <b>⛽ Neutrino:</b> '+ship.fuel+' &nbsp; <b>⚛ Quantenenergie:</b> '+(ship.yard>=8?Math.ceil(ship.fuel*0.35):0)+'</p>'+(key==='commandShip'?'<p><b>Grundwerte:</b> Angriff 100 · Schild 500 · Panzerung 1.000</p><p><b>Kosten:</b> '+soeShipCostText(ship,costs(key))+'</p><p><b>Flottenbonus:</b> Ein oder mehrere Kommandoschiffe verkürzen die Angriffsflugzeit zusätzlich um 10 % (einmalig je Flotte). Kein zusätzlicher Verlegungsbonus. Quantenkern ist die zuständige Flugzeitforschung.</p>':'')+requirements+'<div class="ec-rapid-info"><b>🎯 Mehrfachschuss</b><div class="ec-rapid-lines">'+bonuses+'</div></div></div><p class="hint ec930-rapid-explanation">Mehrfachschüsse gelten gegen die genannten Ziele pro Kampfrunde. Waffenkomplex, Schildgenerator und Panzerungskomplex sind passive Anlagen und können von keinem Schiff beschossen werden. Gegen andere Ziele gilt ein normaler Schuss.</p></div>';
+ const requirements=key==='commandShip'?soeReqList([['Schiffswerft',p.shipyard,20],['Orbitalwerft',p.orbitalyard,1]]):soeReqList([['Raumschiffwerft',p.shipyard,ship.yard],...(ark>0?[['Arkreaktor',p.arkReactor,ark]]:[]),...(researchLevel>0?[['weapons','Waffentechnologie'],['shields','Schildtechnologie'],['armor','Panzertechnologie']].map(([k,n])=>[n,research[k],researchLevel]):[])]);
+ const info='<h3>🚀 '+ship.name+'</h3>'+(SHIP_ART[key]?'<img loading="lazy" decoding="async" class="soe-ship-detail-art" src="'+SHIP_ART[key]+'" alt="'+ship.name+' – Schiffsklasse">':'')+'<div class="ec93-info-grid ec933-info-text-only"><div><p><b>⚔ Angriff:</b> '+effectiveStat(ship.power,'weapons')+' &nbsp; <b>🛡 Schild:</b> '+effectiveStat(ship.shield,'shields')+' &nbsp; <b>◈ Panzerung:</b> '+effectiveStat(ship.armor,'armor')+'</p><p><b>🏭 Werft:</b> Stufe '+ship.yard+' &nbsp; <b>⛽ Neutrino:</b> '+ship.fuel+' &nbsp; <b>⚛ Quantenenergie:</b> '+(ship.yard>=8?Math.ceil(ship.fuel*0.35):0)+'</p>'+(key==='army'||key==='transporter'?'<p><b>Grundwerte:</b> Angriff '+ship.power+' · Schild '+ship.shield+' · Panzerung '+ship.armor+'</p><p><b>Kosten:</b> '+soeShipCostText(ship,costs(key))+'</p><p>'+(key==='transporter'?'Unbewaffnetes Schiff; feuert auch mit Waffentechnologie nicht. Keine zusätzliche Transportfunktion.':'Günstigste Kampfeinheit und niedrigste Schiffsklasse für die Flottenreserve.')+'</p>':'')+(key==='commandShip'?'<p><b>Grundwerte:</b> Angriff 100 · Schild 500 · Panzerung 1.000</p><p><b>Kosten:</b> '+soeShipCostText(ship,costs(key))+'</p><p><b>Flottenbonus:</b> Ein oder mehrere Kommandoschiffe verkürzen die Angriffsflugzeit zusätzlich um 10 % (einmalig je Flotte). Kein zusätzlicher Verlegungsbonus. Quantenkern ist die zuständige Flugzeitforschung.</p>':'')+requirements+'<div class="ec-rapid-info"><b>🎯 Mehrfachschuss</b><div class="ec-rapid-lines">'+bonuses+'</div></div></div><p class="hint ec930-rapid-explanation">Mehrfachschüsse gelten gegen die genannten Ziele pro Kampfrunde. Waffenkomplex, Schildgenerator und Panzerungskomplex sind passive Anlagen und können von keinem Schiff beschossen werden. Gegen andere Ziele gilt ein normaler Schuss.</p></div>';
  const dialog=document.getElementById('ec89Dialog');const detail=document.getElementById('ec89Detail');if(dialog&&detail){detail.innerHTML=info;dialog.classList.add('open')}
 }
 document.addEventListener('click',function(e){const el=e.target.closest('[data-ship-info]');if(el){e.preventDefault();e.stopPropagation();show(el.dataset.shipInfo)}if(e.target.id==='ec89Close'||e.target.id==='ec89Dialog')document.getElementById('ec89Dialog')?.classList.remove('open')});
@@ -4857,6 +4883,7 @@ body.soe149-lock #soe154Attack .a154-list{margin-top:0!important;min-height:0!im
 <script id="soe-v269-shared-defense-info">
 (function(){
   const descriptions={
+    defBunker:'Kleinste stationäre Verteidigungseinheit. Unabhängig vom Panzerungskomplex.',
     rocket:'Einfacher stationärer Raketenwerfer zur planetaren Verteidigung.',
     particle:'Leichte Photonenkanone für die planetare Abwehr.',
     laser:'Präzise Laserkanone zur Bekämpfung angreifender Einheiten.',
@@ -4902,10 +4929,10 @@ body.soe149-lock #soe154Attack .a154-list{margin-top:0!important;min-height:0!im
     const targets=typeof EC89_RAPID!=='undefined' ? EC89_RAPID[key]||{} : {};
     const entries=Object.entries(targets).filter(([,n])=>n>1);
     if(entries.length){for(const [target,n] of entries){
-      const unit=SHIPS.find(x=>x.key===target);
+      const unit=[...SHIPS,...DEFENSE].find(x=>x.key===target);
       line(rapid,'', (unit?.name||target)+' ×'+n);
     }}else line(rapid,'','Kein spezieller Mehrfachschuss');
-    if(key==='swarm')line(rapid,'','Gegen Phalanx: 1 normaler Schuss.');
+    if(key==='swarm')line(rapid,'','Gegen Phalanx und Kommandoschiff: 1 normaler Schuss.');
     container.appendChild(rapid);
     line(container,'Beschreibung:',descriptions[key]||'Stationäre planetare Verteidigungsanlage.');
     detail.replaceChildren(container);
@@ -5469,7 +5496,7 @@ body .map-controls button,body.soe149-lock .soe149-map-full .map-controls button
 .command-panel #tabContent .research-list > .action.ui-art-row.ec909-building-row::after {display:none!important;}
 @media(max-width:520px){.command-panel #tabContent .research-list > .action.ui-art-row.ec909-building-row {grid-template-columns:88px minmax(0,1fr)!important;column-gap:10px!important;padding:8px!important;}}
 </style>
-<dialog id="soeNovaInfo342" aria-labelledby="soeNovaInfoTitle" style="background:#102f48;color:#e9f8ff;border:1px solid #24c7ed;border-radius:12px;padding:20px;width:min(480px,90vw);max-height:85vh;overflow:auto"><button type="button" onclick="this.closest('dialog').close()">✕ Schließen</button><h3 id="soeNovaInfoTitle">Gravitation Bombe</h3><img loading="lazy" decoding="async" src="./art-111.jpg" alt="Gravitation Bombe" style="display:block;width:100%;height:auto;border-radius:8px;border:1px solid #42618a;margin:0 0 14px"><p><strong>Voraussetzung:</strong> Arkreaktor Stufe 20</p><p><strong>Herstellungskosten:</strong><br>Metall: 10.000.000<br>Trinium: 7.500.000<br>Energie: 5.000.000</p><p><strong>Bauzeit:</strong> 30 Minuten</p><p><strong>Flugzeit:</strong> 5 Minuten innerhalb der eigenen Galaxie, zusätzlich 5 Minuten je Galaxie Abstand.</p><p><strong>Wirkung:</strong> 20 % der Verteidigungseinheiten werden zerstört. Waffenkomplex, Schildgenerator und Panzerungskomplex verlieren jeweils eine Stufe.</p></dialog><style>#soeNovaInfo342::backdrop{background:#020714d9}</style><style id="soe346-info-unified">
+<dialog id="soeNovaInfo342" aria-labelledby="soeNovaInfoTitle" style="background:#102f48;color:#e9f8ff;border:1px solid #24c7ed;border-radius:12px;padding:20px;width:min(480px,90vw);max-height:85vh;overflow:auto"><button type="button" onclick="this.closest('dialog').close()">✕ Schließen</button><h3 id="soeNovaInfoTitle">Gravitation Bombe</h3><img loading="lazy" decoding="async" src="./art-111.jpg" alt="Gravitation Bombe" style="display:block;width:100%;height:auto;border-radius:8px;border:1px solid #42618a;margin:0 0 14px"><p><strong>Voraussetzung:</strong> Arkreaktor Stufe 20</p><p><strong>Herstellungskosten:</strong><br>Metall: 12.500.000<br>Trinium: 9.375.000<br>Energie: 6.250.000</p><p><strong>Bauzeit:</strong> 30 Minuten</p><p><strong>Flugzeit:</strong> 5 Minuten innerhalb der eigenen Galaxie, zusätzlich 5 Minuten je Galaxie Abstand.</p><p><strong>Wirkung:</strong> 20 % der Verteidigungseinheiten werden zerstört. Waffenkomplex, Schildgenerator und Panzerungskomplex verlieren jeweils eine Stufe.</p></dialog><style>#soeNovaInfo342::backdrop{background:#020714d9}</style><style id="soe346-info-unified">
 #ec89Dialog > div,#soeArktowerDialog > div,#soePassiveDialog > div,#soeMinePreview > div,#soeResearchModal > div,#soeStorageModal > div,#soeFactoryModal > div,#soeNovaInfo342 {width:min(650px,100%)!important;max-width:650px!important;max-height:94vh!important;overflow-y:auto!important;background:#0b1d30!important;border:1px solid #20d8ff!important;border-radius:15px!important;padding:22px!important;color:#e9f7ff!important;box-sizing:border-box!important;}
 #soeNovaInfo342{width:min(650px,calc(100vw - 24px))!important;}
 #soeArktowerDialog .soe-ark-hero,#soePassiveDialog .soe-passive-hero,#soeMinePreview .soe-mine-top,#soeResearchModal .soe-rm-top,#soeStorageModal .soe-store-head,#soeFactoryModal .soe-store-head{display:block!important;clear:none!important;padding-top:0!important;margin:0!important;}
@@ -5686,7 +5713,7 @@ function soe457FinishTerraformer(q){
  note('🏗 '+p.name+': Terraformer fertiggestellt.');
  return true;
 }
-function soe457Jobs(){const now=Date.now(),out=[];const add=(q,kind,cost,duration,label,finish)=>{if(!q||q.endAt<=now)return;const price=Math.max(1,Math.ceil(cost*.002*Math.min(1,(q.endAt-now)/Math.max(1,duration))));if(Number.isFinite(price))out.push({q,price,label,finish})};const sum=c=>c.reduce((a,b)=>a+(Number(b)||0),0);
+function soe457Jobs(){soe465PreserveQueueCosts();const now=Date.now(),out=[];const add=(q,kind,cost,duration,label,finish)=>{if(!q||q.endAt<=now)return;const price=Math.max(1,Math.ceil(cost*.002*Math.min(1,(q.endAt-now)/Math.max(1,duration))));if(Number.isFinite(price))out.push({q,price,label,finish})};const sum=c=>c.reduce((a,b)=>a+(Number(b)||0),0);
 for(const q of state.buildQueue||[]){
  const p=state.planets[q.planet];
  if((q.owner??0)!==0||p?.owner!==0)continue;
@@ -5703,7 +5730,7 @@ for(const q of state.buildQueue||[]){
  add(q,'build',sum(q.cost||costs(q.key,p[q.key]||0)),q.duration*1000,p.name+' · '+q.label,()=>{q.endAt=Date.now();processQueues();ecRechainBuild(q.planet,true)})
 }
 const r=state.researchQueue;if(r){const c=r.cost||costs(r.key,state.tech[r.key]||0);add(r,'research',c[0]+c[1]+c[2]+soeResearchNeutrino(r.key,c),r.duration*1000,r.label,()=>{r.endAt=Date.now();processQueues();ecRechainResearch(true)})}
-for(const q of state.unitQueue||[]){if((q.owner??0)!==0||state.planets[q.planet]?.owner!==0||q.startAt>now)continue;const c=q.paidUnitCost||costs(q.key),extra=q.kind==='ship'?(q.paidUnitNeutrino??soeShipNeutrinoCost(SHIPS.find(u=>u.key===q.key)))+(q.paidUnitZero??soe463ShipExtras(q.key).zeroEnergy):soeDefenseNeutrino(q.key);add(q,'unit',(sum(c)+extra)*q.qty,q.duration*1000,state.planets[q.planet].name+' · '+q.label+' ('+(q.qty-(q.delivered||0))+')',()=>{const old=q.endAt;q.endAt=Date.now();processQueues();let cursor=Date.now();for(const n of (state.unitQueue||[]).filter(n=>n.planet===q.planet&&n.kind===q.kind&&(n.owner??0)===0&&(n.lane||0)===(q.lane||0)&&n.startAt>=old).sort((a,b)=>a.startAt-b.startAt)){n.startAt=cursor;n.endAt=cursor+n.duration*1000;cursor=n.endAt}})}
+for(const q of state.unitQueue||[]){if((q.owner??0)!==0||state.planets[q.planet]?.owner!==0||q.startAt>now)continue;const c=q.paidUnitCost||costs(q.key),extra=q.kind==='ship'?(q.paidUnitNeutrino??soeShipNeutrinoCost(SHIPS.find(u=>u.key===q.key)))+(q.paidUnitZero??soe463ShipExtras(q.key).zeroEnergy):(q.paidUnitNeutrino??soeDefenseNeutrino(q.key));add(q,'unit',(sum(c)+extra)*q.qty,q.duration*1000,state.planets[q.planet].name+' · '+q.label+' ('+(q.qty-(q.delivered||0))+')',()=>{const old=q.endAt;q.endAt=Date.now();processQueues();let cursor=Date.now();for(const n of (state.unitQueue||[]).filter(n=>n.planet===q.planet&&n.kind===q.kind&&(n.owner??0)===0&&(n.lane||0)===(q.lane||0)&&n.startAt>=old).sort((a,b)=>a.startAt-b.startAt)){n.startAt=cursor;n.endAt=cursor+n.duration*1000;cursor=n.endAt}})}
 for(const [get,cost,finish,name,days] of [[soe416Project,soe416Costs,soe416Finish,'Arksphäre',1],[soe434Project,soe434Costs,soe434Finish,'Quantennexus',1],[soe437Project,soe437Costs,soe437Finish,'Singularitätsreaktor',1],[soe438Project,soe438Costs,soe438Finish,'Unendliche Expedition',2]]){const q=get();if(q.endAt>now)add(q,'mega',sum(cost(q.phase+1)),(q.phase+1)*days*86400000,name+' · Phase '+(q.phase+1),()=>{q.endAt=Date.now();finish(Date.now())})}return out}
 const soe457Ids=new WeakMap();let soe457NextId=0;
 function soe457Id(q){if(!soe457Ids.has(q))soe457Ids.set(q,++soe457NextId);return soe457Ids.get(q)}
