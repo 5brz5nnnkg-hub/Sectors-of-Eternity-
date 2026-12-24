@@ -2307,7 +2307,7 @@ const EC915_PREV_ART=artFor;artFor=function(k){return EC915_ART[k]||EC915_PREV_A
 // 9.2.5: eigenständige, passende Gebäudebilder und stabiler Fallback.
 const EC925_BUILD_ART={mine:soe376Image("./art-007.webp"),crystal:soe376Image("./art-008.webp"),deutMine:soe376Image("./art-011.webp"),robotFactory:soe376Image("./art-104.webp"),shipyard:SOE375_IMAGES[3]};
 const EC925_PREVIOUS_ART=artFor;
-const SOE413_ORBITAL_ART=soe376Image('./art-105.webp');artFor=function(key){if(key==='orbitalyard')return SOE413_ORBITAL_ART;if(key==='defenseComplex')return EC925_PREVIOUS_ART('defenseYard');if(key==='terafab')return SOE397_ART;if(key==='rocket')return SOE375_IMAGES[4];return EC925_BUILD_ART[key]||EC925_PREVIOUS_ART(key)};
+const SOE413_ORBITAL_ART=soe376Image('./art-105.webp');artFor=function(key){if(key==='orbitalyard')return SOE413_ORBITAL_ART;if(key==='defenseComplex')return './verteidigungskomplex.png';if(key==='terafab')return SOE397_ART;if(key==='rocket')return SOE375_IMAGES[4];return EC925_BUILD_ART[key]||EC925_PREVIOUS_ART(key)};
 function ecWaitButton(label,fn,disabled,reason,waitEnd){
  const countdown=waitEnd&&Number(waitEnd)>Date.now()?'<span class="ec-live-clock" data-end="'+Number(waitEnd)+'">'+clockLeft(Math.ceil((Number(waitEnd)-Date.now())/1000))+'</span>':'';
  return '<button type="button" class="ec909-build-button ec937-wait-button" data-action="'+fn+'" '+(disabled?'disabled':'')+'>'+ (disabled?(reason+(countdown?' · '+countdown:'')):label)+'</button>';
