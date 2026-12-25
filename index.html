@@ -2222,6 +2222,9 @@ function renderMap(){
  <radialGradient id="planetFire" cx="30%" cy="25%"><stop stop-color="#fff0a0"/><stop offset=".33" stop-color="#ff9853"/><stop offset=".8" stop-color="#ad3044"/><stop offset="1" stop-color="#4b1329"/></radialGradient>
  <radialGradient id="planetNeutral" cx="28%" cy="25%"><stop stop-color="#e8f3ff"/><stop offset=".36" stop-color="#849cbe"/><stop offset="1" stop-color="#294367"/></radialGradient>
  <radialGradient id="planetGold" cx="28%" cy="25%"><stop stop-color="#fff5bd"/><stop offset=".36" stop-color="#ffcf71"/><stop offset="1" stop-color="#875321"/></radialGradient>
+ <radialGradient id="soe472PlanetRed" cx="30%" cy="24%"><stop stop-color="#fff0dd"/><stop offset=".23" stop-color="#ff8676"/><stop offset=".54" stop-color="#ff303f"/><stop offset=".82" stop-color="#a50f28"/><stop offset="1" stop-color="#4f0819"/></radialGradient>
+ <filter id="soe472PlanetGlow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="6"/></filter>
+ <filter id="soe472PlanetTint" x="0%" y="0%" width="100%" height="100%"><feColorMatrix type="matrix" values=".9 .5 .3 0 .08 .12 .15 .10 0 0 .06 .04 .13 0 0 0 0 0 1 0"/></filter>
  <clipPath id="gatePortalClip"><circle cx="0" cy="0" r="31"/></clipPath>
  <filter id="gateGlow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="6"/></filter>
  </defs><image href="${EC932_GALAXY_BACKGROUNDS[activeGalaxy % EC932_GALAXY_BACKGROUNDS.length]}" width="1130" height="800" preserveAspectRatio="xMidYMid slice" opacity=".9"/><rect width="1130" height="800" fill="url(#mapShade)"/>`;
@@ -2271,13 +2274,14 @@ function renderMap(){
  const mapOwner=mapKnown?p.owner:3;
  const adjacent=connected(selected,i)||gateConnected(selected,i);
  const attackReady=adjacent&&p.owner!==0&&state.planets[selected]?.owner===0&&shipCount(state.planets[selected])>1;
- out+=`<g data-planet="${i}" tabindex="0" role="button" aria-label="${esc(p.name)}" style="cursor:pointer"><title>${esc(p.name)}${mapKnown?' · Flotte: '+soeMapFleetExact(shipCount(p))+' Schiffe':''}${adjacent?' · direkte Sternenroute':''}${attackReady?' · Angriff von ausgewähltem Planeten möglich':''}</title><circle cx="${x}" cy="${y}" r="${gate?30:23}" fill="transparent"/>`;
+ out+=`<g data-planet="${i}" tabindex="0" role="button" aria-label="${esc(p.name)}" aria-pressed="${chosen}" class="${chosen?'soe472-selected-planet':''}" style="cursor:pointer"><title>${esc(p.name)}${mapKnown?' · Flotte: '+soeMapFleetExact(shipCount(p))+' Schiffe':''}${adjacent?' · direkte Sternenroute':''}${attackReady?' · Angriff von ausgewähltem Planeten möglich':''}</title><circle cx="${x}" cy="${y}" r="${gate?30:23}" fill="transparent"/>`;
  if(attackReady)out+=`<circle cx="${x}" cy="${y}" r="${gate?34:22}" fill="none" stroke="#5bffe1" stroke-width="2.6" stroke-dasharray="5 4"/>`;
- if(chosen||origin===i)out+=`<circle cx="${x}" cy="${y}" r="${gate?28:23}" fill="none" stroke="${chosen?'#ffffff':'#7dfad4'}" stroke-width="3"/>`;
- if(gate){out+=`<g transform="translate(${x} ${y})"><defs><radialGradient id="soeQuantum${local}"><stop offset="0" stop-color="#e7fbff"/><stop offset=".35" stop-color="#00baff"/><stop offset=".75" stop-color="#06162d"/><stop offset="1" stop-color="#00baff"/></radialGradient></defs><circle r="31" fill="#00baff" opacity=".24" filter="url(#gateGlow)"/><circle r="22" fill="url(#soeQuantum${local})" stroke="#00baff" stroke-width="1.5"/>${[0,60,120,180,240,300].map(a=>`<path d="M0 -20 Q19 -16 16 0 Q12 12 0 0" transform="rotate(${a})" stroke="#45d8ff" stroke-width="2" fill="none" opacity=".85"/>`).join('')}<circle r="25" fill="none" stroke="#00baff" stroke-width="2"/><circle r="28" fill="none" stroke="#e1faff" stroke-width="1" stroke-dasharray="12 4"/></g>`;}
- else{const fill=['url(#planetIce)','url(#planetFire)','url(#planetGold)','url(#planetNeutral)'][mapOwner]||COLORS[mapOwner]||'url(#planetNeutral)';
- out+=`<circle cx="${x}" cy="${y}" r="${r+5}" fill="${COLORS[mapOwner]}" opacity=".16"/><circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${COLORS[mapOwner]}" stroke-width="2"/>`;
- const special=soe426TypeAt(p,i);if(special>=0)out+=`<image href="${SOE426_ART[special]}" x="${x-r}" y="${y-r}" width="${2*r}" height="${2*r}" pointer-events="none"><title>${SOE426_TYPES[special]} · +20 % ${SOE426_RES[special]}</title></image>`;
+ if(origin===i&&!chosen)out+=`<circle cx="${x}" cy="${y}" r="${gate?28:23}" fill="none" stroke="#7dfad4" stroke-width="3"/>`;
+ if(chosen)out+=`<circle class="soe472-selection-glow" cx="${x}" cy="${y}" r="${gate?29:r+6}" fill="#ff263d" opacity=".92" filter="url(#soe472PlanetGlow)" pointer-events="none"/>`;
+ if(gate){out+=`<g transform="translate(${x} ${y})" ${chosen?'filter="url(#soe472PlanetTint)"':''}><defs><radialGradient id="soeQuantum${local}"><stop offset="0" stop-color="#e7fbff"/><stop offset=".35" stop-color="#00baff"/><stop offset=".75" stop-color="#06162d"/><stop offset="1" stop-color="#00baff"/></radialGradient></defs><circle r="31" fill="#00baff" opacity=".24" filter="url(#gateGlow)"/><circle r="22" fill="url(#soeQuantum${local})" stroke="#00baff" stroke-width="1.5"/>${[0,60,120,180,240,300].map(a=>`<path d="M0 -20 Q19 -16 16 0 Q12 12 0 0" transform="rotate(${a})" stroke="#45d8ff" stroke-width="2" fill="none" opacity=".85"/>`).join('')}<circle r="25" fill="none" stroke="#00baff" stroke-width="2"/><circle r="28" fill="none" stroke="#e1faff" stroke-width="1" stroke-dasharray="12 4"/></g>`;}
+ else{const fill=chosen?'url(#soe472PlanetRed)':(['url(#planetIce)','url(#planetFire)','url(#planetGold)','url(#planetNeutral)'][mapOwner]||COLORS[mapOwner]||'url(#planetNeutral)');
+ out+=`<circle cx="${x}" cy="${y}" r="${r+5}" fill="${chosen?'#ff3041':COLORS[mapOwner]}" opacity=".16"/><circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${chosen?'#ff5664':COLORS[mapOwner]}" stroke-width="2"/>`;
+ const special=soe426TypeAt(p,i);if(special>=0)out+=`<image href="${SOE426_ART[special]}" x="${x-r}" y="${y-r}" width="${2*r}" height="${2*r}" pointer-events="none" ${chosen?'filter="url(#soe472PlanetTint)"':''}><title>${SOE426_TYPES[special]} · +20 % ${SOE426_RES[special]}</title></image>`;
  if(p.owner!==3&&mapKnown){
   const count=shipCount(p),text=soeMapFleetShort(count);
   const badgeWidth=Math.max(24,Math.min(92,text.length*6.5+13));
@@ -2304,16 +2308,16 @@ function renderMap(){
    const ty=gate?y+39:y+43;
    out+=`<g class="soe-map-timer" data-end="${end}" data-duration="${duration}" pointer-events="none"><circle cx="${x}" cy="${y}" r="${ring}" fill="none" stroke="#071b2c" stroke-width="3.5"/><circle class="soe-map-progress" cx="${x}" cy="${y}" r="${ring}" pathLength="100" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round" stroke-dasharray="${progress*100} 100" transform="rotate(-90 ${x} ${y})"/><text class="soe-map-time" x="${x}" y="${ty}" text-anchor="middle" fill="${hostile?'#ff9ba7':moving?'#a6d9ff':'#9affbc'}" stroke="#061226" stroke-width="3" paint-order="stroke" font-size="11" font-weight="800">${soeMapTimerText(end)}</text></g>`;
  }
- out+=`<circle cx="${x}" cy="${y}" r="${radius}" fill="none" stroke="#ffffff" stroke-width="1.6" pointer-events="none"/>`;
+ out+=`<circle cx="${x}" cy="${y}" r="${radius}" fill="none" stroke="${chosen?'#ff5f6e':'#ffffff'}" stroke-width="1.6" pointer-events="none"/>`;
  if(i===moveDestination && i!==selected && p.owner===0)out+=`<g pointer-events="none"><title>Flottenverlegungsziel</title><circle cx="${x}" cy="${y}" r="${radius+9}" fill="none" stroke="#168aff" stroke-width="7" opacity=".38"/><circle cx="${x}" cy="${y}" r="${radius+9}" fill="none" stroke="#42aaff" stroke-width="3"/></g>`;
- if(!gate&&productionRings.has(i)){
+ if(!gate&&!chosen&&productionRings.has(i)){
   const types=[...productionRings.get(i)].sort((a,b)=>a-b), segment=100/types.length;
   out+=`<g pointer-events="none"><title>${types.map(t=>ringTypes[t][1]).join(' · ')}</title>${types.map((t,j)=>`<circle cx="${x}" cy="${y}" r="${chosen||origin===i?19:22}" pathLength="100" fill="none" stroke="${ringTypes[t][0]}" stroke-width="3" ${types.length>1?`stroke-dasharray="${segment-1} ${100-segment+1}" stroke-dashoffset="${-j*segment}"`:''} transform="rotate(-90 ${x} ${y})"/>`).join('')}</g>`;
  }
 
  out+=`</g>`;
  }
- const soe375MapChanged=svg._soe375Markup!==out;if(soe375MapChanged){svg.innerHTML=out;svg._soe375Markup=out;}
+ const soe375MapChanged=svg._soe375Markup!==out&&!svg._soe472GestureActive;if(soe375MapChanged){svg.innerHTML=out;svg._soe375Markup=out;}
  let factionLegend=document.getElementById('soeFactionLegend');
  if(!factionLegend){factionLegend=document.createElement('div');factionLegend.id='soeFactionLegend';factionLegend.style.cssText='display:flex;flex-wrap:wrap;gap:6px 12px;padding:8px;font-size:12px;color:#dceaff';galaxyBonusLabel.after(factionLegend);}
  const visibleOwners=[...new Set(state.planets.slice(start,start+GALAXY_SIZE).map((p,j)=>p&&ec90Intel(start+j)?p.owner:null).filter(o=>o!==null))].sort((a,b)=>a-b);
@@ -4310,6 +4314,8 @@ document.addEventListener('click',function(e){
     const unlocked=typeof state!=='undefined' && Number(state?.tech?.deepSensors||0)>=1;
     scan.style.display=unlocked?'':'none';
     if(unlocked){const remaining=Math.max(0,Math.ceil((Number(state.scanExpiries?.[activeGalaxy]||0)-Date.now())/1000));scan.title=(!soe338InRange(activeGalaxy)?'Außerhalb der Sensorreichweite · Radius ±'+soe338Radius()+' Galaxien':remaining?'Aufklärung aktiv: '+clockLeft(remaining):'Ausgewählte Galaxie aufdecken · 100.000 Energie')+' · '+soe337ScanCount()+'/'+soe337ScanLimit()+' aktiv';scan.disabled=remaining>0||!soe338InRange(activeGalaxy)||soe337ScanCount()>=soe337ScanLimit();scan.textContent='🔭 Tiefensensoren · '+soe337ScanCount()+'/'+soe337ScanLimit();}
+    const mobile=document.getElementById('soeMobileScanButton');
+    if(mobile){mobile.disabled=!unlocked||scan.disabled;mobile.title=unlocked?scan.title:'Tiefensensoren zuerst erforschen';mobile.setAttribute('aria-label','Tiefensensoren · '+mobile.title);}
   };
   scan.addEventListener('click',()=>{
     if(Number(state?.tech?.deepSensors||0)<1)return;
@@ -6095,6 +6101,26 @@ html.soe-mobile-app.soe-mobile-landscape.soe-mobile-attack-open #soe154Attack .a
  html.soe-mobile-app.soe-mobile-landscape.soe-mobile-attack-open .map-controls #soe195ScanBtn{min-width:27px!important;width:27px!important}
 }
 </style>
+<style id="soe472-mobile-map-update">
+#soeMobileScanButton,#soeMobileTradeButton{display:none!important}
+#galaxyFallback .soe472-selection-glow{filter:url(#soe472PlanetGlow)!important;}
+#galaxyFallback .soe472-selected-planet:hover{filter:none!important}
+#galaxyFallback .soe472-selected-planet:hover circle:not(.soe472-selection-glow){filter:none!important}
+html.soe-mobile-app body>header>div:first-child{display:grid!important;grid-template-columns:minmax(0,.88fr) minmax(0,1.58fr) minmax(0,.93fr) minmax(0,.89fr)!important;gap:4px!important;align-items:stretch!important;min-height:36px!important;justify-content:stretch!important}
+html.soe-mobile-app body>header>div:first-child .soe-settings-wrap{min-width:0!important;width:100%!important}
+html.soe-mobile-app body>header :is(#soeSettingsTrigger,#soeHomeButton,#soeMobileScanButton,#soeMobileTradeButton){box-sizing:border-box!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:3px!important;min-width:0!important;width:100%!important;max-width:none!important;margin:0!important;min-height:36px!important;height:36px!important;max-height:36px!important;padding:4px 3px!important;white-space:nowrap!important;font-size:clamp(10px,2.9vw,12px)!important;font-weight:750!important;line-height:1.15!important;border:1px solid #29b6e4!important;border-radius:9px!important;color:#f2fbff!important;background:linear-gradient(180deg,#103b59,#092b46)!important;box-shadow:inset 0 1px 0 #ffffff12!important}
+html.soe-mobile-app body>header :is(#soeMobileScanButton,#soeMobileTradeButton):disabled{opacity:.48!important;cursor:default!important}
+html.soe-mobile-app body>header #soeHomeButton svg{width:15px!important;height:15px!important}
+html.soe-mobile-app .map-controls .soe149-toolbar{display:none!important}
+html.soe-mobile-app .galaxy-layout>.panel:first-child>#mapContainer,html.soe-mobile-app #mapContainer #galaxyFallback{touch-action:none!important;overscroll-behavior:contain!important}
+html.soe-mobile-app .galaxy-layout>.panel:first-child>#mapContainer{-webkit-overflow-scrolling:auto!important}
+html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen]>header>div:first-child{display:grid!important;grid-template-columns:minmax(66px,auto) minmax(100px,auto)!important;grid-template-rows:repeat(2,29px);gap:3px!important;min-height:0!important;align-content:center!important}
+html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen]>header>div:first-child>.soe-settings-wrap{grid-area:1/1}
+html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen]>header #soeHomeButton{grid-area:1/2}
+html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen]>header #soeMobileTradeButton{grid-area:2/1}
+html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen]>header #soeMobileScanButton{grid-area:2/2}
+html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen]>header :is(#soeSettingsTrigger,#soeHomeButton,#soeMobileScanButton,#soeMobileTradeButton){width:100%!important;min-height:29px!important;height:29px!important;max-height:29px!important;font-size:10px!important;padding:3px 4px!important}
+</style>
 <script id="soe-mobile-viewport-navigation">
 /* Mobile navigation intentionally delegates to the existing tab and map handlers. */
 (()=>{
@@ -6115,7 +6141,12 @@ html.soe-mobile-app.soe-mobile-landscape.soe-mobile-attack-open #soe154Attack .a
   const overviewHead=document.createElement('div');overviewHead.id='soeMobileOverviewHead';overviewHead.innerHTML='<strong>Planetendetails</strong><button type="button" aria-label="Planetendetails schließen">✕ Karte</button>';wrap.append(overviewHead);
   const details=document.createElement('button');details.id='soeMobilePlanetDetails';details.type='button';details.textContent='Info';details.setAttribute('aria-label','Details zum ausgewählten Planeten');switcher.append(details);
   const tools=document.createElement('div');tools.id='soeMobileMapTools';tools.innerHTML='<button type="button" data-mobile-zoom="-1" aria-label="Karte verkleinern">−</button><button type="button" data-mobile-zoom="1" aria-label="Karte vergrößern">+</button><button type="button" id="soeMobileAttackToggle" aria-pressed="false" aria-label="Angriffsoptionen ein- oder ausblenden">⚔ Angriff</button>';controls.insertBefore(tools,controls.querySelector('#galaxyNext'));
-  if(settings){const extra=document.createElement('div');extra.id='soeMobileExtra';for(const key of ['trade','messages','alliance','overview']){const b=document.createElement('button');b.type='button';b.dataset.soeMobileView=key;b.textContent=labels[key];extra.append(b)}settings.append(extra);}
+  if(settings){const extra=document.createElement('div');extra.id='soeMobileExtra';for(const key of ['messages','alliance','overview']){const b=document.createElement('button');b.type='button';b.dataset.soeMobileView=key;b.textContent=labels[key];extra.append(b)}settings.append(extra);}
+  const headerRow=document.querySelector('body>header>div:first-child');
+  const homeButton=document.getElementById('soeHomeButton');
+  const topScan=document.createElement('button');topScan.type='button';topScan.id='soeMobileScanButton';topScan.className='soe472-top-action';topScan.innerHTML='<span aria-hidden="true">🔭</span><span>Tiefensensoren</span>';topScan.disabled=true;topScan.title='Tiefensensoren zuerst erforschen';
+  const topTrade=document.createElement('button');topTrade.type='button';topTrade.id='soeMobileTradeButton';topTrade.className='soe472-top-action';topTrade.innerHTML='<span aria-hidden="true">⇄</span><span>Handel</span>';
+  if(headerRow&&homeButton){headerRow.insertBefore(topScan,homeButton);headerRow.insertBefore(topTrade,homeButton);}
   const dialog=document.createElement('dialog');dialog.id='soeMobileDialog';dialog.innerHTML='<div class="soe-mobile-dialog-head"><h2 id="soeMobileDialogTitle"></h2><button type="button">✕ Schließen</button></div><div id="soeMobileDialogBody"></div>';dialog.setAttribute('aria-labelledby','soeMobileDialogTitle');body.append(dialog);dialog.querySelector('button').onclick=()=>dialog.close();
   let active=false,screen='map',current=null,zoom=1,attackOpen=true,wasLandscape=false;
   const attackToggle=tools.querySelector('#soeMobileAttackToggle');
@@ -6154,17 +6185,60 @@ html.soe-mobile-app.soe-mobile-landscape.soe-mobile-attack-open #soe154Attack .a
   function closeSettings(){document.querySelector('.soe-settings-wrap')?.classList.remove('open');document.getElementById('soeSettingsTrigger')?.setAttribute('aria-expanded','false')}
   function select(e){const b=e.target.closest('[data-soe-mobile-view]');if(!active||!b)return;closeSettings();show(b.dataset.soeMobileView);}
   nav.addEventListener('click',select);settings?.addEventListener('click',select);
+  topTrade.addEventListener('click',()=>{if(active){closeSettings();show('trade')}});
+  topScan.addEventListener('click',()=>{if(!active)return;const scan=document.getElementById('soe195ScanBtn');if(scan&&!scan.disabled&&Number(state?.tech?.deepSensors||0)>=1){closeSettings();show('map');scan.click()}});
   winHead.querySelector('button').onclick=()=>show('map');overviewHead.querySelector('button').onclick=()=>show('map');details.onclick=()=>show('overview');
   function popup(title,bodyText){dialog.querySelector('h2').textContent=title;const dst=document.getElementById('soeMobileDialogBody');dst.replaceChildren();for(const line of bodyText){const p=document.createElement('p');p.textContent=line;dst.append(p)}if(!dialog.open)dialog.showModal();}
+  function setMapZoom(next,worldX,worldY,focusX,focusY){
+   zoom=Math.max(1,Math.min(3,next));mapBox.style.setProperty('--soe-map-size',(zoom*100)+'%');
+   // Force the new scrollable dimensions before applying the anchored scroll position.
+   void mapBox.scrollWidth;
+   mapBox.scrollLeft=worldX*zoom-focusX;mapBox.scrollTop=worldY*zoom-focusY;
+   tools.querySelector('[data-mobile-zoom="-1"]').disabled=zoom<=1.00001;
+   tools.querySelector('[data-mobile-zoom="1"]').disabled=zoom>=2.99999;
+  }
   tools.addEventListener('click',e=>{
    const b=e.target.closest('button');if(!active||!b)return;
    if(b===attackToggle){attackOpen=!attackOpen;updateAttackLayout();return;}
-   const delta=Number(b.dataset.mobileZoom);if(!delta)return;const next=Math.max(1,Math.min(3,zoom+delta*.5));if(next===zoom)return;
-   const x=(mapBox.scrollLeft+mapBox.clientWidth/2)/zoom,y=(mapBox.scrollTop+mapBox.clientHeight/2)/zoom;zoom=next;mapBox.style.setProperty('--soe-map-size',Math.round(zoom*100)+'%');
-   requestAnimationFrame(()=>{mapBox.scrollLeft=x*zoom-mapBox.clientWidth/2;mapBox.scrollTop=y*zoom-mapBox.clientHeight/2});
-   tools.querySelector('[data-mobile-zoom="-1"]').disabled=zoom<=1;tools.querySelector('[data-mobile-zoom="1"]').disabled=zoom>=3;
+   const delta=Number(b.dataset.mobileZoom);if(!delta)return;
+   const fx=mapBox.clientWidth/2,fy=mapBox.clientHeight/2;
+   setMapZoom(zoom+delta*.5,(mapBox.scrollLeft+fx)/zoom,(mapBox.scrollTop+fy)/zoom,fx,fy);
   });
   tools.querySelector('[data-mobile-zoom="-1"]').disabled=true;
+  let gesture=null,gestureUsed=false,suppressMapClickUntil=0;
+  const mapSvg=document.getElementById('galaxyFallback');
+  // Retain the touched SVG nodes while a gesture is in progress, even during live map refreshes.
+  const mapTouches=e=>Array.from(e.touches).filter(t=>mapBox.contains(t.target));
+  function mapPoint(t){const r=mapBox.getBoundingClientRect();return {x:t.clientX-r.left-mapBox.clientLeft,y:t.clientY-r.top-mapBox.clientTop};}
+  function pinchPoint(ts){const a=mapPoint(ts[0]),b=mapPoint(ts[1]);return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))};}
+  function startPinch(ts){const m=pinchPoint(ts);gestureUsed=true;gesture={kind:'pinch',start:m,zoom,x:(mapBox.scrollLeft+m.x)/zoom,y:(mapBox.scrollTop+m.y)/zoom};}
+  function startPan(t){const m=mapPoint(t);gesture={kind:'pan',start:m,left:mapBox.scrollLeft,top:mapBox.scrollTop};}
+  mapBox.addEventListener('touchstart',e=>{
+   if(!active)return;const ts=mapTouches(e);if(!ts.length)return;
+   if(mapSvg)mapSvg._soe472GestureActive=true;
+   if(ts.length>=2){e.preventDefault();startPinch(ts);}
+   else if(!gesture){gestureUsed=false;suppressMapClickUntil=0;startPan(ts[0]);}
+  },{passive:false});
+  mapBox.addEventListener('touchmove',e=>{
+   if(!active||!gesture)return;const ts=mapTouches(e);if(!ts.length)return;
+   if(ts.length>=2){
+    e.preventDefault();if(gesture.kind!=='pinch')startPinch(ts);
+    const m=pinchPoint(ts);setMapZoom(gesture.zoom*m.d/gesture.start.d,gesture.x,gesture.y,m.x,m.y);
+   }else{
+    if(gesture.kind!=='pan')startPan(ts[0]);
+    const m=mapPoint(ts[0]),dx=m.x-gesture.start.x,dy=m.y-gesture.start.y;
+    if(gestureUsed||Math.hypot(dx,dy)>6){e.preventDefault();gestureUsed=true;mapBox.scrollLeft=gesture.left-dx;mapBox.scrollTop=gesture.top-dy;}
+   }
+  },{passive:false});
+  function endMapGesture(e){
+   if(!active||!gesture)return;const ts=mapTouches(e);
+   if(gestureUsed){if(e.cancelable)e.preventDefault();suppressMapClickUntil=Date.now()+450;}
+   if(ts.length>=2)startPinch(ts);else if(ts.length===1)startPan(ts[0]);else{gesture=null;gestureUsed=false;if(mapSvg)mapSvg._soe472GestureActive=false;}
+  }
+  mapBox.addEventListener('touchend',endMapGesture,{passive:false});
+  mapBox.addEventListener('touchcancel',endMapGesture,{passive:false});
+  // A pinch/pan must never trigger the planet's click handler on lift.
+  mapBox.addEventListener('click',e=>{if(active&&(gestureUsed||Date.now()<suppressMapClickUntil)){e.preventDefault();e.stopImmediatePropagation();}},true);
   document.addEventListener('soe-mobile-attack-close',()=>{if(active&&orientationQuery.matches&&screen==='map'){attackOpen=false;updateAttackLayout();}});
   // On the narrow dashboard, full unabridged resource values are available in a small scrollable window.
   function resourceDetail(e){
@@ -6185,7 +6259,7 @@ html.soe-mobile-app.soe-mobile-landscape.soe-mobile-attack-open #soe154Attack .a
   function sync(){
    const enable=mobileQuery.matches;
    if(enable&&!active){closeLegacyFull();active=true;screen='map';current=null;body.dataset.soeMobileScreen='map';switcher.setAttribute('aria-hidden','false');root.classList.add('soe-mobile-app');window.scrollTo(0,0);}
-   else if(!enable&&active){active=false;root.classList.remove('soe-mobile-app','soe-mobile-landscape','soe-mobile-attack-open');wasLandscape=false;attackOpen=true;delete body.dataset.soeMobileScreen;switcher.setAttribute('aria-hidden','true');root.style.removeProperty('--soe-mobile-height');root.style.removeProperty('--soe-mobile-top');if(dialog.open)dialog.close();return;}
+   else if(!enable&&active){active=false;gesture=null;gestureUsed=false;suppressMapClickUntil=0;if(mapSvg)mapSvg._soe472GestureActive=false;root.classList.remove('soe-mobile-app','soe-mobile-landscape','soe-mobile-attack-open');wasLandscape=false;attackOpen=true;delete body.dataset.soeMobileScreen;switcher.setAttribute('aria-hidden','true');root.style.removeProperty('--soe-mobile-height');root.style.removeProperty('--soe-mobile-top');if(dialog.open)dialog.close();return;}
    if(!active)return;const landscape=orientationQuery.matches;if(landscape&&!wasLandscape)attackOpen=true;wasLandscape=landscape;root.classList.toggle('soe-mobile-landscape',landscape);size();update();
   }
   // Existing game render() changes the active tab and selected planet. Reflect those changes without replacing inputs.
