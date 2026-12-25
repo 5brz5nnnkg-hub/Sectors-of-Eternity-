@@ -1318,6 +1318,31 @@ header #soeHomeButton span {display:block;}
 .soe-message-header{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .soe-message-header small{color:#a9c5d9}
 .soe-message p{margin:8px 0;font-size:13px}
+
+.soe-chrono-shop{border-color:#6b6ac1}
+.soe-chrono-header{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.soe-chrono-header h3{margin:0;color:#c0b4ff}
+.soe-chrono-balance{font-size:12px;color:#c6d6ee;background:#141d36;border:1px solid #625a9d;padding:5px 9px;border-radius:6px;max-width:100%;overflow-wrap:anywhere}
+.soe-chrono-balance strong{color:#d4c6ff}
+.soe-chrono-rates{border:1px solid #335571;border-radius:8px;overflow:hidden;font-size:13px;font-variant-numeric:tabular-nums}
+.soe-chrono-rate-head,.soe-chrono-rate{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 11px}
+.soe-chrono-rate-head{background:#12344b;color:#9cc8dc;font-size:12px}
+.soe-chrono-rate{border-top:1px solid #27455b}
+.soe-chrono-rate strong{color:#e4e6f4}
+.soe-chrono-fields{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+.soe-chrono-quantity{display:flex;gap:6px;align-items:stretch}
+.soe-chrono-quantity input{min-width:0;flex:1}
+.soe-chrono-quantity button{flex:none;padding-inline:12px}
+.soe-chrono-quote{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.soe-chrono-quote>div{border:1px solid #3c5974;background:#091b2c;padding:10px;border-radius:8px;display:grid;gap:6px}
+.soe-chrono-quote small{color:#a7bacb}
+.soe-chrono-quote strong{overflow-wrap:anywhere;color:#f3f5ff;font-size:15px;font-variant-numeric:tabular-nums}
+.soe-chrono-quote>div:last-child strong{color:#c6b6ff}
+.soe-new-panel .soe-chrono-buy{background:linear-gradient(120deg,#5a40a1,#46367f);border-color:#9c85d8;width:100%}
+.soe-chrono-euro{margin-top:20px;padding-top:15px;border-top:1px solid #394765}
+.soe-chrono-euro h4{margin:0;color:#aac0d7}
+.soe-chrono-euro button{width:100%;background:#172a40;border-color:#53667c}
+@media(max-width:400px){.soe-chrono-shop{padding:12px}.soe-chrono-quote strong{font-size:13px}}
 </style><style id="soe-two-row-nine-tabs">
 /* Feste Positionen verhindern Ueberlagerungen durch automatische Grid-Platzierung. */
 .command-panel #tabs.tabs{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;grid-template-rows:repeat(2,46px)!important;gap:7px!important;align-items:stretch!important;margin:10px 0 12px!important;width:100%!important;box-sizing:border-box!important;}
@@ -2696,6 +2721,103 @@ const SOE_TRADE_RESOURCES=[
  {key:'energy',name:'Energie',store:'storeEnergy'},
  {key:'zeroEnergy',name:'Quantenenergie',store:'storeZero'}
 ];
+const SOE473_CHRONO_PER_PACK=5;
+const SOE473_CHRONO_OFFERS=Object.freeze([
+ {key:'metal',name:'Metall',cost:100000},
+ {key:'crystal',name:'Trinium',cost:200000},
+ {key:'energy',name:'Energie',cost:300000},
+ {key:'deuterium',name:'Neutrino',cost:400000},
+ {key:'zeroEnergy',name:'Quantenenergie',cost:500000}
+].map(Object.freeze));
+let soe473ChronoDraft={key:'metal',packs:'1'};
+function soe473ChronoParse(value){
+ const str=String(value??'').trim();
+ if(!/^(?:\d+|\d{1,3}(?:\.\d{3})+)$/.test(str))return NaN;
+ const n=Number(str.replace(/\./g,''));
+ return Number.isSafeInteger(n)&&n>=1?n:NaN;
+}
+function soe473ChronoQuote(wallet,key,packs){
+ const offer=SOE473_CHRONO_OFFERS.find(x=>x.key===key);
+ const raw=wallet?.[key],balance=Number(wallet?.chronomatter);
+ const available=Number.isFinite(raw)?Math.max(0,Math.floor(raw)):0;
+ const chrono=Number.isSafeInteger(balance)&&balance>=0?balance:NaN;
+ const max=offer&&Number.isSafeInteger(chrono)?Math.max(0,Math.min(
+  Math.floor(available/offer.cost),Math.floor(Number.MAX_SAFE_INTEGER/offer.cost),
+  Math.floor((Number.MAX_SAFE_INTEGER-chrono)/SOE473_CHRONO_PER_PACK))):0;
+ const cost=offer?packs*offer.cost:NaN,received=packs*SOE473_CHRONO_PER_PACK;
+ const valid=!!offer&&Number.isSafeInteger(packs)&&packs>=1&&Number.isSafeInteger(cost)&&Number.isSafeInteger(received)&&packs<=max;
+ return {offer,packs,available,chrono,max,cost,received,valid};
+}
+function soe473ChronoExchange(wallet,key,packs){
+ const q=soe473ChronoQuote(wallet,key,packs);
+ if(!q.valid)return null;
+ wallet[key]-=q.cost;
+ wallet.chronomatter=q.chrono+q.received;
+ wallet.spent=(Number(wallet.spent)||0)+q.cost;
+ // Consume any grandfathered stock above normal storage capacity as well.
+ if(wallet.soe461Overflow&&Number(wallet.soe461Overflow[key])>0)
+  wallet.soe461Overflow[key]=Math.min(wallet[key],Number(wallet.soe461Overflow[key]));
+ return q;
+}
+function soe473ChronoMarkup(){
+ const options=[...SOE473_CHRONO_OFFERS].sort((a,b)=>soe464CompareNames(a.name,b.name));
+ return `<section class="soe-new-panel soe-chrono-shop" aria-labelledby="soe473ChronoTitle">
+  <div class="soe-chrono-header"><h3 id="soe473ChronoTitle">◈ Chronomaterie kaufen</h3><span class="soe-chrono-balance">Bestand: <strong id="soe473ChronoBalance">–</strong></span></div>
+  <div class="soe-chrono-rates" aria-label="Kosten je 5 Chronomaterie">
+   <div class="soe-chrono-rate-head"><span>Rohstoff</span><span>Kosten je 5 ◈</span></div>
+   ${SOE473_CHRONO_OFFERS.map(o=>`<div class="soe-chrono-rate"><span>${o.name}</span><strong>${soeRawResourceFmt(o.cost)}</strong></div>`).join('')}
+  </div>
+  <div class="soe-trade-fields soe-chrono-fields">
+   <label for="soe473ChronoResource">Bezahle mit<select id="soe473ChronoResource">${options.map(o=>`<option value="${o.key}">${o.name}</option>`).join('')}</select></label>
+   <label for="soe473ChronoPacks">Pakete (je 5 ◈)<span class="soe-chrono-quantity"><input id="soe473ChronoPacks" type="text" inputmode="numeric" autocomplete="off" value="1"><button type="button" id="soe473ChronoMax" title="Maximal bezahlbare Anzahl an Paketen">MAX</button></span></label>
+  </div>
+  <div class="soe-chrono-quote"><div><small>Kosten</small><strong id="soe473ChronoCost">–</strong></div><div><small>Erhalten</small><strong id="soe473ChronoReceive">–</strong></div></div>
+  <p class="hint soe-chrono-status" id="soe473ChronoStatus">Keine zusätzliche Handelsgebühr.</p>
+  <button type="button" class="soe-chrono-buy" id="soe473ChronoBuy" disabled>◈ Chronomaterie kaufen</button>
+  <div class="soe-chrono-euro"><h4>€ Mit Euro kaufen</h4><p class="hint">Noch nicht verfügbar. Der Kauf mit Echtgeld wird erst nach Anschluss eines Zahlungsanbieters freigeschaltet.</p><button type="button" disabled>Euro-Kauf noch nicht verfügbar</button></div>
+ </section>`;
+}
+function soe473ChronoBind(){
+ const resource=$('soe473ChronoResource'),packs=$('soe473ChronoPacks'),buy=$('soe473ChronoBuy'),max=$('soe473ChronoMax');
+ if(!resource||!packs||!buy||!max)return ()=>{};
+ const balance=$('soe473ChronoBalance'),cost=$('soe473ChronoCost'),receive=$('soe473ChronoReceive'),status=$('soe473ChronoStatus');
+ resource.value=soe473ChronoDraft.key;packs.value=soe473ChronoDraft.packs;
+ let busy=false;
+ const get=()=>soe473ChronoQuote(state,resource.value,soe473ChronoParse(packs.value));
+ const refresh=()=>{
+  soe457Balance();
+  soe473ChronoDraft={key:resource.value,packs:packs.value};
+  const q=get();
+  balance.textContent=soeRawResourceFmt(q.chrono)+' ◈';
+  cost.textContent=Number.isSafeInteger(q.cost)&&q.offer&&q.packs>0?soeRawResourceFmt(q.cost)+' '+q.offer.name:'–';
+  receive.textContent=Number.isSafeInteger(q.received)&&q.packs>0?'+'+soeRawResourceFmt(q.received)+' ◈':'–';
+  status.textContent=!q.offer?'Bitte einen Rohstoff auswählen.':!Number.isSafeInteger(q.packs)||q.packs<1?'Bitte eine positive ganze Paketanzahl eingeben.':!q.valid?'Nicht genügend Rohstoffe oder zulässige Höchstmenge überschritten. Verfügbar: '+soeRawResourceFmt(q.available)+' '+q.offer.name+'.':'Verfügbar: '+soeRawResourceFmt(q.available)+' '+q.offer.name+' · Keine Handelsgebühr.';
+  buy.disabled=busy||!q.valid;
+  max.disabled=busy||q.max<1;
+ };
+ const formatOnChange=()=>{
+  const parsed=soe473ChronoParse(packs.value);
+  if(Number.isSafeInteger(parsed))packs.value=soeRawResourceFmt(parsed);
+  refresh();
+ };
+ packs.addEventListener('input',refresh);packs.addEventListener('change',formatOnChange);resource.addEventListener('change',refresh);
+ max.onclick=()=>{const q=get();if(q.max<1)return;packs.value=soeRawResourceFmt(q.max);refresh();};
+ buy.onclick=()=>{
+  if(busy)return;
+  soe457Balance();
+  const q=get();if(!q.valid){refresh();return;}
+  busy=true;refresh();
+  try{
+   if(!confirm(soeRawResourceFmt(q.received)+' Chronomaterie für '+soeRawResourceFmt(q.cost)+' '+q.offer.name+' kaufen?'))return;
+   const result=soe473ChronoExchange(state,q.offer.key,q.packs);
+   if(!result){toast('Kauf nicht möglich. Bitte Bestand prüfen.');return;}
+   note('◈ Chronomaterie-Kauf: +'+soeRawResourceFmt(result.received)+' für '+soeRawResourceFmt(result.cost)+' '+result.offer.name+'.');
+   save();render();toast('◈ '+soeRawResourceFmt(result.received)+' Chronomaterie gekauft.');
+  }finally{busy=false;refresh();}
+ };
+ refresh();return refresh;
+}
+
 function soeEnsureInbox(){if(!Array.isArray(state.soeInbox))state.soeInbox=[];return state.soeInbox}
 function soeAddBattleMessage(from,to,owner,defenderOwner,result,snapshot){
  if(owner!==0&&defenderOwner!==0)return;
@@ -2768,7 +2890,7 @@ function soeTradeBind(){
   let cursor=0,count=0;while(cursor<amount.value.length&&count<before){if(/\d/.test(amount.value[cursor]))count++;cursor++;}
   amount.setSelectionRange(cursor,cursor);
  });
- [from,to,amount].forEach(el=>{el.addEventListener('input',check);el.addEventListener('change',check)});soeTradeRefresh=check;check();
+ [from,to,amount].forEach(el=>{el.addEventListener('input',check);el.addEventListener('change',check)});const chronoRefresh=soe473ChronoBind();soeTradeRefresh=()=>{check();chronoRefresh();};soeTradeRefresh();
  button.onclick=()=>{
   if(button.disabled||soeTradeTimeLeft()>0)return;
   const src=SOE_TRADE_RESOURCES.find(x=>x.key===from.value),dst=SOE_TRADE_RESOURCES.find(x=>x.key===to.value),n=Number(amount.value.replace(/\./g,'')),received=Math.floor(n*.9);
@@ -2816,7 +2938,7 @@ function soeHypergateSupplyRow(){
  const status=active?'<span class="inline-build-status">🔧 Im Bau: Stufe '+(current+1)+' · noch '+liveClock(job)+'</span>':'';
  return actionButton('Hyperraumtor · Stufe '+current+(level>current?' → '+level:''),'',!canPay(c)||pending.length>=soe397BuildLimit()||locked,'build:'+k,{cost:c,seconds:timedBuild(level,p,k),status,locked}).replace('data-building-info="hypergate"','data-research-info="hypergate"');
 }
-function renderTab(){if(soeBackgroundWarRefresh&&(tab==='fleet'||tab==='defense')&&document.getElementById('tabContent').contains(document.activeElement)&&document.activeElement.matches('input[data-qty],input[data-defqty]')){refreshLiveClocks();return;}if(tab==='trade'&&$('soeTradeFrom')&&$('soeTradeTo')&&$('soeTradeAmount')&&soeTradeRefresh){soeTradeRefresh();return;}const p=state.planets[selected],mine=p.owner===0;let html='';if(tab==='trade')html=soeTradePanel();if(tab==='messages')html=soeMessagesPanel();if(tab==='alliance')html='<section class="soe-new-panel"><h3>🤝 Allianz</h3><p class="hint">Hier entsteht die Allianzverwaltung. Du kannst später Allianzen gründen, Mitglieder verwalten und gemeinsam mit Verbündeten spielen.</p><p class="hint">Aktuell ist dies ein eigener Menüpunkt ohne aktive Allianzfunktionen. Deine bisherigen Spielstände und Kämpfe bleiben unverändert.</p></section>';if(tab==='build'){if(!mine)html='<p class="hint">Nur eigene Planeten können ausgebaut werden. Erobere dieses System zuerst.</p>';else{html='<div class="actions">';([['mine','Metallmine','Metallproduktion'],['crystal','Triniummine','Triniumproduktion'],['deutMine','Neutrinomine','Produziert Treibstoff pro Minute'],['power','Energiereaktor','Energieproduktion'],['zeroReactor','Quantenreaktor','Erzeugt '+(p.zeroReactor?5+p.zeroReactor*12:0)+' Quantenenergie/Min. · nächste Stufe: '+(5+(p.zeroReactor+1)*12)+'/Min. · Freischaltung: Energiereaktor Stufe 30 · Zusatztreibstoff ab Prometheus und für alle Schiffe am Sprungtor'],['arkReactor','Arkreaktor','1.000 Chronomaterie je Stufe und Tag · Benötigt Quantenreaktor Stufe 20 und Replikafabrik Stufe 10 · Ark-Schutzschild ab Stufe 10 (15 %, alle 2 Stufen +10 %, maximal 60 %) · Ark-Phasenstrahl ab Stufe 10'],['starkTower','Arktower','Hightech-Kommandozentrale · +2 % Flottenangriff und Verteidigung je Stufe (max. 10 %) · +2 % schnellere Bau- und Produktionszeiten je Stufe (max. 10 %) · ab Stufe 1 doppelte Produktionsgeschwindigkeit für Schiffe und Verteidigungsanlagen · Portal-Flugzeit −10 % ab Stufe 10 · +2 Angriffe/24 Std. ab Stufe 15 · EMP ab Stufe 20: −30 % Angreifer-Schilde bei der Verteidigung · ab Stufe 25 vier statt zwei gleichzeitige Angriffsbasen'],...((selected===0)?[['techStation','Techstation','Schaltet Forschungen frei']]:[]),['shipyard','Schiffswerft','Kreuzer freischalten'],['defenseYard','Verteidigungswerft','Schaltet alle 2 Stufen eine weitere Verteidigungsanlage frei (keine Bauzeitverkürzung)'],['robotFactory','Roboterfabrik','−20 % Bau- und Produktionszeit je Stufe'],['nanoFactory','Nanofabrik','−50 % Zeit je Stufe · benötigt Roboterfabrik Stufe 10'],['replicaFactory','Replikafabrik','−80 % verbleibende Zeit je Stufe · benötigt Nanofabrik Stufe 10'],['terafab','Exafabrik','+1 Bauwarteschlangenplatz je Stufe auf allen eigenen Planeten'],['orbitalyard','Orbitalwerft','Max. Stufe 1 · 2 parallele Schiffsbauaufträge'],['defenseComplex','Verteidigungskomplex','Max. Stufe 1 · 2 parallele Verteidigungsbauaufträge']]).forEach(([k,label,desc])=>{const pending=ecBuildJobs(selected),level=(p[k]||0)+pending.filter(q=>q.key===k).length,c=costs(k,level);const job=pending[0],active=job&&job.key===k;const yardLimit=soe467YardLimitReason(k,p,pending);const locked=(k==='defenseComplex'&&!soe467DefenseComplexUnlocked(selected))||(k==='orbitalyard'&&!soe413OrbitalUnlocked(selected))||(k==='terafab'&&!soe398ExaUnlocked(selected))||(k==='nanoFactory'&&!(p.robotFactory>=10))||(k==='replicaFactory'&&!(p.nanoFactory>=10))||(k==='zeroReactor'&&!(p.power>=30))||(k==='arkReactor'&&(!(p.zeroReactor>=20)||!(p.replicaFactory>=10)))||(k==='starkTower'&&(!(p.arkReactor>=10)||!(techStationLevel(0)>=15)||!(p.shipyard>=12)));const status=active?'<span class="inline-build-status">🔧 Im Bau: Stufe '+(p[k]||0)+' → Stufe '+((p[k]||0)+1)+' · noch <b>'+liveClock(job)+'</b><span class="inline-build-track"><span style="width:'+Math.max(0,Math.min(100,Math.round((1-jobSeconds(job)/Math.max(1,job.duration||1))*100)))+'%"></span></span></span>':'';html+=actionButton(label+' · Stufe '+(p[k]||0)+(active?' → Stufe '+((p[k]||0)+1):'')+(level>(p[k]||0)+1?' · vorgemerkt bis Stufe '+level:''),'',!!yardLimit||!canPay(c)||pending.length>=soe397BuildLimit()||locked,'build:'+k,{cost:c,seconds:timedBuild(level,p,k),description:k==='techStation'?'Schaltet Forschungen frei':soe467SingleYard(k)?desc:'',status,finished:soe467SingleYard(k)&&p[k]>=1,locked})});html+=soeHypergateSupplyRow();html+='<div class="soe-scroll-spacer" aria-hidden="true"></div><div class="soe-scroll-spacer" aria-hidden="true"></div></div>'+ecQueueMarkup(ecBuildJobs(selected),'build')}}if(tab==='lager'){
+function renderTab(){if(soeBackgroundWarRefresh&&(tab==='fleet'||tab==='defense')&&document.getElementById('tabContent').contains(document.activeElement)&&document.activeElement.matches('input[data-qty],input[data-defqty]')){refreshLiveClocks();return;}if(tab==='trade'&&$('soeTradeFrom')&&$('soeTradeTo')&&$('soeTradeAmount')&&soeTradeRefresh){soeTradeRefresh();return;}const p=state.planets[selected],mine=p.owner===0;let html='';if(tab==='trade')html=soeTradePanel()+soe473ChronoMarkup();if(tab==='messages')html=soeMessagesPanel();if(tab==='alliance')html='<section class="soe-new-panel"><h3>🤝 Allianz</h3><p class="hint">Hier entsteht die Allianzverwaltung. Du kannst später Allianzen gründen, Mitglieder verwalten und gemeinsam mit Verbündeten spielen.</p><p class="hint">Aktuell ist dies ein eigener Menüpunkt ohne aktive Allianzfunktionen. Deine bisherigen Spielstände und Kämpfe bleiben unverändert.</p></section>';if(tab==='build'){if(!mine)html='<p class="hint">Nur eigene Planeten können ausgebaut werden. Erobere dieses System zuerst.</p>';else{html='<div class="actions">';([['mine','Metallmine','Metallproduktion'],['crystal','Triniummine','Triniumproduktion'],['deutMine','Neutrinomine','Produziert Treibstoff pro Minute'],['power','Energiereaktor','Energieproduktion'],['zeroReactor','Quantenreaktor','Erzeugt '+(p.zeroReactor?5+p.zeroReactor*12:0)+' Quantenenergie/Min. · nächste Stufe: '+(5+(p.zeroReactor+1)*12)+'/Min. · Freischaltung: Energiereaktor Stufe 30 · Zusatztreibstoff ab Prometheus und für alle Schiffe am Sprungtor'],['arkReactor','Arkreaktor','1.000 Chronomaterie je Stufe und Tag · Benötigt Quantenreaktor Stufe 20 und Replikafabrik Stufe 10 · Ark-Schutzschild ab Stufe 10 (15 %, alle 2 Stufen +10 %, maximal 60 %) · Ark-Phasenstrahl ab Stufe 10'],['starkTower','Arktower','Hightech-Kommandozentrale · +2 % Flottenangriff und Verteidigung je Stufe (max. 10 %) · +2 % schnellere Bau- und Produktionszeiten je Stufe (max. 10 %) · ab Stufe 1 doppelte Produktionsgeschwindigkeit für Schiffe und Verteidigungsanlagen · Portal-Flugzeit −10 % ab Stufe 10 · +2 Angriffe/24 Std. ab Stufe 15 · EMP ab Stufe 20: −30 % Angreifer-Schilde bei der Verteidigung · ab Stufe 25 vier statt zwei gleichzeitige Angriffsbasen'],...((selected===0)?[['techStation','Techstation','Schaltet Forschungen frei']]:[]),['shipyard','Schiffswerft','Kreuzer freischalten'],['defenseYard','Verteidigungswerft','Schaltet alle 2 Stufen eine weitere Verteidigungsanlage frei (keine Bauzeitverkürzung)'],['robotFactory','Roboterfabrik','−20 % Bau- und Produktionszeit je Stufe'],['nanoFactory','Nanofabrik','−50 % Zeit je Stufe · benötigt Roboterfabrik Stufe 10'],['replicaFactory','Replikafabrik','−80 % verbleibende Zeit je Stufe · benötigt Nanofabrik Stufe 10'],['terafab','Exafabrik','+1 Bauwarteschlangenplatz je Stufe auf allen eigenen Planeten'],['orbitalyard','Orbitalwerft','Max. Stufe 1 · 2 parallele Schiffsbauaufträge'],['defenseComplex','Verteidigungskomplex','Max. Stufe 1 · 2 parallele Verteidigungsbauaufträge']]).forEach(([k,label,desc])=>{const pending=ecBuildJobs(selected),level=(p[k]||0)+pending.filter(q=>q.key===k).length,c=costs(k,level);const job=pending[0],active=job&&job.key===k;const yardLimit=soe467YardLimitReason(k,p,pending);const locked=(k==='defenseComplex'&&!soe467DefenseComplexUnlocked(selected))||(k==='orbitalyard'&&!soe413OrbitalUnlocked(selected))||(k==='terafab'&&!soe398ExaUnlocked(selected))||(k==='nanoFactory'&&!(p.robotFactory>=10))||(k==='replicaFactory'&&!(p.nanoFactory>=10))||(k==='zeroReactor'&&!(p.power>=30))||(k==='arkReactor'&&(!(p.zeroReactor>=20)||!(p.replicaFactory>=10)))||(k==='starkTower'&&(!(p.arkReactor>=10)||!(techStationLevel(0)>=15)||!(p.shipyard>=12)));const status=active?'<span class="inline-build-status">🔧 Im Bau: Stufe '+(p[k]||0)+' → Stufe '+((p[k]||0)+1)+' · noch <b>'+liveClock(job)+'</b><span class="inline-build-track"><span style="width:'+Math.max(0,Math.min(100,Math.round((1-jobSeconds(job)/Math.max(1,job.duration||1))*100)))+'%"></span></span></span>':'';html+=actionButton(label+' · Stufe '+(p[k]||0)+(active?' → Stufe '+((p[k]||0)+1):'')+(level>(p[k]||0)+1?' · vorgemerkt bis Stufe '+level:''),'',!!yardLimit||!canPay(c)||pending.length>=soe397BuildLimit()||locked,'build:'+k,{cost:c,seconds:timedBuild(level,p,k),description:k==='techStation'?'Schaltet Forschungen frei':soe467SingleYard(k)?desc:'',status,finished:soe467SingleYard(k)&&p[k]>=1,locked})});html+=soeHypergateSupplyRow();html+='<div class="soe-scroll-spacer" aria-hidden="true"></div><div class="soe-scroll-spacer" aria-hidden="true"></div></div>'+ecQueueMarkup(ecBuildJobs(selected),'build')}}if(tab==='lager'){
  if(selected!==0)html='<div class="ec934-home-only"><h3>📦 Lager nur auf dem Hauptplaneten</h3><p>Die fünf Rohstofflager können ausschließlich auf deinem Hauptplaneten Solara ausgebaut werden. Ihre Kapazität gilt weiterhin für alle Rohstoffe deines Imperiums.</p><button type="button" data-ec934-home>🪐 Zum Heimatplaneten</button></div>';
  else{
  html='<div class="actions">';
@@ -3698,7 +3820,7 @@ $('galaxySelect').onchange=e=>{activeGalaxy=Number(e.target.value);selected=acti
  function init(){if(!state)return;const now=Date.now();if(!state.realtimeVersion){state.realtimeVersion=1;state.lastRealtimeAt=now;state.realtimeMinutes=0;for(const q of state.buildQueue||[]){q.duration=buildSeconds(Math.max(0,(state.planets[q.planet]?.[q.key]||0)));q.endAt=now+q.duration*1000*Math.max(.05,q.left/Math.max(1,q.total||q.left));}if(state.researchQueue){const q=state.researchQueue;q.duration=buildSeconds(state.tech[q.key]||0)*1.3;q.endAt=now+q.duration*1000*Math.max(.05,q.left/Math.max(1,q.total||q.left));}for(const owner of SOE_AI_IDS){const q=state.aiResearchQueue?.[owner];if(q){q.duration=buildSeconds(state.aiTech[owner][q.key]||0)*1.3;q.endAt=now+q.duration*1000*Math.max(.05,q.left/Math.max(1,q.total||q.left))}}}
  state.unitQueue=state.unitQueue||[];state.zeroEnergy=Number(state.zeroEnergy)||0;for(const p of state.planets){p.zeroReactor=Number(p.zeroReactor)||0;p.arkReactor=Number(p.arkReactor)||0;p.robotFactory=Number(p.robotFactory)||0;p.nanoFactory=Number(p.nanoFactory)||0;p.replicaFactory=Number(p.replicaFactory)||0;}realtimeStep();render();
  for(const id of ['end','endMap']){const el=$(id);if(el){el.textContent='⏱ Echtzeit aktiv';el.disabled=true;el.title='Ressourcen und Aufträge laufen automatisch';}}
- setInterval(()=>{const jobs=soe376VisibleJobs();const oldTurn=soe377RenderedTurn;const oldFlights=soe370FlightSignature();const oldMap=soe376MapState();const oldDelivered=soe376VisibleDeliveries();realtimeStep();soe377RenderedTurn=state.turn;const deliveryChanged=oldDelivered!==soe376VisibleDeliveries();const newJobs=soe376VisibleJobs();if(deliveryChanged||jobs!==newJobs||oldTurn!==state.turn||oldFlights!==soe370FlightSignature()||oldMap!==soe376MapState()||(tab==='war'&&soe402WarOpen==='hyper'&&document.querySelector('[data-hyper-cooldown]')&&soe339Ready())||(tab==='war'&&document.querySelector('.soe-flight-job [data-end]')&&Array.from(document.querySelectorAll('.soe-flight-job .ec-live-track')).some(el=>Number(el.dataset.end)<=Date.now()))){soeBackgroundWarRefresh=true;try{render()}finally{soeBackgroundWarRefresh=false}return}const prod=production();soe375Resources(prod);renderQueues();refreshLiveClocks();soe357RefreshBuildButtons();soe418Refresh();document.querySelectorAll('.ec90-scan[data-action^="scan:"]').forEach(btn=>{const g=Number(btn.dataset.action.split(':')[1]),secs=Math.max(0,Math.ceil((Number((state.scanExpiries||{})[g]||0)-Date.now())/1000));const disabled=secs>0||(state.tech.deepSensors||0)<1,label='G'+(g+1)+(secs>0?' · noch '+clockLeft(secs):' · aufdecken (100.000 Energie)');if(btn.disabled!==disabled)btn.disabled=disabled;if(btn.textContent!==label)btn.textContent=label});const active=Object.values(state.scanExpiries||{}).some(t=>t>Date.now());if(state._scanWasActive&&!active){state._scanWasActive=false;soeBackgroundWarRefresh=true;try{render()}finally{soeBackgroundWarRefresh=false}}else if(active)state._scanWasActive=true;},1000);
+ setInterval(()=>{const jobs=soe376VisibleJobs();const oldTurn=soe377RenderedTurn;const oldFlights=soe370FlightSignature();const oldMap=soe376MapState();const oldDelivered=soe376VisibleDeliveries();realtimeStep();soe377RenderedTurn=state.turn;const deliveryChanged=oldDelivered!==soe376VisibleDeliveries();const newJobs=soe376VisibleJobs();if(deliveryChanged||jobs!==newJobs||oldTurn!==state.turn||oldFlights!==soe370FlightSignature()||oldMap!==soe376MapState()||(tab==='war'&&soe402WarOpen==='hyper'&&document.querySelector('[data-hyper-cooldown]')&&soe339Ready())||(tab==='war'&&document.querySelector('.soe-flight-job [data-end]')&&Array.from(document.querySelectorAll('.soe-flight-job .ec-live-track')).some(el=>Number(el.dataset.end)<=Date.now()))){soeBackgroundWarRefresh=true;try{render()}finally{soeBackgroundWarRefresh=false}return}const prod=production();soe375Resources(prod);renderQueues();refreshLiveClocks();soe357RefreshBuildButtons();soe418Refresh();if(tab==='trade'&&$('soeTradeFrom')&&soeTradeRefresh)soeTradeRefresh();document.querySelectorAll('.ec90-scan[data-action^="scan:"]').forEach(btn=>{const g=Number(btn.dataset.action.split(':')[1]),secs=Math.max(0,Math.ceil((Number((state.scanExpiries||{})[g]||0)-Date.now())/1000));const disabled=secs>0||(state.tech.deepSensors||0)<1,label='G'+(g+1)+(secs>0?' · noch '+clockLeft(secs):' · aufdecken (100.000 Energie)');if(btn.disabled!==disabled)btn.disabled=disabled;if(btn.textContent!==label)btn.textContent=label});const active=Object.values(state.scanExpiries||{}).some(t=>t>Date.now());if(state._scanWasActive&&!active){state._scanWasActive=false;soeBackgroundWarRefresh=true;try{render()}finally{soeBackgroundWarRefresh=false}}else if(active)state._scanWasActive=true;},1000);
  window.addEventListener('pagehide',soe383ExitSave);document.addEventListener('visibilitychange',()=>{if(document.hidden){soe383ExitSave();return;}soe383ExitRaw=null;if(!document.hidden){realtimeStep();soeBackgroundWarRefresh=true;try{render()}finally{soeBackgroundWarRefresh=false}}});
  }
  function bootInit(){soeBoot.then(()=>{if(soeReady)init()});}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bootInit);else bootInit();
