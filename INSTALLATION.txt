@@ -1,0 +1,32 @@
+SECTORS OF ETERNITY – V4.61 MULTIVERSUM
+
+WICHTIG: Vor der Veröffentlichung bitte einmalig die Datenbank erweitern.
+
+1. Im bestehenden Supabase-Projekt den SQL Editor öffnen.
+2. New query auswählen. Den vollständigen Inhalt von multiversum_setup.sql
+   hineinkopieren und Run drücken.
+   Die Originaltabelle game_saves bleibt erhalten. In ihr befindet sich weiterhin
+   der bisherige Spielstand (Multiversum 1). Die neue Tabelle enthält ausschließlich
+   Multiversum 2 bis 10; jedes Konto hat pro Welt einen eigenen Datensatz.
+3. Auf dem bestehenden GitHub-Webspace diese vier Dateien ersetzen bzw. hinzufügen:
+   index.html, sw.js, manifest.webmanifest, version.json.
+   Alle Grafiken unverändert lassen. SQL und diese Anleitung müssen NICHT auf die Website.
+4. Spiel auf PC oder Handy über die gewohnte Adresse öffnen.
+   Multiversum auswählen und mit demselben Account anmelden.
+   Bei gespeicherter Anmeldung ist kein neues Passwort nötig.
+5. Über Menü > Multiversum wechseln kann die aktuelle Welt nach bestätigter
+   Cloud-Speicherung verlassen und eine andere ausgewählt werden.
+
+Multiversum 1 = bisheriger Spielstand.
+Multiversen 2–10 starten einzeln beim ersten Betreten.
+Bei erneutem Öffnen einer Welt rechnet die vorhandene Echtzeitlogik die seit dem
+letzten Spielstand vergangene Spielzeit nach (wie bisher, mit der bisherigen
+Zeitgrenze). Es läuft kein zusätzlicher dauerhafter Server-Spielprozess pro Welt.
+
+Bei Cloud-Konflikten nicht blind überschreiben; gegebenenfalls die lokale Sicherung
+herunterladen. Alle Spielstände und Sicherungen bleiben der jeweiligen Welt
+zugeordnet.
+
+Vor Veröffentlichung möglichst ein lokales Backup der bisherigen Welt herunterladen.
+Die neue Datenbankeinrichtung kann erst im eigenen Supabase-Projekt live getestet
+werden; die Programmlogik wurde mit einer simulierten Cloud geprüft.
