@@ -2,6 +2,20 @@
 
 <html lang="de"><head><script>function soe376Image(uri){if(!uri.startsWith("data:"))return uri;try{const comma=uri.indexOf(','),raw=atob(uri.slice(comma+1)),bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);return URL.createObjectURL(new Blob([bytes],{type:uri.slice(5,uri.indexOf(';'))}));}catch(e){return uri}}</script><style id="soe374-start-style">
 html.soe374-loading{background:#060b15!important}html.soe374-loading body{overflow:hidden!important}html.soe374-loading body>*:not(#soe374Loading){visibility:hidden!important}#soe374Loading{display:none}html.soe374-loading #soe374Loading{display:flex!important;visibility:visible!important;position:fixed;inset:0;z-index:2147483647;background:#060b15;color:#eaf7ff;align-items:center;justify-content:center;flex-direction:column;gap:16px;font:16px system-ui,sans-serif;text-align:center;padding:24px}#soe374Loading strong{font-size:clamp(22px,4vw,36px);color:#83e9ff}#soe374Loading .soe374-spinner{width:42px;height:42px;border:3px solid #25435b;border-top-color:#73e5ff;border-radius:50%;animation:soe374spin 1s linear infinite}@keyframes soe374spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){#soe374Loading .soe374-spinner{animation:none}}
+
+#soe374Loading{box-sizing:border-box;overflow:auto;overscroll-behavior:contain}
+html.soe374-loading #soe374Loading.soe479-login{justify-content:safe center;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
+#soe479LoginCard{width:min(440px,100%);box-sizing:border-box;flex:0 0 auto;padding:24px;border:1px solid #3889a6;border-radius:16px;background:linear-gradient(145deg,#102b41,#0a1729);box-shadow:0 14px 60px #0008;text-align:left;color:#eaf7ff}
+#soe479LoginCard h1{font-size:clamp(22px,6vw,32px);line-height:1.15;margin:0 0 7px;color:#8cecff}
+#soe479LoginCard p{margin:8px 0 15px;line-height:1.45;color:#c1dfed}
+#soe479LoginCard label{display:block;color:#d4edf5;font-size:13px;font-weight:650;margin-bottom:4px}
+#soe479LoginCard input{box-sizing:border-box;width:100%;min-height:44px;background:#071e2e;color:#eaf7ff;border:1px solid #387992;border-radius:8px;font-size:16px;padding:8px 12px}
+#soe479LoginCard form{display:grid;gap:12px}
+#soe479LoginCard button{width:100%;min-height:44px;border:1px solid #45c8ea;border-radius:8px;background:#087d9a;color:#fff;font-size:15px;font-weight:700;cursor:pointer}
+#soe479LoginCard button.secondary{background:#19334b;border-color:#416783}
+#soe479LoginCard button:disabled{opacity:.55;cursor:wait}
+#soe479LoginStatus{min-height:1.4em;font-size:13px;overflow-wrap:anywhere}
+#soe479LoginCard .soe479-options{display:grid;gap:8px;margin:12px 0}
 </style><script>const SOE375_IMAGES=[soe376Image("./art-001.jpg"),soe376Image("./art-002.webp"),soe376Image("./art-003.webp"),soe376Image("./art-004.webp"),soe376Image("./art-005.webp")];</script><script>document.documentElement.classList.add('soe374-loading');</script><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><title>Sectors of Eternity – V4.61 Autopilot</title><style>
 :root{color-scheme:dark;--bg:#070d1c;--panel:#101c32;--line:#2b4265;--text:#e7f0ff;--muted:#9aafcd;--cyan:#53d7f8;--gold:#ffd078;--red:#ff7183;--green:#78e0b3}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 55% 0%,#14254a,#070d1c 65%);color:var(--text);font:14px system-ui,Segoe UI,Arial,sans-serif}header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}h1{font-size:20px;margin:0;letter-spacing:.5px}h2{font-size:16px;margin:0 0 12px}small,.muted{color:var(--muted)}button{background:#193251;color:var(--text);border:1px solid #42618a;border-radius:9px;padding:10px 12px;cursor:pointer;font-weight:650}button:hover:not(:disabled){background:#28527b}button:disabled{opacity:.4;cursor:not-allowed}.primary{background:#087c9e;border-color:#3bc9e9}.danger{background:#6d273e;border-color:#a84b62}.wrap{max-width:1530px;margin:auto;padding:15px}.resources{display:flex;gap:10px;flex-wrap:wrap}.res{background:#14233b;border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-width:125px}.res b{display:block;font-size:17px}.grid{display:grid;grid-template-columns:minmax(380px,1.55fr) minmax(310px,1fr);gap:14px}.panel{background:linear-gradient(155deg,#14233b,#0d182a);border:1px solid var(--line);border-radius:13px;padding:15px;box-shadow:0 12px 28px #0002}.mapbox{position:relative;overflow:hidden;border:1px solid #233b5d;border-radius:11px;background:radial-gradient(ellipse at 30% 30%,#14264c,#070e21 75%)}canvas#galaxy{display:block;width:1130px;height:800px;max-width:none}.mapbox{overflow:auto;max-height:690px} .mapbox canvas{display:block} .planet{cursor:pointer}.planet circle.core{stroke-width:3;transition:r .15s}.planet:hover circle.core{r:19}.planet.selected circle.ring{stroke:#fff;stroke-width:2;stroke-dasharray:4 4}.planet text{fill:#dceaff;font-size:12px;pointer-events:none;font-weight:650}.legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px;color:var(--muted);font-size:12px}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.stat{padding:10px;background:#0b172b;border:1px solid #263b58;border-radius:8px}.stat b{display:block;font-size:16px}.actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.action{text-align:left;min-height:66px}.action strong{display:block}.action small{display:block;font-weight:400;margin-top:4px}.action:disabled{opacity:.42}.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0 10px}.tabs button.active{background:#156b91;border-color:#52c6ec}.scroll{max-height:290px;overflow:auto}.logline{padding:7px 0;border-bottom:1px solid #253753;color:#b7c9e2}.logline:first-child{color:#e6f3ff}.row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}.pill{border:1px solid #3d587c;border-radius:999px;padding:4px 9px;color:#bcd3ef;font-size:12px}.bottom{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}.hint{line-height:1.6;color:#c4d4ea}.progress{height:8px;background:#243450;border-radius:10px;overflow:hidden}.progress span{display:block;height:100%;background:#53d7f8}#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#234f68;border:1px solid #64d6fa;padding:12px 18px;border-radius:10px;box-shadow:0 8px 30px #0009;display:none;z-index:9;max-width:90vw;text-align:center}@media(max-width:850px){.grid,.bottom{grid-template-columns:1fr}.wrap{padding:9px}.panel{padding:12px}.resources{width:100%}.res{min-width:100px;flex:1}h1{font-size:18px}}@media(max-width:430px){.actions{grid-template-columns:1fr}.stats{gap:4px}.stat{padding:7px}}
 .transfer-box{margin-top:18px;padding:14px;border:1px solid #42618a;border-radius:12px;background:#0b172b}.transfer-box h3{margin:0 0 8px}.transfer-box select,.transfer-box input{width:100%;margin:7px 0 12px;padding:10px;background:#101e37;color:white;border:1px solid #42618a;border-radius:8px}.transfer-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}.transfer-box button{width:100%;padding:12px}
@@ -3873,13 +3887,13 @@ function processPendingAttacks(){
 function soe370FlightSignature(){return JSON.stringify([(state.flightQueue||[]).filter(q=>soe474GalaxyVisible(galaxyOf(q.to))||(q.owner??0)===0),(state.pendingAttacks||[]).filter(q=>soe474GalaxyVisible(galaxyOf(q.to))||soe474GalaxyVisible(galaxyOf(q.from))||q.owner===0||state.planets[q.to]?.owner===0)]);}
 let soe377Timer=null,soe377State=null,soe377Total=0,soe377Done=0,soe377RenderedTurn=-1;
 function soe377Progress(){const el=document.getElementById('soe377Sync');if(!el)return;const remaining=Math.floor(Number(state?.realtimeMinutes)||0);el.hidden=remaining<1;const total=Math.max(soe377Total,soe377Done+remaining,1);el.querySelector('span').textContent='Universum wird synchronisiert · '+soe377Done+' / '+total+' KI-Runden · '+remaining+' verbleibend';el.querySelector('progress').max=total;el.querySelector('progress').value=soe377Done;}
-function soe377Schedule(){if(soe377State!==state){if(soe377Timer!==null)clearTimeout(soe377Timer);soe377Timer=null;soe377State=state;soe377Done=0;soe377Total=0;}const remaining=Math.floor(Number(state.realtimeMinutes)||0);if(remaining<1){soe377Progress();return;}if(soe377Timer!==null)return;if(!soe377Total||soe377Done>=soe377Total){soe377Done=0;soe377Total=remaining;}soe377Total=Math.max(soe377Total,soe377Done+remaining);soe377Progress();soe384Prepare();soe377Timer=setTimeout(soe377Run,100);}
-function soe377Run(){soe377Timer=null;if(soe377State!==state||state.realtimeMinutes<1||ownCount(0)===0)return;const start=performance.now();try{soe377Round();soe377Done++;}catch(e){console.error('KI-Nachberechnung',e);return;}soe377Progress();soe377Timer=setTimeout(()=>{soe377Timer=null;soe377Schedule()},Math.max(30,Math.min(500,(performance.now()-start)*2)));}
+function soe377Schedule(){if(soe479Paused)return;if(soe377State!==state){if(soe377Timer!==null)clearTimeout(soe377Timer);soe377Timer=null;soe377State=state;soe377Done=0;soe377Total=0;}const remaining=Math.floor(Number(state.realtimeMinutes)||0);if(remaining<1){soe377Progress();return;}if(soe377Timer!==null)return;if(!soe377Total||soe377Done>=soe377Total){soe377Done=0;soe377Total=remaining;}soe377Total=Math.max(soe377Total,soe377Done+remaining);soe377Progress();soe384Prepare();soe377Timer=setTimeout(soe377Run,100);}
+function soe377Run(){soe377Timer=null;if(soe479Paused||soe377State!==state||state.realtimeMinutes<1||ownCount(0)===0)return;const start=performance.now();try{soe377Round();soe377Done++;}catch(e){console.error('KI-Nachberechnung',e);return;}soe377Progress();soe377Timer=setTimeout(()=>{soe377Timer=null;soe377Schedule()},Math.max(30,Math.min(500,(performance.now()-start)*2)));}
 let soe385Production=null;let soe384Worker=null,soe384Pending=null,soe384Ready=null,soe384Id=0,soe384Disabled=false;
 function soe384Prepare(){if(soe384Disabled||soe384Pending||!state?.planets)return;try{if(!soe384Worker){const url=URL.createObjectURL(new Blob([soe444PlanetYield.toString(),";self.onmessage=e=>{const eData=e.data;const {id,owners,size,count,gate}=eData;const result=[];for(let g=0;g<count;g++){let owner=null,complete=true,n=0;for(let i=g*size;i<(g+1)*size;i++){if(i%size===gate)continue;const o=owners[i];if(!Number.isInteger(o)||o<0||o===3||(owner!==null&&owner!==o)){complete=false;break;}owner=o;n++;}if(complete&&n>0)result.push([g,owner]);}const start=performance.now();const totals=[0,0,0,0,0],full=new Map(result);for(const [i,m,c,e,d,z,type,terra] of eData.worlds){const bonus=i%size!==gate&&full.get(Math.floor(i/size))===0?1.1:1;const values=soe444PlanetYield(m,c,e,d,z,eData.economy,bonus,type,terra);for(let j=0;j<5;j++)totals[j]+=values[j];}self.postMessage({id,result,totals,ms:performance.now()-start});};"],{type:'text/javascript'}));try{soe384Worker=new Worker(url)}finally{URL.revokeObjectURL(url)}soe384Worker.onmessage=e=>{const p=soe384Pending;if(!p||e.data.id!==p.id)return;soe384Pending=null;soe384Ready={...p,result:e.data.result};soe385Production={...p,totals:e.data.totals};soe385Metric("Worker-Produktion",e.data.ms);soe385Metric("Worker-Antwortzeit",performance.now()-p.started);};soe384Worker.onerror=()=>{soe384Disabled=true;soe384Pending=null;soe384Ready=null;soe384Worker?.terminate();soe384Worker=null;};}const owners=state.planets.map(p=>p?.owner);const id=++soe384Id;const worlds=soe385Worlds(),economy=state.tech.economy;soe384Pending={id,owners,world:state,worlds,economy,started:performance.now()};soe384Worker.postMessage({id,owners,size:GALAXY_SIZE,count:GALAXY_COUNT,gate:GATE_LOCAL,worlds,economy});}catch(e){soe384Disabled=true;soe384Pending=null;soe384Ready=null;soe384Worker?.terminate();soe384Worker=null;}}
 function soe384GalaxyOwners(){const r=soe384Ready;soe384Ready=null;if(r&&r.world===state&&r.owners.length===state.planets.length&&state.planets.every((p,i)=>p?.owner===r.owners[i]))return new Map(r.result);return soeFullGalaxyOwners();}
 function soe377Round(){state.realtimeMinutes-=1;state.turn++;const galaxyOwners=soe384GalaxyOwners();for(const owner of SOE_AI_IDS){soeAIProduce(owner,galaxyOwners);aiTurn(owner)}}
-function realtimeStep(){if(!state)return;soe462LocalHypergateMigration();if(ownCount(0)===0){state.lastRealtimeAt=Date.now();processPendingAttacks();return;}soe460TestMigration();soe460HyperTestGrant();soe461TestGrant();const now=Date.now();const last=Number(state.lastRealtimeAt)||now;soe369NeutralGrowth(now);const delta=Math.max(0,Math.min(now-last,30*86400000));if(delta>0){soe461ChronoProduction(delta);soeClampResources();const [m,c,e,d,z]=production();const q=state.arkMegaProject;const extra=q?.phase===9&&q.endAt>0&&q.endAt<=now?Math.max(0,now-Math.max(now-delta,q.endAt))/60000*.25:0;const factor=delta/60000+extra;state.metal+=m*factor;state.crystal+=c*factor;state.energy+=e*factor;state.deuterium+=d*factor;state.zeroEnergy=(Number(state.zeroEnergy)||0)+z*factor;soeClampResources();state.lastRealtimeAt=now;state.realtimeMinutes=(state.realtimeMinutes||0)+factor;state.realtimeMinutes=Math.min(state.realtimeMinutes,600);soe377Schedule()}const nexusFinished=soe434Finish(now);soe437Finish(now);const genesisFinished=soe438Finish(now);const megaFinished=soe416Finish(now)||genesisFinished;if(nexusFinished){save();render();}processQueues();processPendingAttacks();soe426Run(now);novaProcess(now);if(megaFinished){save();if(tab==='research')renderTab();}if((!state._soeAutoSaveAt||now-state._soeAutoSaveAt>=5000)&&now-soe383AutoAttempt>=5000){soe383AutoAttempt=now;save()}if(tab==='ranking'&&now-soe376RankAt>=5000){soe376RankAt=now;const body=document.querySelector('.soe-ranking-cards');if(body){const rows=soeRankingRows();if(body.innerHTML!==rows)body.innerHTML=rows;}}}
+function realtimeStep(){if(!state||soe479Paused)return;soe462LocalHypergateMigration();if(ownCount(0)===0){state.lastRealtimeAt=Date.now();processPendingAttacks();return;}soe460TestMigration();soe460HyperTestGrant();soe461TestGrant();const now=Date.now();const last=Number(state.lastRealtimeAt)||now;soe369NeutralGrowth(now);const delta=Math.max(0,Math.min(now-last,30*86400000));if(delta>0){soe461ChronoProduction(delta);soeClampResources();const [m,c,e,d,z]=production();const q=state.arkMegaProject;const extra=q?.phase===9&&q.endAt>0&&q.endAt<=now?Math.max(0,now-Math.max(now-delta,q.endAt))/60000*.25:0;const factor=delta/60000+extra;state.metal+=m*factor;state.crystal+=c*factor;state.energy+=e*factor;state.deuterium+=d*factor;state.zeroEnergy=(Number(state.zeroEnergy)||0)+z*factor;soeClampResources();state.lastRealtimeAt=now;state.realtimeMinutes=(state.realtimeMinutes||0)+factor;state.realtimeMinutes=Math.min(state.realtimeMinutes,600);soe377Schedule()}const nexusFinished=soe434Finish(now);soe437Finish(now);const genesisFinished=soe438Finish(now);const megaFinished=soe416Finish(now)||genesisFinished;if(nexusFinished){save();render();}processQueues();processPendingAttacks();soe426Run(now);novaProcess(now);if(megaFinished){save();if(tab==='research')renderTab();}if((!state._soeAutoSaveAt||now-state._soeAutoSaveAt>=5000)&&now-soe383AutoAttempt>=5000){soe383AutoAttempt=now;save()}if(tab==='ranking'&&now-soe376RankAt>=5000){soe376RankAt=now;const body=document.querySelector('.soe-ranking-cards');if(body){const rows=soeRankingRows();if(body.innerHTML!==rows)body.innerHTML=rows;}}}
 
 let soe376RankAt=0;
 function soe376Visible(q){return (q.owner??0)===0||q.planet===selected&&ec90Intel(selected)}
@@ -3891,14 +3905,18 @@ soe377Round=soe376Measure('KI-Nachberechnung pro Runde',soe377Round);soeAIProduc
 window.soe376Performance=()=>Object.fromEntries(Object.entries(soe376Metrics).map(([k,m])=>[k,{Aufrufe:m.n,Mittel_ms:Math.round(m.sum/m.n*10)/10,Maximum_ms:Math.round(m.max*10)/10,Letzter_ms:Math.round(m.last*10)/10}]));
 function next(){realtimeStep();render()}
 (()=>{const nav=$('tabs');if(!nav)return;const order=['build','xxx','lager','research','defense','fleet','war','trade','messages','ranking','alliance'];order.forEach(k=>{const btn=nav.querySelector('[data-tab="'+k+'"]');if(btn)nav.appendChild(btn)});})();
-$('galaxySelect').onchange=e=>{activeGalaxy=Number(e.target.value);selected=activeGalaxy*GALAXY_SIZE;render()};$('planetQuickSelect').onchange=e=>{selected=activeGalaxy*GALAXY_SIZE+Number(e.target.value);tab=state.planets[selected]?.owner===0?'build':'war';render()};$('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});$('battleClose').onclick=()=>$('battleOverlay').classList.remove('open');$('battleOverlay').onclick=e=>{if(e.target===$('battleOverlay'))$('battleOverlay').classList.remove('open')};$('end').onclick=()=>{realtimeStep();render()};$('endMap').onclick=next;$('save').onclick=async()=>{if(save()){try{await soePending;toast('Spielstand gespeichert!')}catch(e){toast('Speichern fehlgeschlagen')}}};$('reset').onclick=()=>{if(confirm('Wirklich eine neue Galaxie starten? Dein bisheriger Spielstand wird gelöscht.'))fresh()};var soeBoot=(async()=>{try{soeDB=await soeOpen();soeBootRaw=await soeRead();if(!soeBootRaw){try{soeBootRaw=localStorage.getItem(KEY)}catch(e){}}if(soeBootRaw){if(!load())throw Error('Spielstand konnte nicht geladen werden');}else fresh();soeReady=true;}catch(error){console.error(error);const el=document.getElementById('soe374Loading');if(el)el.textContent='Spielstand konnte nicht geöffnet werden. Bitte App erneut öffnen. Deine Sicherung bleibt erhalten.';}})();
+$('galaxySelect').onchange=e=>{activeGalaxy=Number(e.target.value);selected=activeGalaxy*GALAXY_SIZE;render()};$('planetQuickSelect').onchange=e=>{selected=activeGalaxy*GALAXY_SIZE+Number(e.target.value);tab=state.planets[selected]?.owner===0?'build':'war';render()};$('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});$('battleClose').onclick=()=>$('battleOverlay').classList.remove('open');$('battleOverlay').onclick=e=>{if(e.target===$('battleOverlay'))$('battleOverlay').classList.remove('open')};$('end').onclick=()=>{realtimeStep();render()};$('endMap').onclick=next;$('save').onclick=async()=>{if(save()){try{await soePending;toast('Spielstand gespeichert!')}catch(e){toast('Speichern fehlgeschlagen')}}};$('reset').onclick=()=>{if(confirm('Wirklich eine neue Galaxie starten? Dein bisheriger Spielstand wird gelöscht.'))fresh()};const SOE479_BUILD='20261226-cloud-login-01';
+var soe479Paused=true,soe479ReleaseBoot;
+const soe479LocalReady=(async()=>{soeDB=await soeOpen();let raw=await soeRead();if(!raw){try{raw=localStorage.getItem(KEY)}catch(e){}}return raw||null;})();
+const soe479BootGate=new Promise(resolve=>{soe479ReleaseBoot=resolve});
+var soeBoot=(async()=>{try{await soe479LocalReady;soeBootRaw=await soe479BootGate;soe479Paused=false;if(soeBootRaw){if(!load())throw Error('Spielstand konnte nicht geladen werden');}else fresh();soeReady=true;}catch(error){soe479Paused=true;console.error(error);const el=document.getElementById('soe374Loading');if(el)el.textContent='Spielstand konnte nicht geöffnet werden. Bitte App erneut öffnen. Deine Sicherung bleibt erhalten.';}})();
 
 (function activateRealtime(){
  function init(){if(!state)return;const now=Date.now();if(!state.realtimeVersion){state.realtimeVersion=1;state.lastRealtimeAt=now;state.realtimeMinutes=0;for(const q of state.buildQueue||[]){q.duration=buildSeconds(Math.max(0,(state.planets[q.planet]?.[q.key]||0)));q.endAt=now+q.duration*1000*Math.max(.05,q.left/Math.max(1,q.total||q.left));}if(state.researchQueue){const q=state.researchQueue;q.duration=buildSeconds(state.tech[q.key]||0)*1.3;q.endAt=now+q.duration*1000*Math.max(.05,q.left/Math.max(1,q.total||q.left));}for(const owner of SOE_AI_IDS){const q=state.aiResearchQueue?.[owner];if(q){q.duration=buildSeconds(state.aiTech[owner][q.key]||0)*1.3;q.endAt=now+q.duration*1000*Math.max(.05,q.left/Math.max(1,q.total||q.left))}}}
  state.unitQueue=state.unitQueue||[];state.zeroEnergy=Number(state.zeroEnergy)||0;for(const p of state.planets){p.zeroReactor=Number(p.zeroReactor)||0;p.arkReactor=Number(p.arkReactor)||0;p.robotFactory=Number(p.robotFactory)||0;p.nanoFactory=Number(p.nanoFactory)||0;p.replicaFactory=Number(p.replicaFactory)||0;}realtimeStep();render();
  for(const id of ['end','endMap']){const el=$(id);if(el){el.textContent='⏱ Echtzeit aktiv';el.disabled=true;el.title='Ressourcen und Aufträge laufen automatisch';}}
- setInterval(()=>{const jobs=soe376VisibleJobs();const oldTurn=soe377RenderedTurn;const oldFlights=soe370FlightSignature();const oldMap=soe376MapState();const oldDelivered=soe376VisibleDeliveries();realtimeStep();soe377RenderedTurn=state.turn;const deliveryChanged=oldDelivered!==soe376VisibleDeliveries();const newJobs=soe376VisibleJobs();if(deliveryChanged||jobs!==newJobs||oldTurn!==state.turn||oldFlights!==soe370FlightSignature()||oldMap!==soe376MapState()||soe474LastMapIntel!==soe474IntelSignature()||(tab==='war'&&soe402WarOpen==='hyper'&&document.querySelector('[data-hyper-cooldown]')&&soe339Ready())||(tab==='war'&&document.querySelector('.soe-flight-job [data-end]')&&Array.from(document.querySelectorAll('.soe-flight-job .ec-live-track')).some(el=>Number(el.dataset.end)<=Date.now()))){soeBackgroundWarRefresh=true;try{render()}finally{soeBackgroundWarRefresh=false}return}const prod=production();soe375Resources(prod);renderQueues();refreshLiveClocks();soe357RefreshBuildButtons();soe418Refresh();if(tab==='trade'&&$('soeTradeFrom')&&soeTradeRefresh)soeTradeRefresh();document.querySelectorAll('.ec90-scan[data-action^="scan:"]').forEach(btn=>{const g=Number(btn.dataset.action.split(':')[1]),status=soe418ScanStatus(g),label=status.label+(status.blocked?'':' (100.000 Energie)');if(btn.disabled!==status.blocked)btn.disabled=status.blocked;if(btn.textContent!==label)btn.textContent=label});const active=Object.values(state.scanExpiries||{}).some(t=>t>Date.now());if(state._scanWasActive&&!active){state._scanWasActive=false;soeBackgroundWarRefresh=true;try{render()}finally{soeBackgroundWarRefresh=false}}else if(active)state._scanWasActive=true;},1000);
- window.addEventListener('pagehide',soe383ExitSave);document.addEventListener('visibilitychange',()=>{if(document.hidden){soe383ExitSave();return;}soe383ExitRaw=null;if(!document.hidden){realtimeStep();soeBackgroundWarRefresh=true;try{render()}finally{soeBackgroundWarRefresh=false}}});
+ setInterval(()=>{if(soe479Paused)return;const jobs=soe376VisibleJobs();const oldTurn=soe377RenderedTurn;const oldFlights=soe370FlightSignature();const oldMap=soe376MapState();const oldDelivered=soe376VisibleDeliveries();realtimeStep();soe377RenderedTurn=state.turn;const deliveryChanged=oldDelivered!==soe376VisibleDeliveries();const newJobs=soe376VisibleJobs();if(deliveryChanged||jobs!==newJobs||oldTurn!==state.turn||oldFlights!==soe370FlightSignature()||oldMap!==soe376MapState()||soe474LastMapIntel!==soe474IntelSignature()||(tab==='war'&&soe402WarOpen==='hyper'&&document.querySelector('[data-hyper-cooldown]')&&soe339Ready())||(tab==='war'&&document.querySelector('.soe-flight-job [data-end]')&&Array.from(document.querySelectorAll('.soe-flight-job .ec-live-track')).some(el=>Number(el.dataset.end)<=Date.now()))){soeBackgroundWarRefresh=true;try{render()}finally{soeBackgroundWarRefresh=false}return}const prod=production();soe375Resources(prod);renderQueues();refreshLiveClocks();soe357RefreshBuildButtons();soe418Refresh();if(tab==='trade'&&$('soeTradeFrom')&&soeTradeRefresh)soeTradeRefresh();document.querySelectorAll('.ec90-scan[data-action^="scan:"]').forEach(btn=>{const g=Number(btn.dataset.action.split(':')[1]),status=soe418ScanStatus(g),label=status.label+(status.blocked?'':' (100.000 Energie)');if(btn.disabled!==status.blocked)btn.disabled=status.blocked;if(btn.textContent!==label)btn.textContent=label});const active=Object.values(state.scanExpiries||{}).some(t=>t>Date.now());if(state._scanWasActive&&!active){state._scanWasActive=false;soeBackgroundWarRefresh=true;try{render()}finally{soeBackgroundWarRefresh=false}}else if(active)state._scanWasActive=true;},1000);
+ window.addEventListener('pagehide',soe383ExitSave);document.addEventListener('visibilitychange',()=>{if(document.hidden){soe383ExitSave();return;}soe383ExitRaw=null;if(!document.hidden&&!soe479Paused){realtimeStep();soeBackgroundWarRefresh=true;try{render()}finally{soeBackgroundWarRefresh=false}}});
  }
  function bootInit(){soeBoot.then(()=>{if(soeReady)init()});}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bootInit);else bootInit();
 })();
@@ -4085,7 +4103,7 @@ document.addEventListener('click',function(e){
   document.getElementById('ec934Export').onclick=()=>{try{realtimeStep();save();const data=JSON.stringify({format:'empire-conquest-backup',version:1,savedAt:new Date().toISOString(),game:state});const blob=new Blob([data],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='empire_conquest_spielstand_'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);feedback('Sicherung heruntergeladen');}catch(e){feedback('Sicherung konnte nicht erstellt werden');}};
   const input=document.getElementById('ec934File');
   document.getElementById('ec934Import').onclick=()=>input.click();
-  input.onchange=async()=>{const f=input.files?.[0];if(!f)return;try{const parsed=JSON.parse(await f.text());const data=parsed?.format==='empire-conquest-backup'?parsed.game:parsed;if(!data||!Array.isArray(data.planets)||!data.tech||!Number.isFinite(data.turn)||![600,GALAXY_SIZE*GALAXY_COUNT].includes(data.planets.length))throw Error('Ungültige Sicherung');if(!confirm('Den aktuellen Spielstand mit dieser Sicherung ersetzen?'))return;soe383Importing=true;try{await soeWrite(JSON.stringify(data));location.reload();}catch(e){soe383Importing=false;throw e;}}catch(e){feedback('Sicherung ungültig: '+e.message)}finally{input.value='';}};
+  input.onchange=async()=>{const f=input.files?.[0];if(!f)return;try{const parsed=JSON.parse(await f.text());const data=parsed?.format==='empire-conquest-backup'?parsed.game:parsed;if(!data||!Array.isArray(data.planets)||!data.tech||!Number.isFinite(data.turn)||![600,GALAXY_SIZE*GALAXY_COUNT].includes(data.planets.length))throw Error('Ungültige Sicherung');if(!confirm('Den aktuellen Spielstand mit dieser Sicherung ersetzen?'))return;soe383Importing=true;try{await soeWrite(JSON.stringify(data));try{localStorage.setItem('soe479-import',JSON.stringify({meta:JSON.parse(localStorage.getItem('soe456-meta')||'null')}))}catch{}location.reload();}catch(e){soe383Importing=false;throw e;}}catch(e){feedback('Sicherung ungültig: '+e.message)}finally{input.value='';}};
   document.addEventListener('click',e=>{const b=e.target.closest('[data-ec934-home]');if(!b)return;const destinationTab=(tab==='research'||tab==='xxx')?'research':tab==='lager'?'lager':'build';selected=0;activeGalaxy=0;tab=destinationTab;render();});
   window.addEventListener('beforeunload',soe383ExitSave);
 })();
@@ -4604,7 +4622,7 @@ const init=()=>{
   note.style.color=soe476AttackTransportValid(draft)?'':'#ff9eab';
  }
  function draw(force=false){
-  if(!isFull())return;
+  if(!soeReady||!state||!isFull())return;
   align();
   const p=state.planets[selected];if(!p)return;
   const sources=sourcesFor();
@@ -5936,14 +5954,14 @@ function soe423Info(key='ark'){
 document.addEventListener('DOMContentLoaded',()=>{const menu=document.getElementById('soeSettingsMenu');if(!menu)return;const b=document.createElement('button');b.textContent='KI-Diagnose';b.type='button';b.onclick=()=>{let d=document.getElementById('soe446Dialog');if(!d){d=document.createElement('dialog');d.id='soe446Dialog';d.style.cssText='width:min(900px,92vw);max-height:85vh;overflow:auto;background:#102436;color:#eaf7ff;border:1px solid #55cbe8;border-radius:12px;padding:18px';document.body.appendChild(d);}d.innerHTML='<h3>KI-Diagnose – letzte KI-Runde</h3><p>Prognosen: drei Kampfsimulationen bis 3.000 Einheiten, darüber heuristische Stärkeschätzung. Siegchance und Verluste sind Schätzwerte, keine garantierten Siege.</p><button data-close>Schließen</button><div style="overflow:auto"><table style="width:100%;text-align:left"><thead><tr><th>Fraktion</th><th>Planeten</th><th>Neutrale Nachbarn*</th><th>Status</th><th>Simulation / Schätzung</th></tr></thead><tbody>'+SOE_AI_IDS.map(o=>{const x=soe446Diagnostics.get(o);return '<tr><td>'+escapeHTML(String(OWNERS[o]||o))+'</td><td>'+(x?x.occupied+' / '+x.limit:'–')+'</td><td>'+(x?.neutral??'–')+'</td><td>'+escapeHTML((x?.status||'Noch keine KI-Runde')+' | Trinium: '+Math.floor(soeAIWallet(o).crystal).toLocaleString('de-DE')+' | Quantenenergie: '+Math.floor(soeAIWallet(o).zeroEnergy).toLocaleString('de-DE'))+'</td><td>'+(x?x.sim+' / '+x.large:'–')+'</td></tr>';}).join('')+'</tbody></table></div><p>* Nachbarschaften können mehrfach gezählt werden.</p>';d.querySelector('[data-close]').onclick=()=>d.close();d.showModal();};menu.appendChild(b);});
 </script><script>if ('serviceWorker' in navigator && location.protocol === 'https:') { window.addEventListener('load', async () => { try { await navigator.serviceWorker.register('./sw.js'); await navigator.serviceWorker.ready; console.info('SoE: Offline-Cache bereit'); } catch(e) { console.warn('SoE: Offline-Cache nicht verfügbar', e); } }); }</script><div id="soeMobileLegacyFooter" style="text-align:center;padding:12px;color:#9aafcd;font-size:12px">Sectors of Eternity · V4.61 Autopilot</div><script>(()=>{'use strict';
 const URL='https://aobctxvmvxmurpozexwg.supabase.co', KEY_API='sb_publishable_0Wj5cuYfzgHz-FFGDZg1qA_sMf1n6HG', SESSION='soe456-session', META='soe456-meta';
-let session=null, meta=null, busy=false, enabled=false, timer, status, dialog;
+let session=null, meta=null, busy=false, enabled=false, timer, status, dialog, activeTask=null, needsFirst=false, startupBusy=false, bootStarted=false;
 const PENDING='soe462-cloud-pending', CLOUD_FORMAT='soe-cloud-v1';
 function read(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}}
 function store(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
-function say(t){if(status)status.textContent=t;const b=document.getElementById('soe456Cloud');if(b)b.title=t;}
+function say(t){const start=document.getElementById('soe479LoginStatus');if(start)start.textContent=t;if(status)status.textContent=t;const b=document.getElementById('soe456Cloud');if(b)b.title=t;}
 function error(message,code,status=0){const e=new Error(message);e.code=code;e.httpStatus=status;return e;}
 function transient(e){return e?.code==='57014'||e?.code==='timeout'||e?.code==='network'||e?.httpStatus===408||e?.httpStatus===429||e?.httpStatus>=500||/statement timeout|canceling statement/i.test(e?.message||'');}
-function conflict(){return error('Ein anderer Cloud-Spielstand wurde gespeichert. Bitte Cloud öffnen und ausdrücklich laden oder lokalen Stand wählen.','conflict')}
+function conflict(){return error('Ein anderes Gerät hat einen neueren Cloud-Spielstand gespeichert. Dein lokaler Stand bleibt erhalten. Bitte neuesten Cloud-Stand laden oder eine Sicherung herunterladen.','conflict')}
 const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function api(path,method='GET',body,token,prefer){
  const headers={apikey:KEY_API,'Content-Type':'application/json'};if(token)headers.Authorization='Bearer '+token;if(prefer)headers.Prefer=prefer;
@@ -5996,7 +6014,7 @@ async function unpack(data){
 function remember(revision){meta={user:session.user.id,revision:Number(revision)};store(META,meta)}
 function pending(){const p=read(PENDING);return p?.user===session?.user?.id?p:null;}
 function clearPending(p){const last=pending();if(last?.id===p.id)store(PENDING,null);}
-function confirmed(p){remember(p.next);clearPending(p);say('Cloud gespeichert · '+new Date(p.updated_at).toLocaleTimeString('de-DE'));}
+function confirmed(p){needsFirst=false;remember(p.next);clearPending(p);say('Cloud gespeichert · '+new Date(p.updated_at).toLocaleTimeString('de-DE'));}
 function checkRevision(row,p){return !!row&&Number(row.revision)===p.next;}
 // Wenn eine Antwort verlorengeht, wird die tatsächliche Version überprüft, statt unkontrolliert erneut zu speichern.
 async function reconcile(p){
@@ -6037,35 +6055,244 @@ async function upload(first=false,expected=meta?.revision){
   }
  }
 }
-async function run(fn){if(busy){say('Ein Cloud-Vorgang läuft bereits …');return;}busy=true;try{await fn()}catch(e){if(!transient(e))enabled=false;say('Cloud: '+e.message)}finally{busy=false}}
-async function sync(){
- if(!enabled||!session||!navigator.onLine||document.hidden||busy)return;
- await run(async()=>{const p=pending();if(p){if(await reconcile(p))return;await upload(p.first,p.rev);return;}if(meta?.user!==session.user.id)throw conflict();await upload(false,meta.revision);});
+// The release manifest is fetched directly from the same web host, never from an offline cache.
+async function release(){
+ const url=new globalThis.URL('./version.json',location.href);url.searchParams.set('_',Date.now().toString());
+ const ctl=new AbortController(),timeout=setTimeout(()=>ctl.abort(),12000);
+ try{
+  const res=await fetch(url,{cache:'no-store',signal:ctl.signal});
+  if(!res.ok)throw error('Versionsdatei fehlt oder ist nicht erreichbar. Bitte version.json des Updates auf den Webserver laden.','version');
+  const data=await res.json();
+  if(typeof data?.build!=='string'||!data.build||data.build.length>100)throw error('Versionsdatei ungültig.','version');
+  return data.build;
+ }catch(e){if(e.code)throw e;throw error('Aktuelle Spielversion nicht erreichbar. Bitte Internetverbindung prüfen.','version');}
+ finally{clearTimeout(timeout)}
+}
+function openRelease(build){
+ const url=new globalThis.URL(location.href);
+ if(url.searchParams.get('soeBuild')===build)throw error('Die neue Version ist noch nicht vollständig auf dem Webserver verfügbar. Bitte erneut versuchen.','version');
+ url.searchParams.set('soeBuild',build);say('Neue Spielversion wird geladen …');location.replace(url.href);
+}
+async function checkRelease(){const build=await release();if(build===SOE479_BUILD)return true;openRelease(build);return false;}
+function localGame(raw){try{const data=JSON.parse(raw);return valid(data)?data:null;}catch{return null;}}
+function snapshotTime(data){return Math.max(Number(data?._soeAutoSaveAt)||0,Number(data?.lastRealtimeAt)||0);}
+function chooseSnapshot(raw,localMeta,uid,row,cloud,choice=null,imported=false,p=null){
+ const local=localGame(raw),owned=localMeta?.user===uid||p?.user===uid;
+ if(row){
+  // Resume unsent progress only if its account and cloud base revision exactly match.
+  if(local&&owned&&Number(localMeta?.user===uid?localMeta.revision:p?.rev)===Number(row.revision)&&(imported||snapshotTime(local)>snapshotTime(cloud)))return {raw,source:'local'};
+  return {raw:JSON.stringify(cloud),source:'cloud'};
+ }
+ if(local&&owned)return {raw,source:'local'};
+ if(local&&!localMeta?.user&&!choice)return {ask:true};
+ if(local&&!localMeta?.user&&choice==='local')return {raw,source:'local'};
+ return {raw:null,source:'new'};
+}
+function archiveKey(uid){return 'soe479-backup:'+(uid||'legacy');}
+async function archive(raw,uid){
+ if(!raw)return;
+ await new Promise((resolve,reject)=>{
+  const tx=soeDB.transaction('saves','readwrite');tx.oncomplete=resolve;tx.onerror=tx.onabort=()=>reject(tx.error||Error('Lokale Sicherung fehlgeschlagen'));
+  tx.objectStore('saves').put({raw,date:Date.now()},archiveKey(uid));
+ });
+}
+async function backupDownload(){
+ if(!session)return;
+ const item=await new Promise((resolve,reject)=>{const r=soeDB.transaction('saves').objectStore('saves').get(archiveKey(session.user.id));r.onsuccess=()=>resolve(r.result||null);r.onerror=()=>reject(r.error);});
+ if(!item?.raw){say('Keine zusätzliche lokale Konfliktsicherung für dieses Konto vorhanden.');return;}
+ const url=globalThis.URL.createObjectURL(new Blob([item.raw],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='SoE_lokale_Sicherung_'+new Date(item.date).toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>globalThis.URL.revokeObjectURL(url),2000);
+ say('Lokale Sicherung zum Download bereit.');
+}
+function lockedDialog(message,kind='retry'){
+ if(!dialog)return;
+ soe479Paused=true;dialog.dataset.lock=kind;
+ dialog.querySelector('[data-a="close"]').disabled=true;
+ dialog.querySelector('[data-a="retry"]').hidden=kind==='conflict';
+ dialog.querySelector('[data-a="pull"]').disabled=kind!=='conflict';
+ dialog.querySelector('[data-a="push"]').disabled=kind!=='conflict';
+ dialog.querySelector('[data-a="logout"]').disabled=true;dialog.dataset.wasRetry='1';
+ say(message);if(!dialog.open)dialog.showModal();
+}
+function unlockDialog(){
+ if(!dialog)return;
+ delete dialog.dataset.lock;
+ dialog.querySelector('[data-a="close"]').disabled=false;
+ dialog.querySelector('[data-a="retry"]').hidden=true;
+ for(const a of ['pull','push','logout'])dialog.querySelector('[data-a="'+a+'"]').disabled=false;
+}
+function authFailure(e){return e?.httpStatus===401||e?.httpStatus===403||e?.code==='auth'||e?.code==='refresh_token_not_found'||e?.code==='invalid_grant'||e?.code==='session_not_found'||e?.code==='refresh_token_already_used';}
+async function run(fn,{lockOnError=false}={}){
+ if(busy){say('Ein Cloud-Vorgang läuft bereits …');return false;}
+ busy=true;activeTask=(async()=>{
+  try{await fn();return true;}
+  catch(e){
+   if(e.code==='conflict'){enabled=false;lockedDialog('Cloud: '+e.message,'conflict');}
+   else if(authFailure(e)&&soeReady){enabled=false;soe479Paused=true;save();try{await soePending}catch{}store(SESSION,null);session=null;location.reload();}
+   else {say('Cloud: '+e.message);if(lockOnError||(soeReady&&soe479Paused&&!document.hidden))lockedDialog('Cloud: '+e.message+' · Bitte erneut synchronisieren.');}
+   return false;
+  }finally{busy=false;activeTask=null;}
+ })();return activeTask;
+}
+async function uploadLatest(){
+ if(!enabled||!session||!soeReady)throw error('Cloud-Speicherung ist noch nicht bereit.','auth');
+ const p=pending();
+ if(p){if(!await reconcile(p)){await upload(p.first,p.rev);return;}}
+ if(meta?.user!==session.user.id)throw conflict();
+ await upload(needsFirst,needsFirst?0:meta.revision);
+}
+async function sync(allowHidden=false){
+ if(!enabled||!session||!soeReady||!navigator.onLine||(!allowHidden&&document.hidden)||busy)return false;
+ return run(async()=>{if(!allowHidden){
+  const build=await release();
+  if(build!==SOE479_BUILD){await saveBeforeUpdate(build);return;}
+ }await uploadLatest();});
+}
+async function saveBeforeUpdate(build){
+ soe479Paused=true;save();await soePending;await uploadLatest();openRelease(build);
 }
 async function inspect(){const row=await remote();say(row?'Cloud-Spielstand vorhanden · '+new Date(row.updated_at).toLocaleString('de-DE'):'Noch kein Cloud-Spielstand.');return row;}
+async function installRemote(row,data){
+ enabled=false;soe479Paused=true;
+ if(soeReady){save();await soePending;await archive(JSON.stringify(state),session.user.id);}
+ soe383Importing=true;
+ try{await soeWrite(JSON.stringify(data));remember(row.revision);store(PENDING,null);store('soe479-import',null);location.reload();}
+ catch(e){soe383Importing=false;throw e}
+}
 async function pull(){
  const row=await remote(true);if(!row)throw error('Kein Cloud-Spielstand vorhanden','invalid');
  const data=await unpack(row.save_data);
- if(!confirm('Cloud-Spielstand laden und lokalen Stand ersetzen? Bitte vorher Sicherung herunterladen.'))return;
- enabled=false;soe383Importing=true;
- try{await soeWrite(JSON.stringify(data));remember(row.revision);store(PENDING,null);location.reload()}catch(e){soe383Importing=false;throw e}
+ if(!confirm('Den neuesten Cloud-Spielstand laden? Dein bisheriger lokaler Stand wird zusätzlich als Sicherung erhalten.'))return;
+ await installRemote(row,data);
 }
 async function push(){
  if(!session)throw error('Bitte anmelden','auth');
  const row=await inspect();if(!confirm(row?'Cloud-Spielstand ausdrücklich durch den lokalen Stand ersetzen?':'Diesen lokalen Spielstand als ersten Cloud-Spielstand speichern?'))return;
- // Erst nach bestätigter Auswahl speichern, ohne eine fremde Version als eigenen Erfolg zu markieren.
- enabled=true;await upload(!row,row?.revision??0);
+ enabled=true;await upload(!row,row?.revision??0);if(!await checkRelease())return;soe479Paused=document.hidden;unlockDialog();realtimeStep();render();
 }
-function mountCredentials(){
- const host=dialog.querySelector('#soe456Credentials');
- if(host.querySelector('form'))return;
- host.innerHTML='<form autocomplete="on" style="display:grid;gap:8px;margin:10px 0" aria-label="Cloud-Anmeldung"><input type="email" name="username" autocomplete="username" aria-label="E-Mail" placeholder="E-Mail" id="soe456Email" style="width:100%;margin:5px 0"><input type="password" name="password" autocomplete="current-password" aria-label="Passwort" placeholder="Passwort" id="soe456Pass" style="width:100%;margin:5px 0"><button type="submit" data-a="login">Anmelden</button><button type="button" data-a="signup">Konto erstellen</button></form>';
- // Anmelden is handled by the existing cloud action, not by navigation.
- host.querySelector('form').addEventListener('submit',e=>e.preventDefault());
+async function resume(){
+ if(!soeReady||!session||document.hidden)return;
+ soe479Paused=true;
+ if(activeTask)await activeTask;
+ if(!session||document.hidden)return;
+ await run(async()=>{
+  const build=await release();
+  const p=pending();
+  if(p){try{await reconcile(p)}catch(e){if(e.code!=='conflict')throw e;}}
+  const row=await remote();
+  // On switching back to this device the server's newer revision is authoritative.
+  if(row&&Number(row.revision)!==Number(meta?.revision)){
+   const full=await remote(true);if(!full)throw conflict();
+   await installRemote(full,await unpack(full.save_data));return;
+  }
+  if(!row&&!needsFirst)throw conflict();
+  enabled=true;
+  if(build!==SOE479_BUILD){await saveBeforeUpdate(build);return;}
+  soe479Paused=document.hidden;unlockDialog();if(dialog.open&&dialog.dataset.wasRetry==='1'){delete dialog.dataset.wasRetry;dialog.close();}
+  realtimeStep();render();
+  say('Cloud verbunden · automatische Speicherung aktiv');
+ },{lockOnError:true});
 }
-function clearCredentials(){dialog.querySelector('#soe456Credentials')?.replaceChildren();}
-function ui(){dialog=document.createElement('dialog');dialog.style.cssText='width:min(440px,90vw);background:#102436;color:#eaf7ff;border:1px solid #55cbe8;border-radius:12px;padding:18px';dialog.innerHTML='<h2>Cloud-Spielstand · V4.61</h2><p>Auf beiden Geräten dasselbe Konto verwenden. Vor einem Gerätewechsel Cloud speichern und auf dem anderen Gerät Cloud laden. Beide Geräte müssen die aktuelle Version verwenden. Nicht gleichzeitig spielen.</p><div id="soe456Credentials"></div><div style="display:grid;gap:8px;margin:10px 0"><button data-a="pull">Cloud laden</button><button data-a="push">Lokalen Stand in Cloud speichern</button><button data-a="logout">Abmelden</button><button data-a="close">Schließen</button></div><p id="soe456Status" role="status"></p>';document.body.append(dialog);status=dialog.querySelector('#soe456Status');dialog.addEventListener('close',()=>{if(!dialog.open)clearCredentials();});dialog.onclick=e=>{const a=e.target.dataset.a;if(!a)return;if(a==='login'||a==='signup')e.preventDefault();if(a==='close'){clearCredentials();dialog.close();return}run(async()=>{if(a==='login'||a==='signup'){enabled=false;const passInput=dialog.querySelector('#soe456Pass'),email=dialog.querySelector('#soe456Email')?.value.trim()||'',password=passInput?.value||'';if(!email||password.length<8)throw Error('E-Mail-Adresse und ein Passwort mit mindestens 8 Zeichen eingeben');const s=await api(a==='login'?'/auth/v1/token?grant_type=password':'/auth/v1/signup','POST',{email,password});if(passInput)passInput.value='';if(!s.access_token){say('Bitte E-Mail bestätigen und danach anmelden.');return}keep(s);enabled=!!(pending()||(meta?.user===session.user.id&&Number.isSafeInteger(Number(meta.revision))));const p=pending();if(p){if(await reconcile(p))return;say('Cloud-Speichern wird automatisch erneut versucht.');return;}const row=await inspect();enabled=!!(row&&meta?.user===session.user.id&&Number(meta.revision)===Number(row.revision));if(enabled)say('Automatische Cloud-Speicherung aktiv');}else if(a==='pull')await pull();else if(a==='push')await push();else if(a==='logout'){enabled=false;session=null;meta=null;store(SESSION,null);store(META,null);store(PENDING,null);say('Abgemeldet. Lokaler Spielstand bleibt erhalten.')}})};const b=document.createElement('button');b.id='soe456Cloud';b.textContent='☁ Cloud-Spielstand';b.onclick=()=>{if(dialog.open)return;mountCredentials();dialog.showModal();};(document.getElementById('soeSettingsMenu')||document.querySelector('header')).append(b);session=read(SESSION);meta=read(META);enabled=!!(session&&(pending()||(meta?.user===session.user.id&&Number.isSafeInteger(Number(meta.revision)))));say(session?'Angemeldet – Cloud-Stand prüfen':'Nicht angemeldet');if(session)run(async()=>{const p=pending();if(p){enabled=true;if(await reconcile(p))return;say('Cloud-Speichern wird automatisch erneut versucht.');return;}const row=await inspect();enabled=!!(row&&meta?.user===session.user.id&&Number(meta.revision)===Number(row.revision));if(enabled)say('Automatische Cloud-Speicherung aktiv');else if(row)say('Cloud-Stand vorhanden. Bitte Cloud laden oder lokalen Stand ausdrücklich wählen.');});timer=setInterval(sync,60000);window.addEventListener('online',()=>{if(enabled)sync()});}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>soeBoot.then(ui));else soeBoot.then(ui);
+function loginCard(){
+ const root=document.getElementById('soe374Loading');if(!root)return;
+ root.classList.add('soe479-login');root.setAttribute('role','main');root.removeAttribute('aria-live');
+ root.innerHTML='<section id="soe479LoginCard" aria-label="Spielanmeldung"><h1>Sectors of Eternity</h1><p>Mit deinem Konto auf PC und Handy weiterspielen.</p><div id="soe479LoginControls"></div><p id="soe479LoginStatus" role="status" aria-live="polite">Spielversion wird geprüft …</p></section>';
+}
+function loginForm(){
+ const host=document.getElementById('soe479LoginControls');if(!host)return;
+ host.innerHTML='<form autocomplete="on"><div><label for="soe479Email">E-Mail</label><input id="soe479Email" name="username" type="email" autocomplete="username" required></div><div><label for="soe479Password">Passwort</label><input id="soe479Password" name="password" type="password" autocomplete="current-password" required></div><button type="submit">Anmelden</button><button type="button" class="secondary" data-signup>Konto erstellen</button></form>';
+ const form=host.querySelector('form');
+ const authenticate=async signup=>{if(startupBusy)return;startupBusy=true;form.querySelectorAll('button').forEach(b=>b.disabled=true);
+  try{
+   if(!await checkRelease())return;
+   const email=form.querySelector('#soe479Email').value.trim(),password=form.querySelector('#soe479Password').value;
+   if(!email||!password||(signup&&password.length<8))throw Error('E-Mail und Passwort eingeben; neue Passwörter benötigen mindestens 8 Zeichen.');
+   say(signup?'Konto wird erstellt …':'Anmeldung läuft …');
+   const result=await api(signup?'/auth/v1/signup':'/auth/v1/token?grant_type=password','POST',{email,password});
+   form.querySelector('#soe479Password').value='';
+   if(!result.access_token){say('Bitte E-Mail bestätigen und danach anmelden.');return;}
+   keep(result);startupBusy=false;await start();
+  }catch(e){say('Anmeldung: '+e.message);}
+  finally{startupBusy=false;form.querySelectorAll('button').forEach(b=>b.disabled=false);}
+ };
+ form.addEventListener('submit',e=>{e.preventDefault();authenticate(false)});
+ form.querySelector('[data-signup]').onclick=()=>authenticate(true);
+}
+function retryCard(message){
+ const host=document.getElementById('soe479LoginControls');if(!host)return;
+ host.innerHTML='<div class="soe479-options"><button type="button" data-retry>Erneut versuchen</button><button type="button" class="secondary" data-other>Anderes Konto anmelden</button></div>';
+ host.querySelector('[data-retry]').onclick=()=>start();
+ host.querySelector('[data-other]').onclick=()=>{if(startupBusy)return;session=null;store(SESSION,null);loginForm();say('Bitte anmelden.');};
+ say(message);
+}
+async function start(choice=null){
+ if(bootStarted||startupBusy)return;startupBusy=true;
+ try{
+  if(!await checkRelease())return;
+  if(!session){loginForm();say('Bitte anmelden.');return;}
+  say('Cloud-Konto und Spielstand werden geprüft …');
+  await soe479LocalReady;const raw=await soeRead()||localStorage.getItem(KEY);
+  meta=read(META);
+  const oldMeta=meta,p=pending();
+  if(p){try{await reconcile(p)}catch(e){if(e.code!=='conflict')throw e;}}
+  const row=await remote(true),cloud=row?await unpack(row.save_data):null;
+  const imp=read('soe479-import')?.meta;
+  const chosen=chooseSnapshot(raw,meta,session.user.id,row,cloud,choice,!!(imp?.user===session.user.id&&Number(imp.revision)===Number(row?.revision)),p);
+  if(chosen.ask){
+   const host=document.getElementById('soe479LoginControls');host.innerHTML='<p>Für dieses Konto gibt es noch keinen Cloud-Spielstand. Auf diesem Gerät ist ein vorhandener lokaler Spielstand gespeichert.</p><div class="soe479-options"><button data-local>Vorhandenen Spielstand übernehmen</button><button class="secondary" data-new>Neues Spiel starten</button></div>';
+   host.querySelector('[data-local]').onclick=()=>start('local');host.querySelector('[data-new]').onclick=()=>start('new');say('Bitte auswählen.');return;
+  }
+  if(raw&&raw!==chosen.raw&&(!oldMeta||oldMeta.user!==session.user.id||!row||Number(oldMeta.revision)!==Number(row.revision)||snapshotTime(localGame(raw))>snapshotTime(cloud))){await archive(raw,oldMeta?.user||session.user.id);}
+  // Persist the selected snapshot before binding it to this account and revision.
+  if(raw!==chosen.raw)await soeWrite(chosen.raw);
+  // Only clear the old localStorage fallback after an IndexedDB copy or backup exists.
+  if(chosen.raw!==null&&raw===chosen.raw)await soeWrite(chosen.raw);
+  try{localStorage.removeItem(KEY)}catch{}
+  if(row){remember(row.revision);needsFirst=false;}else{remember(0);needsFirst=true;}
+  store(PENDING,null);store('soe479-import',null);
+  bootStarted=true;say(chosen.source==='cloud'?'Neuester Cloud-Spielstand wird geladen …':chosen.source==='local'?'Lokaler, noch nicht synchronisierter Stand wird geladen …':'Neues Universum wird erstellt …');
+  soe479ReleaseBoot(chosen.raw);await soeBoot;
+  if(!soeReady){enabled=false;return;}
+  enabled=true;unlockDialog();say('Angemeldet · automatische Cloud-Speicherung aktiv');sync();
+ }catch(e){
+  if(authFailure(e)){session=null;store(SESSION,null);loginForm();say('Bitte erneut anmelden.');}
+  else retryCard('Start nicht möglich: '+e.message+' · Dein lokaler Spielstand bleibt erhalten.');
+ }finally{startupBusy=false;}
+}
+function ui(){
+ loginCard();
+ dialog=document.createElement('dialog');dialog.id='soe479CloudDialog';dialog.style.cssText='width:min(460px,90vw);max-height:85dvh;overflow:auto;background:#102436;color:#eaf7ff;border:1px solid #55cbe8;border-radius:12px;padding:18px';
+ dialog.innerHTML='<h2>Cloud-Spielstand · V4.61</h2><p id="soe479Account"></p><p>Beim Start und beim Gerätewechsel wird die neueste Spielversion und der aktuelle Cloud-Spielstand geprüft. Automatische Speicherung läuft jede Minute. Vor dem Gerätewechsel am besten jetzt speichern.</p><div style="display:grid;gap:8px;margin:10px 0"><button data-a="save">Jetzt in Cloud speichern</button><button data-a="retry" hidden>Erneut synchronisieren</button><button data-a="pull">Neuesten Cloud-Spielstand laden</button><button data-a="push">Lokalen Stand bewusst in Cloud übernehmen</button><button data-a="backup">Lokale Konfliktsicherung herunterladen</button><button data-a="logout">Speichern und abmelden</button><button data-a="close">Schließen</button></div><p id="soe456Status" role="status"></p>';
+ document.body.append(dialog);status=dialog.querySelector('#soe456Status');
+ dialog.addEventListener('cancel',e=>{if(dialog.dataset.lock)e.preventDefault()});
+ dialog.onclick=e=>{const a=e.target.closest('button[data-a]')?.dataset.a;if(!a)return;
+  if(a==='close'){if(!dialog.dataset.lock)dialog.close();return;}
+  if(a==='retry'){dialog.dataset.wasRetry='1';resume();return;}
+  if(a==='save'){if(!enabled){say('Cloud-Konflikt: Bitte eine Option zum Laden/Sichern wählen.');return;}sync();return;}
+  run(async()=>{
+   if(a==='pull')await pull();
+   else if(a==='push')await push();
+   else if(a==='backup')await backupDownload();
+   else if(a==='logout'){
+    if(!confirm('Spielstand speichern und abmelden?'))return;
+    if(!enabled)throw conflict();soe479Paused=true;save();await soePending;await uploadLatest();
+    // Keep ownership metadata and local backup; never bind another account to this save.
+    enabled=false;store(SESSION,null);session=null;location.reload();
+   }
+  });
+ };
+ const b=document.createElement('button');b.id='soe456Cloud';b.textContent='☁ Cloud-Spielstand';b.onclick=()=>{if(dialog.open||!soeReady)return;dialog.querySelector('#soe479Account').textContent='Angemeldet: '+(session?.user?.email||'Konto');dialog.showModal();};(document.getElementById('soeSettingsMenu')||document.querySelector('header')).append(b);
+ session=read(SESSION);meta=read(META);start();
+ timer=setInterval(()=>sync(),60000);
+ document.addEventListener('visibilitychange',()=>{
+  if(!soeReady||!session)return;
+  if(document.hidden){soe479Paused=true;soe383ExitSave();sync(true);}
+  else resume();
+ });
+ window.addEventListener('online',()=>{if(!soeReady)start();else if(!document.hidden)resume()});
+ window.addEventListener('pageshow',e=>{if(e.persisted&&soeReady&&!document.hidden)resume()});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ui,{once:true});else ui();
+
 })();
 </script><style>header #resources{grid-template-columns:repeat(6,minmax(0,1fr))!important}@media(max-width:700px){header #resources{grid-template-columns:repeat(3,minmax(0,1fr))!important}}#soe457Resource{cursor:default;border-color:#a78bfa!important}#soe457Dialog{width:min(560px,92vw);max-height:85vh;overflow:auto;background:#102436;color:#eaf7ff;border:1px solid #a78bfa;border-radius:12px;padding:16px}#soe457Dialog button{margin:5px 0;white-space:normal} .soe457-inline{display:block;width:100%;margin:5px 0;padding:8px;white-space:normal;border:1px solid #a78bfa!important;background:#30234e!important;color:#e8dcff!important}.soe457-inline:disabled{opacity:.5}.soe457-inline[hidden]{display:none!important}</style><script>
 function soe457Balance(){if(!Number.isFinite(state.chronomatter))state.chronomatter=20000;state.chronomatter=Math.max(0,Math.floor(state.chronomatter));return state.chronomatter}
