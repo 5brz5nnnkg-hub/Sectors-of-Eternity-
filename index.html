@@ -3921,7 +3921,7 @@ soe377Round=soe376Measure('KI-Nachberechnung pro Runde',soe377Round);soeAIProduc
 window.soe376Performance=()=>Object.fromEntries(Object.entries(soe376Metrics).map(([k,m])=>[k,{Aufrufe:m.n,Mittel_ms:Math.round(m.sum/m.n*10)/10,Maximum_ms:Math.round(m.max*10)/10,Letzter_ms:Math.round(m.last*10)/10}]));
 function next(){realtimeStep();render()}
 (()=>{const nav=$('tabs');if(!nav)return;const order=['build','xxx','lager','research','defense','fleet','war','trade','messages','ranking','alliance'];order.forEach(k=>{const btn=nav.querySelector('[data-tab="'+k+'"]');if(btn)nav.appendChild(btn)});})();
-$('galaxySelect').onchange=e=>{activeGalaxy=Number(e.target.value);selected=activeGalaxy*GALAXY_SIZE;render()};$('planetQuickSelect').onchange=e=>{selected=activeGalaxy*GALAXY_SIZE+Number(e.target.value);tab=state.planets[selected]?.owner===0?'build':'war';render()};$('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});$('battleClose').onclick=()=>$('battleOverlay').classList.remove('open');$('battleOverlay').onclick=e=>{if(e.target===$('battleOverlay'))$('battleOverlay').classList.remove('open')};$('end').onclick=()=>{realtimeStep();render()};$('endMap').onclick=next;$('save').onclick=async()=>{if(save()){try{await soePending;toast('Spielstand gespeichert!')}catch(e){toast('Speichern fehlgeschlagen')}}};$('reset').onclick=()=>toast('Ein Neustart steht im Spielermenü nicht zur Verfügung.');const SOE479_BUILD='20261227-server-production-02b-pilot01';
+$('galaxySelect').onchange=e=>{activeGalaxy=Number(e.target.value);selected=activeGalaxy*GALAXY_SIZE;render()};$('planetQuickSelect').onchange=e=>{selected=activeGalaxy*GALAXY_SIZE+Number(e.target.value);tab=state.planets[selected]?.owner===0?'build':'war';render()};$('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});$('battleClose').onclick=()=>$('battleOverlay').classList.remove('open');$('battleOverlay').onclick=e=>{if(e.target===$('battleOverlay'))$('battleOverlay').classList.remove('open')};$('end').onclick=()=>{realtimeStep();render()};$('endMap').onclick=next;$('save').onclick=async()=>{if(save()){try{await soePending;toast('Spielstand gespeichert!')}catch(e){toast('Speichern fehlgeschlagen')}}};$('reset').onclick=()=>toast('Ein Neustart steht im Spielermenü nicht zur Verfügung.');const SOE479_BUILD='20261227-server-queues-03a-pilot01';
 var soe479Paused=true,soe479ReleaseBoot;
 const soe479LocalReady=(async()=>{soeDB=await soeOpen();return true;})();
 const soe479BootGate=new Promise(resolve=>{soe479ReleaseBoot=resolve});
@@ -6074,7 +6074,7 @@ async function uploadRawSnapshot(raw,first=false,expected=meta?.revision){
   }
  }
 }
-let soe485Busy=false;
+let soe485Busy=false,soe486LoginStatus='Server-Aufträge: nicht für diese Anmeldung ausgeführt';
 let selectedWorld=null,soe484LoginSettlement='Nicht für diese Anmeldung ausgeführt';
 const worldLabel=()=> 'Multiversum '+soe480World;
 // The release manifest is fetched directly from the same web host, never from an offline cache.
@@ -6245,14 +6245,58 @@ async function onlineTransaction(action){
   for(const key of SOE485_PRODUCTION_KEYS){if(Object.hasOwn(next,key))state[key]=next[key];else delete state[key];}
   remember(settlement.row.revision);soe383ExitRaw=null;
   soe484LoginSettlement=next.soe485OnlineProduction?'Server-Onlineproduktion aktiv · Buchung bestätigt':'Server-Onlineproduktion beendet · lokale Produktion wieder aktiv';
+  if(action==='enable')soe486LoginStatus='Server-Aufträge: Prüfung bei der nächsten Anmeldung';if(action==='disable')soe486LoginStatus='Nicht aktiv (Server-Onlineproduktion aus)';
   soe485Busy=false;if(overlay)overlay.hidden=true;
   soe479Paused=document.hidden;
-  save();render();onlineLabel();soe484ShowReceipt();
+  save();render();onlineLabel();soe484ShowReceipt();soe486ShowQueueReceipt();
   say('Cloud gespeichert · '+new Date(settlement.row.updated_at).toLocaleTimeString('de-DE'));
  }catch(e){
   // A possibly committed revision must be reconciled before enabling actions.
   soe479Paused=true;try{await archive(JSON.stringify(state),session.user.id);}catch{}lockedDialog('Server-Buchung nicht bestätigt. Bitte erneut synchronisieren. Dein bisheriger Stand bleibt gesichert.',e.code==='conflict'?'conflict':'retry');throw e;
  }finally{soe485Busy=false;window.soe485BookingInProgress=false;if(overlay)overlay.hidden=true;}
+}
+const SOE486_QUEUE_FIELDS=['planets','tech','buildQueue','unitQueue','researchQueue','ecResearchWaiting','log','soe474KnownLog','soe486QueueReceipt'];
+function soe486OtherData(s){const out={...s};for(const k of SOE486_QUEUE_FIELDS)delete out[k];return out;}
+async function settleCloudQueues(row,cloud){
+ const rev=Number(row.revision);
+ if(!Number.isSafeInteger(rev)||rev<1)throw Error('Ungültige Cloud-Revision für Server-Aufträge');
+ let result;
+ try{result=await api('/functions/v1/soe-queue-settle','POST',{revision:rev},await token());}
+ catch(e){
+  // A genuinely undeployed endpoint has not settled anything; keep the
+  // old browser completion in that case. Uncertain writes fail closed.
+  if(e.httpStatus===404){soe486LoginStatus='Server-Aufträge nicht erreichbar · Browser übernimmt';return {row,cloud};}
+  throw e;
+ }
+ if(result?.mode!=='queue-settlement'||typeof result.changed!=='boolean'||Number(result.revision)!==(result.changed?rev+1:rev))throw Error('Ungültige Bestätigung der Server-Aufträge');
+ if(!result.changed){
+  const messages={'nothing-due':'Server geprüft · keine neuen fälligen Aufträge','pilot-disabled':'Serverproduktion nicht aktiv','legacy':'Älterer Spielstand · Aufträge bleiben im Browser','special-event':'Sonderereignis fällig · Aufträge bleiben im Browser','special-job':'Sonderauftrag · Aufträge bleiben im Browser'};
+  if(!Object.hasOwn(messages,result.reason))throw Error('Unbekannter Auftragsstatus');
+  soe486LoginStatus=messages[result.reason];return {row,cloud};
+ }
+ const updated=await remote(true,result.revision);
+ if(!updated||updated.save_data?.write_id!==result.writeId)throw conflict();
+ const confirmed=await unpack(updated.save_data);
+ const r=confirmed.soe486QueueReceipt;
+ if(!r||!Number.isFinite(r.serverAt)||!['buildings','research','ships','defense','completedShipJobs','completedDefenseJobs','discarded'].every(k=>Number.isSafeInteger(r[k])&&r[k]>=0)||!sameSnapshotIgnoringSaveTime(r,result.receipt)||!sameSnapshotIgnoringSaveTime(soe486OtherData(cloud),soe486OtherData(confirmed)))throw Error('Server-Aufträge konnten nicht sicher bestätigt werden');
+ // All planet ownership remains the same. Combat and flights are handled by the browser.
+ if(confirmed.planets.some((p,i)=>p.owner!==cloud.planets[i].owner))throw Error('Ungültige Planetenzuordnung');
+ soe486LoginStatus='Server-Aufträge bei dieser Anmeldung bestätigt';
+ return {row:updated,cloud:confirmed};
+}
+function soe486ShowQueueReceipt(){
+ if(!dialog)return;
+ const out=dialog.querySelector('#soe486QueueReceipt');if(!out)return;
+ const active=state?.soe485OnlineProduction===true,r=state?.soe486QueueReceipt;
+ const lines=['Phase 3A · Aufträge beim Anmelden',active?soe486LoginStatus:'Nicht aktiv (Server-Onlineproduktion aus)'];
+ if(active&&r&&Number.isFinite(r.serverAt)){
+  const fmt=n=>new Intl.NumberFormat('de-DE').format(n);
+  lines.push('Letzte bestätigte Auftragsabrechnung: '+new Date(r.serverAt).toLocaleString('de-DE'),
+   'Gebäude: '+fmt(r.buildings||0),'Forschungen: '+fmt(r.research||0),
+   'Schiffe: '+fmt(r.ships||0),'Verteidigung: '+fmt(r.defense||0));
+  if(r.discarded)lines.push('Aufträge auf verlorenen Planeten: '+fmt(r.discarded));
+ }
+ out.textContent=lines.join('\n');out.hidden=false;
 }
 async function settleCloudProduction(row,cloud){
  if(cloud.soe485OnlineProduction===true)return onlineSettle(row,cloud);
@@ -6407,7 +6451,7 @@ async function start(choice=null){
   // A genuinely newer local snapshot on the same owned cloud revision
   // is first safely saved, before initializing any simulation. The same
   // revision-checked upload protocol is used as during normal gameplay.
-  soe484LoginSettlement='Nicht ausgeführt (neuer oder noch nicht migrierter Spielstand)';
+  soe484LoginSettlement='Nicht ausgeführt (neuer oder noch nicht migrierter Spielstand)';soe486LoginStatus='Server-Aufträge: nicht für diese Anmeldung ausgeführt';
   if(chosen.source==='local'&&row){
    const local=localGame(chosen.raw);
    if(local?.realtimeVersion===1&&local.soe461ResourceResetDone){
@@ -6429,6 +6473,13 @@ async function start(choice=null){
    const settlement=await settleCloudProduction(row,cloud);
    row=settlement.row;cloud=settlement.cloud;chosen.raw=JSON.stringify(cloud);
    soe484LoginSettlement=Number(row.revision)!==previousRevision?'Server-Gutschrift bei dieser Anmeldung bestätigt':'Server aufgerufen: keine neue Gutschrift erforderlich';
+   // Settle already-paid ordinary player orders from this exact revision,
+   // before any browser simulation or local order fulfillment begins.
+   if(cloud.soe485OnlineProduction===true){
+    say('Fällige Aufträge werden auf dem Server geprüft …');
+    const queues=await settleCloudQueues(row,cloud);
+    row=queues.row;cloud=queues.cloud;chosen.raw=JSON.stringify(cloud);
+   }else soe486LoginStatus='Nicht aktiv (Server-Onlineproduktion aus)';
   }
   if(raw&&raw!==chosen.raw&&(!oldMeta||oldMeta.user!==session.user.id||!row||Number(oldMeta.revision)!==Number(row.revision)||snapshotTime(localGame(raw))>snapshotTime(cloud))){await archive(raw,oldMeta?.user||session.user.id);}
   // Persist the selected snapshot before binding it to this account and revision.
@@ -6463,7 +6514,7 @@ async function switchWorld(){
 function ui(){
  loginCard();
  dialog=document.createElement('dialog');dialog.id='soe479CloudDialog';dialog.style.cssText='width:min(460px,90vw);max-height:85dvh;overflow:auto;background:#102436;color:#eaf7ff;border:1px solid #55cbe8;border-radius:12px;padding:18px';
- dialog.innerHTML='<h2 id="soe480CloudTitle">Mein Account</h2><p id="soe479Account"></p><p>Dein Cloud-Spielstand wird automatisch gespeichert. Bei einem Gerätewechsel kannst du hier zusätzlich synchronisieren.</p><div style="display:grid;gap:8px;margin:10px 0"><button data-a="save">Jetzt synchronisieren</button><pre id="soe484ProductionReceipt" hidden role="status" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0;padding:8px;border:1px solid #31566a;border-radius:6px"></pre><button data-a="online-production" type="button">Server-Onlineproduktion testen (Phase 2B)</button><button data-a="server-pilot" type="button">Server-Test (Phase 1)</button><pre id="soeServerPilotResult" hidden role="status" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0;padding:8px;border:1px solid #31566a;border-radius:6px"></pre><button data-a="retry" hidden>Erneut synchronisieren</button><button data-a="pull" hidden disabled>Neuesten Cloud-Spielstand laden</button><button data-a="push" hidden disabled>Lokalen Stand bewusst in Cloud übernehmen</button><button data-a="backup">Konfliktsicherung herunterladen</button><button data-a="reset-world" hidden style="background:#672f43;border-color:#c5687b">Dieses Multiversum neu starten</button><button data-a="logout">Speichern und abmelden</button><button data-a="close">Schließen</button></div><p id="soe456Status" role="status"></p>';
+ dialog.innerHTML='<h2 id="soe480CloudTitle">Mein Account</h2><p id="soe479Account"></p><p>Dein Cloud-Spielstand wird automatisch gespeichert. Bei einem Gerätewechsel kannst du hier zusätzlich synchronisieren.</p><div style="display:grid;gap:8px;margin:10px 0"><button data-a="save">Jetzt synchronisieren</button><pre id="soe484ProductionReceipt" hidden role="status" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0;padding:8px;border:1px solid #31566a;border-radius:6px"></pre><pre id="soe486QueueReceipt" hidden role="status" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0;padding:8px;border:1px solid #31566a;border-radius:6px"></pre><button data-a="online-production" type="button">Server-Onlineproduktion testen (Phase 2B)</button><button data-a="server-pilot" type="button">Server-Test (Phase 1)</button><pre id="soeServerPilotResult" hidden role="status" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0;padding:8px;border:1px solid #31566a;border-radius:6px"></pre><button data-a="retry" hidden>Erneut synchronisieren</button><button data-a="pull" hidden disabled>Neuesten Cloud-Spielstand laden</button><button data-a="push" hidden disabled>Lokalen Stand bewusst in Cloud übernehmen</button><button data-a="backup">Konfliktsicherung herunterladen</button><button data-a="reset-world" hidden style="background:#672f43;border-color:#c5687b">Dieses Multiversum neu starten</button><button data-a="logout">Speichern und abmelden</button><button data-a="close">Schließen</button></div><p id="soe456Status" role="status"></p>';
  document.body.append(dialog);status=dialog.querySelector('#soe456Status');
  const booking=document.createElement('div');booking.id='soe485Booking';booking.hidden=true;booking.setAttribute('role','status');booking.style.cssText='position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:2147483647;background:#102436;border:1px solid #55cbe8;border-radius:8px;padding:8px 14px;color:#eaf7ff;pointer-events:none';booking.textContent='Server-Gutschrift wird bestätigt …';document.body.append(booking);
  for(const type of ['pointerdown','pointerup','click','dblclick','keydown','keyup','beforeinput','input','change','submit','touchstart','touchend','contextmenu'])window.addEventListener(type,e=>{if(soe485Busy){e.preventDefault();e.stopImmediatePropagation();}},{capture:true,passive:false});
@@ -6493,7 +6544,7 @@ function ui(){
    }
   });
  };
- const b=document.createElement('button');b.id='soe456Cloud';b.textContent='Mein Account';b.onclick=()=>{if(dialog.open||!soeReady)return;dialog.querySelector('#soe480CloudTitle').textContent='Mein Account · '+worldLabel();dialog.querySelector('#soe479Account').textContent='Angemeldet: '+(session?.user?.email||'Konto');onlineLabel();soe484ShowReceipt();dialog.showModal();};(document.getElementById('soeSettingsMenu')||document.querySelector('header')).append(b);
+ const b=document.createElement('button');b.id='soe456Cloud';b.textContent='Mein Account';b.onclick=()=>{if(dialog.open||!soeReady)return;dialog.querySelector('#soe480CloudTitle').textContent='Mein Account · '+worldLabel();dialog.querySelector('#soe479Account').textContent='Angemeldet: '+(session?.user?.email||'Konto');onlineLabel();soe484ShowReceipt();soe486ShowQueueReceipt();dialog.showModal();};(document.getElementById('soeSettingsMenu')||document.querySelector('header')).append(b);
  if(SOE482_ACTIVE_WORLDS.length>1){const switcher=document.createElement('button');switcher.id='soe480Switch';switcher.type='button';switcher.textContent='🌌 Multiversum wechseln';switcher.onclick=()=>{document.querySelector('.soe-settings-wrap')?.classList.remove('open');document.getElementById('soeSettingsTrigger')?.setAttribute('aria-expanded','false');switchWorld();};(document.getElementById('soeSettingsMenu')||document.querySelector('header')).append(switcher);}
  session=read(SESSION);const reopen=soe480TakeReopen();
  if(session?.user?.id&&reopen?.user===session.user.id&&soe482WorldActive(reopen.world)){selectedWorld=soe480WorldNo(reopen.world);start();}
