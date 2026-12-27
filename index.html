@@ -3921,7 +3921,7 @@ soe377Round=soe376Measure('KI-Nachberechnung pro Runde',soe377Round);soeAIProduc
 window.soe376Performance=()=>Object.fromEntries(Object.entries(soe376Metrics).map(([k,m])=>[k,{Aufrufe:m.n,Mittel_ms:Math.round(m.sum/m.n*10)/10,Maximum_ms:Math.round(m.max*10)/10,Letzter_ms:Math.round(m.last*10)/10}]));
 function next(){realtimeStep();render()}
 (()=>{const nav=$('tabs');if(!nav)return;const order=['build','xxx','lager','research','defense','fleet','war','trade','messages','ranking','alliance'];order.forEach(k=>{const btn=nav.querySelector('[data-tab="'+k+'"]');if(btn)nav.appendChild(btn)});})();
-$('galaxySelect').onchange=e=>{activeGalaxy=Number(e.target.value);selected=activeGalaxy*GALAXY_SIZE;render()};$('planetQuickSelect').onchange=e=>{selected=activeGalaxy*GALAXY_SIZE+Number(e.target.value);tab=state.planets[selected]?.owner===0?'build':'war';render()};$('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});$('battleClose').onclick=()=>$('battleOverlay').classList.remove('open');$('battleOverlay').onclick=e=>{if(e.target===$('battleOverlay'))$('battleOverlay').classList.remove('open')};$('end').onclick=()=>{realtimeStep();render()};$('endMap').onclick=next;$('save').onclick=async()=>{if(save()){try{await soePending;toast('Spielstand gespeichert!')}catch(e){toast('Speichern fehlgeschlagen')}}};$('reset').onclick=()=>toast('Ein Neustart steht im Spielermenü nicht zur Verfügung.');const SOE479_BUILD='20261227-server-production-02a-bg01';
+$('galaxySelect').onchange=e=>{activeGalaxy=Number(e.target.value);selected=activeGalaxy*GALAXY_SIZE;render()};$('planetQuickSelect').onchange=e=>{selected=activeGalaxy*GALAXY_SIZE+Number(e.target.value);tab=state.planets[selected]?.owner===0?'build':'war';render()};$('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});$('battleClose').onclick=()=>$('battleOverlay').classList.remove('open');$('battleOverlay').onclick=e=>{if(e.target===$('battleOverlay'))$('battleOverlay').classList.remove('open')};$('end').onclick=()=>{realtimeStep();render()};$('endMap').onclick=next;$('save').onclick=async()=>{if(save()){try{await soePending;toast('Spielstand gespeichert!')}catch(e){toast('Speichern fehlgeschlagen')}}};$('reset').onclick=()=>toast('Ein Neustart steht im Spielermenü nicht zur Verfügung.');const SOE479_BUILD='20261227-server-production-02a-handoff02';
 var soe479Paused=true,soe479ReleaseBoot;
 const soe479LocalReady=(async()=>{soeDB=await soeOpen();return true;})();
 const soe479BootGate=new Promise(resolve=>{soe479ReleaseBoot=resolve});
@@ -6042,9 +6042,15 @@ async function reconcile(p){
 }
 async function upload(first=false,expected=meta?.revision){
  if(!session||!soeReady||soe383Importing||!worldValid(state))throw error('Lokaler Spielstand nicht bereit oder nicht angemeldet','invalid');
+ return uploadRawSnapshot(JSON.stringify(state),first,expected);
+}
+// Also used before the simulation starts, but only with the account-owned
+// snapshot selected by chooseSnapshot and its confirmed base revision.
+async function uploadRawSnapshot(raw,first=false,expected=meta?.revision){
+ if(!session||!localGame(raw))throw error('Ungültiger lokaler Spielstand','invalid');
  if(!first&&(!Number.isSafeInteger(Number(expected))||Number(expected)<0))throw conflict();
  const uid=session.user.id,rev=first?0:Number(expected);
- const raw=JSON.stringify(state),id=writeId(),data=await pack(raw,id);
+ const id=writeId(),data=await pack(raw,id);
  const p={user:uid,rev,next:rev+1,id,first,updated_at:new Date().toISOString()};
  const body={save_data:data,game_version:'4.61',updated_at:p.updated_at,revision:p.next};
  store(PENDING,p);
@@ -6068,7 +6074,7 @@ async function upload(first=false,expected=meta?.revision){
   }
  }
 }
-let selectedWorld=null;
+let selectedWorld=null,soe484LoginSettlement='Nicht für diese Anmeldung ausgeführt';
 const worldLabel=()=> 'Multiversum '+soe480World;
 // The release manifest is fetched directly from the same web host, never from an offline cache.
 async function release(){
@@ -6091,11 +6097,22 @@ function openRelease(build){
 async function checkRelease(){const build=await release();if(build===SOE479_BUILD)return true;openRelease(build);return false;}
 function localGame(raw){try{const data=JSON.parse(raw);return worldValid(data)?data:null;}catch{return null;}}
 function snapshotTime(data){return Math.max(Number(data?._soeAutoSaveAt)||0,Number(data?.lastRealtimeAt)||0);}
+function sameSnapshotIgnoringSaveTime(a,b,root=true){
+ if(a===b)return true;
+ if(a===null||b===null||typeof a!=='object'||typeof b!=='object'||Array.isArray(a)!==Array.isArray(b))return false;
+ const ak=Object.keys(a).filter(k=>!root||k!=='_soeAutoSaveAt'),bk=Object.keys(b).filter(k=>!root||k!=='_soeAutoSaveAt');
+ if(ak.length!==bk.length)return false;
+ return ak.every(k=>Object.prototype.hasOwnProperty.call(b,k)&&sameSnapshotIgnoringSaveTime(a[k],b[k],false));
+}
 function chooseSnapshot(raw,localMeta,uid,row,cloud,choice=null,imported=false,p=null){
  const local=localGame(raw),owned=localMeta?.user===uid||p?.user===uid;
  if(row){
   // Resume unsent progress only if its account and cloud base revision exactly match.
-  if(local&&owned&&Number(localMeta?.user===uid?localMeta.revision:p?.rev)===Number(row.revision)&&(imported||snapshotTime(local)>snapshotTime(cloud)))return {raw,source:'local'};
+  if(local&&owned&&Number(localMeta?.user===uid?localMeta.revision:p?.rev)===Number(row.revision)&&(imported||snapshotTime(local)>snapshotTime(cloud))){
+   // Closing a tab may update only the autosave timestamp; don't mistake that
+   // for unsent progress. A real differing local state is still preserved.
+   if(imported||!sameSnapshotIgnoringSaveTime(local,cloud))return {raw,source:'local'};
+  }
   return {raw:JSON.stringify(cloud),source:'cloud'};
  }
  if(local&&owned)return {raw,source:'local'};
@@ -6167,7 +6184,7 @@ async function sync(allowHidden=false){
  }await uploadLatest();});
 }
 async function saveBeforeUpdate(build){
- soe479Paused=true;save();await soePending;await uploadLatest();openRelease(build);
+ soe479Paused=true;save();await soePending;await uploadLatest();soe383ExitRaw=JSON.stringify(state);openRelease(build);
 }
 async function resetWorld(){
  if(!soe482WorldActive(soe480World)||soe480World===1)throw error('Multiversum 1 ist vor diesem Neustart geschützt.','invalid');
@@ -6201,10 +6218,10 @@ async function settleCloudProduction(row,cloud){
 function soe484ShowReceipt(){
  const out=dialog.querySelector('#soe484ProductionReceipt'),r=state?.soe484ProductionReceipt;
  if(!out)return;
- if(!r||!Number.isFinite(r.serverAt)||!r.credits){out.hidden=true;return;}
+ if(!r||!Number.isFinite(r.serverAt)||!r.credits){out.textContent='Offline-Produktion: '+soe484LoginSettlement;out.hidden=false;return;}
  const names={metal:'Metall',crystal:'Trinium',energy:'Energie',deuterium:'Neutrino',zeroEnergy:'Quantenenergie',chronomatter:'Chronomaterie'};
  const f=n=>new Intl.NumberFormat('de-DE',{maximumFractionDigits:2}).format(n);
- out.textContent=['Letzte Offline-Produktion vom Server',new Date(r.serverAt).toLocaleString('de-DE'),'Zeitraum: '+f(r.elapsedMs/60000)+' Min.',...Object.entries(names).map(([k,label])=>label+': '+(r.credits[k]>=0?'+':'')+f(r.credits[k]))].join('\n');
+ out.textContent=[soe484LoginSettlement,'Letzte Offline-Produktion vom Server',new Date(r.serverAt).toLocaleString('de-DE'),'Zeitraum: '+(r.elapsedMs<60000?f(r.elapsedMs/1000)+' Sek.':f(r.elapsedMs/60000)+' Min.'),...Object.entries(names).map(([k,label])=>label+': '+(r.credits[k]>=0?'+':'')+f(r.credits[k]))].join('\n');
  out.hidden=false;
 }
 async function serverPilot(){
@@ -6330,12 +6347,31 @@ async function start(choice=null){
    const host=document.getElementById('soe479LoginControls');host.innerHTML='<p>Für dieses Konto gibt es noch keinen Cloud-Spielstand. Auf diesem Gerät ist ein vorhandener lokaler Spielstand gespeichert.</p><div class="soe479-options"><button data-local>Vorhandenen Spielstand übernehmen</button><button class="secondary" data-new>Neues Spiel starten</button></div>';
    host.querySelector('[data-local]').onclick=()=>start('local');host.querySelector('[data-new]').onclick=()=>start('new');say('Bitte auswählen.');return;
   }
-  // Phase 2A: actual offline production is settled only from the chosen,
-  // confirmed cloud revision. A newer unsent local snapshot is never replaced.
+  // A genuinely newer local snapshot on the same owned cloud revision
+  // is first safely saved, before initializing any simulation. The same
+  // revision-checked upload protocol is used as during normal gameplay.
+  soe484LoginSettlement='Nicht ausgeführt (neuer oder noch nicht migrierter Spielstand)';
+  if(chosen.source==='local'&&row){
+   const local=localGame(chosen.raw);
+   if(local?.realtimeVersion===1&&local.soe461ResourceResetDone){
+    say('Neuerer lokaler Spielstand wird vor der Serverberechnung synchronisiert …');
+    await archive(chosen.raw,session.user.id);
+    await uploadRawSnapshot(chosen.raw,false,Number(row.revision));
+    const updated=await remote(true,meta.revision);
+    if(!updated)throw Error('Cloud-Revision hat sich geändert. Bitte erneut versuchen.');
+    const saved=await unpack(updated.save_data);
+    if(!sameSnapshotIgnoringSaveTime(saved,local))throw Error('Lokaler Spielstand konnte nicht bestätigt werden');
+    row=updated;cloud=saved;chosen.source='cloud';chosen.raw=JSON.stringify(saved);
+   }
+  }
+  // Settle actual production from a confirmed revision; never overwrite local
+  // unsent changes with an old cloud calculation.
   if(chosen.source==='cloud'&&row&&cloud?.realtimeVersion===1&&cloud.soe461ResourceResetDone){
    say('Offline-Produktion wird auf dem Server gutgeschrieben …');
+   const previousRevision=Number(row.revision);
    const settlement=await settleCloudProduction(row,cloud);
    row=settlement.row;cloud=settlement.cloud;chosen.raw=JSON.stringify(cloud);
+   soe484LoginSettlement=Number(row.revision)!==previousRevision?'Server-Gutschrift bei dieser Anmeldung bestätigt':'Server aufgerufen: keine neue Gutschrift erforderlich';
   }
   if(raw&&raw!==chosen.raw&&(!oldMeta||oldMeta.user!==session.user.id||!row||Number(oldMeta.revision)!==Number(row.revision)||snapshotTime(localGame(raw))>snapshotTime(cloud))){await archive(raw,oldMeta?.user||session.user.id);}
   // Persist the selected snapshot before binding it to this account and revision.
@@ -6387,7 +6423,7 @@ function ui(){
     if(!confirm('Spielstand speichern und abmelden?'))return;
     if(!enabled)throw conflict();soe479Paused=true;save();await soePending;await uploadLatest();
     // Keep ownership metadata and local backup; never bind another account to this save.
-    enabled=false;store(SESSION,null);session=null;soe480ClearReopen();location.reload();
+    enabled=false;soe383Importing=true;store(SESSION,null);session=null;soe480ClearReopen();location.reload();
    }
   });
  };

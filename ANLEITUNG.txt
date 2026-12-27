@@ -1,0 +1,33 @@
+SECTORS OF ETERNITY – PHASE 2A / LOGIN-KORREKTUR
+Build 20261227-server-production-02a-handoff02
+
+Nur GitHub-Dateien aktualisieren. Supabase-Funktionen NICHT ändern.
+Vor dem Update im Spiel synchronisieren und eine Sicherung herunterladen.
+Die fünf Dateien im ZIP in den Hauptordner des bestehenden GitHub-Repos
+hochladen. Gleichnamige Dateien ersetzen. CNAME und übrige Bilder behalten.
+
+Die Korrektur:
+- Ein lediglich neuerer Autosave-Zeitstempel zählt nicht als neuer Spielfortschritt.
+- Ist ein lokaler Stand wirklich neuer und gehört zur selben Cloud-Revision
+  desselben Kontos, wird er vor Spielstart mit Revisionsschutz synchronisiert.
+  Erst dann wird die Server-Offlineproduktion abgerechnet.
+- Bei einer abweichenden Cloud-Revision wird diese wie bisher bevorzugt;
+  der abweichende lokale Stand bleibt als Konfliktsicherung erhalten.
+- Beim erfolgreichen Abmelden erfolgt kein erneutes lokales Speichern
+  beim Verlassen der Seite. Das vermeidet einen irreführenden neuen Zeitstempel.
+- Unter Mein Account wird unterschieden zwischen der letzten gespeicherten
+  Gutschrift und dem Ergebnis bei der aktuellen Anmeldung.
+- Das ursprüngliche Dimensionsportal-Hintergrundbild ist vollständig enthalten.
+
+Test: Alle Spielfenster auf allen Geräten schließen, vorher speichern und
+abmelden. Nach 2–3 Minuten erneut anmelden, Mein Account öffnen; erwartet
+wird "Server-Gutschrift bei dieser Anmeldung bestätigt" und aktuelles Datum.
+Falls der Server nur wenige Sekunden anerkennt, kann noch eine andere
+Registerkarte oder Anmeldung den Cloud-Stand aktualisiert haben.
+Online-Produktion, KI, Aufträge und Kämpfe bleiben vorerst im Browser.
+Keine Änderung an Schiffen, Kosten, Forschung oder Multiversum-Sperren.
+
+Lokale Tests: Syntax, Menü, Cloud-Revisionen, echte lokale Änderungen,
+nur abweichender Zeitstempel, neue Cloud-Revision, Offline-Gutschrift,
+Doppelbuchung und verlorene Schreibbestätigung bestanden.
+Die tatsächliche Produktion mit normaler Anmeldung muss live bestätigt werden.
