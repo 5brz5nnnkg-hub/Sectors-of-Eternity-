@@ -2003,7 +2003,7 @@ function soeGrantOrionLuminara(){
  state.log=state.log||[];
  state.log.unshift('Verstärkung: 10.000 Luminara auf Orion eingetroffen.');
 }
-function fresh(){state={soe481CleanStart:true,soe461ResourceResetDone:true,turn:1,metal:10000,crystal:8000,energy:1000,deuterium:2000,zeroEnergy:0,tech:{weapons:0,engines:0,energyCore:0,quantumCore:0,economy:0,shields:0,armor:0,resources:0,colonization:0,deepSensors:0,subspace:0},scannedGalaxies:[],spent:0,aiSpent:{1:0,2:0},aiTech:{1:{weapons:0,engines:0,energyCore:0,quantumCore:0,economy:0,shields:0,armor:0,resources:0,colonization:0},2:{weapons:0,engines:0,energyCore:0,quantumCore:0,economy:0,shields:0,armor:0,resources:0,colonization:0}},aiResearchQueue:{1:null,2:null},buildQueue:[],researchQueue:null,flightQueue:[],planets:NAMES.map((name,i)=>({name,owner:i===0||i===1?0:i===60||i===61?1:i===120||i===121?2:3,type:TYPES[i%5],mine:i<2?2:1,crystal:i<2?1:0,power:i<2?2:1,shipyard:0,fort:0,zeroReactor:0,arkReactor:0,deutMine:i===0?1:0,fighter:i===0?11:i===1?5:i===60||i===120?9:i===61||i===121?7:0,cruiser:i===0?2:i===60||i===120?1:0,bomber:0,destroyer:0,battleship:0,deathstar:0,laser:0,plasma:0,swarm:0,shieldGen:0,bunker:0})) ,log:['Galaxie 1: Dein Imperium. Galaxie 2: Rote Legion. Galaxie 3: Goldenes Konsortium. Obere und untere Sprungtore verbinden 100 Galaxien.']};selected=0;activeGalaxy=0;origin=null;tab='build';soeExpand100();soeEnsureGalaxyAI();soeFairAIMigration();soeRepairLegacyBalance();/* Historische Test- und Wiederherstellungsboni nicht erneut vergeben. */soe368ResetNeutral();soe387ClearNeutralPassive();soe400HalveNeutralUnits();soe412HalveNeutralUnits();if(!state.soe369NeutralAt)state.soe369NeutralAt=Date.now();for(const owner of SOE_AI_IDS)aiTurn(owner);save();render()}var soe383Importing=false;var soe383AutoAttempt=0;var soe383ExitRaw=null;var soe383LastRaw=null;function soe383ExitSave(){if(soe383Importing||!state)return;try{if(soe383ExitRaw!==null&&JSON.stringify(state)===soe383ExitRaw)return;if(save())soe383ExitRaw=soe383LastRaw}catch(e){save()}}var soeDB,soePending=Promise.resolve(),soeBootRaw=null,soeReady=false;
+function fresh(){state={soe481CleanStart:true,soe461ResourceResetDone:true,turn:1,metal:10000,crystal:8000,energy:1000,deuterium:2000,zeroEnergy:0,tech:{weapons:0,engines:0,energyCore:0,quantumCore:0,economy:0,shields:0,armor:0,resources:0,colonization:0,deepSensors:0,subspace:0},scannedGalaxies:[],spent:0,aiSpent:{1:0,2:0},aiTech:{1:{weapons:0,engines:0,energyCore:0,quantumCore:0,economy:0,shields:0,armor:0,resources:0,colonization:0},2:{weapons:0,engines:0,energyCore:0,quantumCore:0,economy:0,shields:0,armor:0,resources:0,colonization:0}},aiResearchQueue:{1:null,2:null},buildQueue:[],researchQueue:null,flightQueue:[],planets:NAMES.map((name,i)=>({name,owner:i===0||i===1?0:i===60||i===61?1:i===120||i===121?2:3,type:TYPES[i%5],mine:i<2?2:1,crystal:i<2?1:0,power:i<2?2:1,shipyard:0,fort:0,zeroReactor:0,arkReactor:0,deutMine:i===0?1:0,fighter:i===0?11:i===1?5:i===60||i===120?9:i===61||i===121?7:0,cruiser:i===0?2:i===60||i===120?1:0,bomber:0,destroyer:0,battleship:0,deathstar:0,laser:0,plasma:0,swarm:0,shieldGen:0,bunker:0})) ,log:['Galaxie 1: Dein Imperium. Galaxie 2: Rote Legion. Galaxie 3: Goldenes Konsortium. Obere und untere Sprungtore verbinden 100 Galaxien.']};selected=0;activeGalaxy=0;origin=null;tab='build';soeExpand100();soeEnsureGalaxyAI();soeFairAIMigration();soeRepairLegacyBalance();/* Historische Test- und Wiederherstellungsboni nicht erneut vergeben. */soe368ResetNeutral();soe387ClearNeutralPassive();soe400HalveNeutralUnits();soe412HalveNeutralUnits();if(!state.soe369NeutralAt)state.soe369NeutralAt=Date.now();for(const owner of SOE_AI_IDS)aiTurn(owner);save();render()}var soe383Importing=false;var soe383AutoAttempt=0;var soe383ExitRaw=null;var soe383LastRaw=null;function soe383ExitSave(){if(window.soe485BookingInProgress||soe383Importing||!state)return;try{if(soe383ExitRaw!==null&&JSON.stringify(state)===soe383ExitRaw)return;if(save())soe383ExitRaw=soe383LastRaw}catch(e){save()}}var soeDB,soePending=Promise.resolve(),soeBootRaw=null,soeReady=false;
 function soeOpen(){return new Promise((resolve,reject)=>{const r=indexedDB.open('soe-game-storage',1);r.onupgradeneeded=()=>r.result.createObjectStore('saves');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.onblocked=()=>reject(Error('Datenbank blockiert'));});}
 function soeRead(){return new Promise((resolve,reject)=>{const r=soeDB.transaction('saves').objectStore('saves').get(KEY);r.onsuccess=()=>resolve(r.result||null);r.onerror=()=>reject(r.error);});}
 function soeWrite(raw){const storageKey=KEY;const task=soePending.catch(()=>{}).then(()=>new Promise((resolve,reject)=>{if(!soeDB){reject(Error('Datenbank nicht verfügbar'));return;}const tx=soeDB.transaction('saves','readwrite');tx.oncomplete=()=>resolve();tx.onabort=tx.onerror=()=>reject(tx.error||Error('Speicherfehler'));tx.objectStore('saves').put(raw,storageKey);}));soePending=task;return task;}
@@ -3637,7 +3637,7 @@ function soeCaptureInfrastructure(planet){
 }
 function soe478ArkChronomatter(level){return Math.max(0,Number(level)||0)*2000;}
 function soe461Daily(owner){return state.planets.reduce((n,p,i)=>n+(p.owner===owner&&!isGate(i)?soe478ArkChronomatter(p.arkReactor):0),0);}
-function soe461ChronoProduction(delta,playerDelta=delta){const totals={};state.planets.forEach((p,i)=>{if(p.owner!==3&&!isGate(i))totals[p.owner]=(totals[p.owner]||0)+soe478ArkChronomatter(p.arkReactor);});for(const [owner,daily] of Object.entries(totals)){const w=Number(owner)===0?state:soeAIWallet(Number(owner));const amount=(Number(w.soe461ChronoFraction)||0)+daily*(Number(owner)===0?playerDelta:delta)/86400000;w.soe461ChronoFraction=amount-Math.floor(amount);w.chronomatter=(Number(w.chronomatter)||0)+Math.floor(amount);}}
+function soe461ChronoProduction(delta,playerDelta=delta){const totals={};state.planets.forEach((p,i)=>{if(p.owner!==3&&!isGate(i))totals[p.owner]=(totals[p.owner]||0)+soe478ArkChronomatter(p.arkReactor);});for(const [owner,daily] of Object.entries(totals)){if(Number(owner)===0&&state.soe485OnlineProduction===true)continue;const w=Number(owner)===0?state:soeAIWallet(Number(owner));const amount=(Number(w.soe461ChronoFraction)||0)+daily*(Number(owner)===0?playerDelta:delta)/86400000;w.soe461ChronoFraction=amount-Math.floor(amount);w.chronomatter=(Number(w.chronomatter)||0)+Math.floor(amount);}}
 function soe461Credit(wallet,reward){for(const [k,v] of Object.entries(reward)){wallet[k]=(Number(wallet[k])||0)+v;if(wallet===state){state.soe461Overflow??={};state.soe461Overflow[k]=wallet[k];}}}
 function soe461TestGrant(){if(state.soe461ResourceResetDone)return;state.soe461ResourceResetDone=true;for(const [, ,field] of SOE_STORE_ITEMS)state[field]=0;state.chronomatter=0;state.soe461ChronoFraction=0;state.soe461Overflow={};state.lastRealtimeAt=Date.now();save();}
 // V4.61: Eroberungsbonus hat pro Planet und begünstigtem Imperium eine eigene Frist.
@@ -3906,7 +3906,7 @@ function soe384GalaxyOwners(){const r=soe384Ready;soe384Ready=null;if(r&&r.world
 function soe377Round(){state.realtimeMinutes-=1;state.turn++;const galaxyOwners=soe384GalaxyOwners();for(const owner of SOE_AI_IDS){soeAIProduce(owner,galaxyOwners);aiTurn(owner)}}
 // The server may already have credited the player's offline production.
  // Do not change the original AI/neutral/queue clock or subtract that time from the AI catch-up.
- function soe484PlayerDelta(s,now,last){return Math.max(0,Math.min(now-Math.max(last,Number(s.soe484PlayerProductionThrough)||0),30*86400000));}
+ function soe484PlayerDelta(s,now,last){if(s.soe485OnlineProduction===true)return 0;return Math.max(0,Math.min(now-Math.max(last,Number(s.soe484PlayerProductionThrough)||0),30*86400000));}
  function realtimeStep(){if(!state||soe479Paused)return;soe462LocalHypergateMigration();if(ownCount(0)===0){state.lastRealtimeAt=Date.now();processPendingAttacks();return;}soe460TestMigration();soe460HyperTestGrant();const now=Date.now();const last=Number(state.lastRealtimeAt)||now;soe369NeutralGrowth(now);const delta=Math.max(0,Math.min(now-last,30*86400000));if(delta>0){const playerDelta=soe484PlayerDelta(state,now,last);soe461ChronoProduction(delta,playerDelta);const q=state.arkMegaProject;const extra=q?.phase===9&&q.endAt>0&&q.endAt<=now?Math.max(0,now-Math.max(now-delta,q.endAt))/60000*.25:0;const factor=delta/60000+extra;
  if(playerDelta>0){soeClampResources();const [m,c,e,d,z]=production();const playerExtra=q?.phase===9&&q.endAt>0&&q.endAt<=now?Math.max(0,now-Math.max(now-playerDelta,q.endAt))/60000*.25:0;const playerFactor=playerDelta/60000+playerExtra;state.metal+=m*playerFactor;state.crystal+=c*playerFactor;state.energy+=e*playerFactor;state.deuterium+=d*playerFactor;state.zeroEnergy=(Number(state.zeroEnergy)||0)+z*playerFactor;soeClampResources();}
  state.lastRealtimeAt=now;state.realtimeMinutes=(state.realtimeMinutes||0)+factor;state.realtimeMinutes=Math.min(state.realtimeMinutes,600);soe377Schedule()}const nexusFinished=soe434Finish(now);soe437Finish(now);const genesisFinished=soe438Finish(now);const megaFinished=soe416Finish(now)||genesisFinished;if(nexusFinished){save();render();}processQueues();processPendingAttacks();soe426Run(now);novaProcess(now);if(megaFinished){save();if(tab==='research')renderTab();}if((!state._soeAutoSaveAt||now-state._soeAutoSaveAt>=5000)&&now-soe383AutoAttempt>=5000){soe383AutoAttempt=now;save()}if(tab==='ranking'&&now-soe376RankAt>=5000){soe376RankAt=now;const body=document.querySelector('.soe-ranking-cards');if(body){const rows=soeRankingRows();if(body.innerHTML!==rows)body.innerHTML=rows;}}}
@@ -3921,7 +3921,7 @@ soe377Round=soe376Measure('KI-Nachberechnung pro Runde',soe377Round);soeAIProduc
 window.soe376Performance=()=>Object.fromEntries(Object.entries(soe376Metrics).map(([k,m])=>[k,{Aufrufe:m.n,Mittel_ms:Math.round(m.sum/m.n*10)/10,Maximum_ms:Math.round(m.max*10)/10,Letzter_ms:Math.round(m.last*10)/10}]));
 function next(){realtimeStep();render()}
 (()=>{const nav=$('tabs');if(!nav)return;const order=['build','xxx','lager','research','defense','fleet','war','trade','messages','ranking','alliance'];order.forEach(k=>{const btn=nav.querySelector('[data-tab="'+k+'"]');if(btn)nav.appendChild(btn)});})();
-$('galaxySelect').onchange=e=>{activeGalaxy=Number(e.target.value);selected=activeGalaxy*GALAXY_SIZE;render()};$('planetQuickSelect').onchange=e=>{selected=activeGalaxy*GALAXY_SIZE+Number(e.target.value);tab=state.planets[selected]?.owner===0?'build':'war';render()};$('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});$('battleClose').onclick=()=>$('battleOverlay').classList.remove('open');$('battleOverlay').onclick=e=>{if(e.target===$('battleOverlay'))$('battleOverlay').classList.remove('open')};$('end').onclick=()=>{realtimeStep();render()};$('endMap').onclick=next;$('save').onclick=async()=>{if(save()){try{await soePending;toast('Spielstand gespeichert!')}catch(e){toast('Speichern fehlgeschlagen')}}};$('reset').onclick=()=>toast('Ein Neustart steht im Spielermenü nicht zur Verfügung.');const SOE479_BUILD='20261227-server-production-02a-handoff02';
+$('galaxySelect').onchange=e=>{activeGalaxy=Number(e.target.value);selected=activeGalaxy*GALAXY_SIZE;render()};$('planetQuickSelect').onchange=e=>{selected=activeGalaxy*GALAXY_SIZE+Number(e.target.value);tab=state.planets[selected]?.owner===0?'build':'war';render()};$('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});$('battleClose').onclick=()=>$('battleOverlay').classList.remove('open');$('battleOverlay').onclick=e=>{if(e.target===$('battleOverlay'))$('battleOverlay').classList.remove('open')};$('end').onclick=()=>{realtimeStep();render()};$('endMap').onclick=next;$('save').onclick=async()=>{if(save()){try{await soePending;toast('Spielstand gespeichert!')}catch(e){toast('Speichern fehlgeschlagen')}}};$('reset').onclick=()=>toast('Ein Neustart steht im Spielermenü nicht zur Verfügung.');const SOE479_BUILD='20261227-server-production-02b-pilot01';
 var soe479Paused=true,soe479ReleaseBoot;
 const soe479LocalReady=(async()=>{soeDB=await soeOpen();return true;})();
 const soe479BootGate=new Promise(resolve=>{soe479ReleaseBoot=resolve});
@@ -6074,6 +6074,7 @@ async function uploadRawSnapshot(raw,first=false,expected=meta?.revision){
   }
  }
 }
+let soe485Busy=false;
 let selectedWorld=null,soe484LoginSettlement='Nicht für diese Anmeldung ausgeführt';
 const worldLabel=()=> 'Multiversum '+soe480World;
 // The release manifest is fetched directly from the same web host, never from an offline cache.
@@ -6142,7 +6143,8 @@ function lockedDialog(message,kind='retry'){
  dialog.querySelector('[data-a="retry"]').hidden=kind==='conflict'||kind==='switch'||kind==='reset';
  dialog.querySelector('[data-a="save"]').disabled=kind==='switch'||kind==='reset';
  dialog.querySelector('[data-a="pull"]').hidden=kind!=='conflict';dialog.querySelector('[data-a="pull"]').disabled=kind!=='conflict';
- dialog.querySelector('[data-a="push"]').hidden=kind!=='conflict';dialog.querySelector('[data-a="push"]').disabled=kind!=='conflict';
+ dialog.querySelector('[data-a="push"]').hidden=kind!=='conflict'||state?.soe485OnlineProduction===true;dialog.querySelector('[data-a="push"]').disabled=kind!=='conflict'||state?.soe485OnlineProduction===true;
+ if(dialog.querySelector('[data-a="online-production"]'))dialog.querySelector('[data-a="online-production"]').disabled=true;
  dialog.querySelector('[data-a="logout"]').disabled=true;dialog.querySelector('[data-a="reset-world"]').disabled=true;dialog.dataset.wasRetry='1';
  say(message);if(!dialog.open)dialog.showModal();
 }
@@ -6150,6 +6152,7 @@ function unlockDialog(){
  if(!dialog)return;
  delete dialog.dataset.lock;
  dialog.querySelector('[data-a="close"]').disabled=false;dialog.querySelector('[data-a="server-pilot"]').disabled=false;
+ if(dialog.querySelector('[data-a="online-production"]'))dialog.querySelector('[data-a="online-production"]').disabled=false;
  dialog.querySelector('[data-a="retry"]').hidden=true;
  dialog.querySelector('[data-a="save"]').disabled=false;
  for(const a of ['pull','push']){const b=dialog.querySelector('[data-a="'+a+'"]');b.hidden=true;b.disabled=true;}
@@ -6177,11 +6180,11 @@ async function uploadLatest(){
  await upload(needsFirst,needsFirst?0:meta.revision);
 }
 async function sync(allowHidden=false){
- if(!enabled||!session||!soeReady||!navigator.onLine||(!allowHidden&&document.hidden)||busy)return false;
+ if(!enabled||!session||!soeReady||!navigator.onLine||(!allowHidden&&document.hidden)||busy||dialog?.dataset.lock)return false;
  return run(async()=>{if(!allowHidden){
   const build=await release();
   if(build!==SOE479_BUILD){await saveBeforeUpdate(build);return;}
- }await uploadLatest();});
+ }if(!allowHidden&&!document.hidden&&state.soe485OnlineProduction===true){await onlineTransaction('settle');}else await uploadLatest();});
 }
 async function saveBeforeUpdate(build){
  soe479Paused=true;save();await soePending;await uploadLatest();soe383ExitRaw=JSON.stringify(state);openRelease(build);
@@ -6200,7 +6203,59 @@ async function resetWorld(){
  say(worldLabel()+' erfolgreich neu gestartet und in Cloud gespeichert.');
  enabled=false;soe383Importing=true;soe480RememberReopen();location.reload();
 }
+const SOE485_PRODUCTION_KEYS=['metal','crystal','energy','deuterium','zeroEnergy','chronomatter','soe461ChronoFraction','soe461Overflow','soe484PlayerProductionThrough','soe484ProductionReceipt','soe485OnlineProduction'];
+// Leave all simulation data, timers and UI selection in the browser unchanged.
+function onlineOtherData(s){const out={...s};for(const k of SOE485_PRODUCTION_KEYS)delete out[k];return out;}
+async function onlineSettle(row,cloud,action='settle'){
+ const revision=Number(row.revision);
+ if(!Number.isSafeInteger(revision)||revision<1)throw Error('Ungültige Cloud-Revision');
+ const result=await api('/functions/v1/soe-production-online','POST',{revision,action},await token());
+ if(result?.mode!=='online-production'||typeof result.changed!=='boolean'||Number(result.revision)!==(result.changed?revision+1:revision))throw Error('Ungültige Bestätigung der Online-Produktion');
+ if(!result.changed)return {row,cloud};
+ const updated=await remote(true,result.revision);
+ if(!updated||updated.save_data?.write_id!==result.writeId)throw conflict();
+ const confirmed=await unpack(updated.save_data);
+ if(!sameSnapshotIgnoringSaveTime(onlineOtherData(cloud),onlineOtherData(confirmed)))throw conflict();
+ if(confirmed.soe485OnlineProduction!==(action!=='disable')||!Number.isFinite(confirmed.soe484PlayerProductionThrough)||Number(confirmed.soe484PlayerProductionThrough)!==Number(result.through))throw Error('Server-Produktionsstand konnte nicht bestätigt werden');
+ return {row:updated,cloud:confirmed};
+}
+function onlineLabel(){
+ if(!dialog)return;
+ const b=dialog.querySelector('[data-a="online-production"]');
+ if(b)b.textContent=state?.soe485OnlineProduction===true?'Server-Onlineproduktion beenden':'Server-Onlineproduktion testen (Phase 2B)';
+}
+async function onlineTransaction(action){
+ if(!enabled||!soeReady||!session||!navigator.onLine||document.hidden||soe479Paused)throw Error('Bitte zuerst die Cloud-Verbindung wiederherstellen.');
+ // Finish the local tick before freezing. In online mode this advances only AI and queues.
+ realtimeStep();soe479Paused=true;soe485Busy=true;window.soe485BookingInProgress=true;
+ const previous=state,overlay=document.getElementById('soe485Booking');
+ if(overlay)overlay.hidden=false;
+ try{
+  say('Server-Produktion wird gebucht …');
+  save();await soePending;
+  const snapshot=JSON.parse(JSON.stringify(state));
+  await uploadLatest();
+  const base={revision:meta.revision,updated_at:new Date().toISOString()};
+  if(!sameSnapshotIgnoringSaveTime(JSON.parse(JSON.stringify(previous)),snapshot))throw conflict();
+  const settlement=await onlineSettle(base,snapshot,action);
+  if(state!==previous||!sameSnapshotIgnoringSaveTime(JSON.parse(JSON.stringify(previous)),snapshot))throw conflict();
+  // Persist the confirmed wallet first; do not allow stale writes after an uncertain booking.
+  const next=settlement.cloud;
+  await soeWrite(JSON.stringify(next));
+  for(const key of SOE485_PRODUCTION_KEYS){if(Object.hasOwn(next,key))state[key]=next[key];else delete state[key];}
+  remember(settlement.row.revision);soe383ExitRaw=null;
+  soe484LoginSettlement=next.soe485OnlineProduction?'Server-Onlineproduktion aktiv · Buchung bestätigt':'Server-Onlineproduktion beendet · lokale Produktion wieder aktiv';
+  soe485Busy=false;if(overlay)overlay.hidden=true;
+  soe479Paused=document.hidden;
+  save();render();onlineLabel();soe484ShowReceipt();
+  say('Cloud gespeichert · '+new Date(settlement.row.updated_at).toLocaleTimeString('de-DE'));
+ }catch(e){
+  // A possibly committed revision must be reconciled before enabling actions.
+  soe479Paused=true;try{await archive(JSON.stringify(state),session.user.id);}catch{}lockedDialog('Server-Buchung nicht bestätigt. Bitte erneut synchronisieren. Dein bisheriger Stand bleibt gesichert.',e.code==='conflict'?'conflict':'retry');throw e;
+ }finally{soe485Busy=false;window.soe485BookingInProgress=false;if(overlay)overlay.hidden=true;}
+}
 async function settleCloudProduction(row,cloud){
+ if(cloud.soe485OnlineProduction===true)return onlineSettle(row,cloud);
  const rev=Number(row.revision);
  if(!Number.isSafeInteger(rev)||rev<1)throw Error('Ungültige Cloud-Revision');
  let result;
@@ -6218,10 +6273,10 @@ async function settleCloudProduction(row,cloud){
 function soe484ShowReceipt(){
  const out=dialog.querySelector('#soe484ProductionReceipt'),r=state?.soe484ProductionReceipt;
  if(!out)return;
- if(!r||!Number.isFinite(r.serverAt)||!r.credits){out.textContent='Offline-Produktion: '+soe484LoginSettlement;out.hidden=false;return;}
+ if(!r||!Number.isFinite(r.serverAt)||!r.credits){out.textContent=state?.soe485OnlineProduction===true?'Server-Onlineproduktion aktiv · nächste Gutschrift steht aus.':'Offline-Produktion: '+soe484LoginSettlement;out.hidden=false;return;}
  const names={metal:'Metall',crystal:'Trinium',energy:'Energie',deuterium:'Neutrino',zeroEnergy:'Quantenenergie',chronomatter:'Chronomaterie'};
  const f=n=>new Intl.NumberFormat('de-DE',{maximumFractionDigits:2}).format(n);
- out.textContent=[soe484LoginSettlement,'Letzte Offline-Produktion vom Server',new Date(r.serverAt).toLocaleString('de-DE'),'Zeitraum: '+(r.elapsedMs<60000?f(r.elapsedMs/1000)+' Sek.':f(r.elapsedMs/60000)+' Min.'),...Object.entries(names).map(([k,label])=>label+': '+(r.credits[k]>=0?'+':'')+f(r.credits[k]))].join('\n');
+ out.textContent=[state.soe485OnlineProduction===true?'Server-Onlineproduktion aktiv · Gutschrift etwa jede Minute':soe484LoginSettlement,state.soe485OnlineProduction===true?'Letzte Server-Gutschrift':'Letzte Offline-Produktion vom Server',new Date(r.serverAt).toLocaleString('de-DE'),'Zeitraum: '+(r.elapsedMs<60000?f(r.elapsedMs/1000)+' Sek.':f(r.elapsedMs/60000)+' Min.'),...Object.entries(names).map(([k,label])=>label+': '+(r.credits[k]>=0?'+':'')+f(r.credits[k]))].join('\n');
  out.hidden=false;
 }
 async function serverPilot(){
@@ -6260,7 +6315,8 @@ async function pull(){
 }
 async function push(){
  if(!session)throw error('Bitte anmelden','auth');
- const row=await inspect();if(!confirm(row?'Cloud-Spielstand ausdrücklich durch den lokalen Stand ersetzen?':'Diesen lokalen Spielstand als ersten Cloud-Spielstand speichern?'))return;
+ if(state?.soe485OnlineProduction===true)throw error('Bitte neuesten Server-Spielstand laden; die Konfliktsicherung bleibt erhalten.','conflict');
+ const row=await remote(true);if(row&&(await unpack(row.save_data)).soe485OnlineProduction===true)throw error('Server-Onlineproduktion ist aktiv. Bitte den neuesten Cloud-Spielstand laden.','conflict');if(!confirm(row?'Cloud-Spielstand ausdrücklich durch den lokalen Stand ersetzen?':'Diesen lokalen Spielstand als ersten Cloud-Spielstand speichern?'))return;
  enabled=true;await upload(!row,row?.revision??0);if(!await checkRelease())return;soe479Paused=document.hidden;unlockDialog();realtimeStep();render();
 }
 async function resume(){
@@ -6282,7 +6338,8 @@ async function resume(){
   enabled=true;
   if(build!==SOE479_BUILD){await saveBeforeUpdate(build);return;}
   soe479Paused=document.hidden;unlockDialog();if(dialog.open&&dialog.dataset.wasRetry==='1'){delete dialog.dataset.wasRetry;dialog.close();}
-  realtimeStep();render();
+  realtimeStep();render();onlineLabel();soe484ShowReceipt();
+  if(!document.hidden&&state.soe485OnlineProduction===true){await onlineTransaction('settle');return;}
   say('Cloud verbunden · automatische Speicherung aktiv');
  },{lockOnError:true});
 }
@@ -6406,14 +6463,23 @@ async function switchWorld(){
 function ui(){
  loginCard();
  dialog=document.createElement('dialog');dialog.id='soe479CloudDialog';dialog.style.cssText='width:min(460px,90vw);max-height:85dvh;overflow:auto;background:#102436;color:#eaf7ff;border:1px solid #55cbe8;border-radius:12px;padding:18px';
- dialog.innerHTML='<h2 id="soe480CloudTitle">Mein Account</h2><p id="soe479Account"></p><p>Dein Cloud-Spielstand wird automatisch gespeichert. Bei einem Gerätewechsel kannst du hier zusätzlich synchronisieren.</p><div style="display:grid;gap:8px;margin:10px 0"><button data-a="save">Jetzt synchronisieren</button><pre id="soe484ProductionReceipt" hidden role="status" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0;padding:8px;border:1px solid #31566a;border-radius:6px"></pre><button data-a="server-pilot" type="button">Server-Test (Phase 1)</button><pre id="soeServerPilotResult" hidden role="status" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0;padding:8px;border:1px solid #31566a;border-radius:6px"></pre><button data-a="retry" hidden>Erneut synchronisieren</button><button data-a="pull" hidden disabled>Neuesten Cloud-Spielstand laden</button><button data-a="push" hidden disabled>Lokalen Stand bewusst in Cloud übernehmen</button><button data-a="backup">Konfliktsicherung herunterladen</button><button data-a="reset-world" hidden style="background:#672f43;border-color:#c5687b">Dieses Multiversum neu starten</button><button data-a="logout">Speichern und abmelden</button><button data-a="close">Schließen</button></div><p id="soe456Status" role="status"></p>';
+ dialog.innerHTML='<h2 id="soe480CloudTitle">Mein Account</h2><p id="soe479Account"></p><p>Dein Cloud-Spielstand wird automatisch gespeichert. Bei einem Gerätewechsel kannst du hier zusätzlich synchronisieren.</p><div style="display:grid;gap:8px;margin:10px 0"><button data-a="save">Jetzt synchronisieren</button><pre id="soe484ProductionReceipt" hidden role="status" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0;padding:8px;border:1px solid #31566a;border-radius:6px"></pre><button data-a="online-production" type="button">Server-Onlineproduktion testen (Phase 2B)</button><button data-a="server-pilot" type="button">Server-Test (Phase 1)</button><pre id="soeServerPilotResult" hidden role="status" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0;padding:8px;border:1px solid #31566a;border-radius:6px"></pre><button data-a="retry" hidden>Erneut synchronisieren</button><button data-a="pull" hidden disabled>Neuesten Cloud-Spielstand laden</button><button data-a="push" hidden disabled>Lokalen Stand bewusst in Cloud übernehmen</button><button data-a="backup">Konfliktsicherung herunterladen</button><button data-a="reset-world" hidden style="background:#672f43;border-color:#c5687b">Dieses Multiversum neu starten</button><button data-a="logout">Speichern und abmelden</button><button data-a="close">Schließen</button></div><p id="soe456Status" role="status"></p>';
  document.body.append(dialog);status=dialog.querySelector('#soe456Status');
- dialog.addEventListener('cancel',e=>{if(dialog.dataset.lock)e.preventDefault()});
+ const booking=document.createElement('div');booking.id='soe485Booking';booking.hidden=true;booking.setAttribute('role','status');booking.style.cssText='position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:2147483647;background:#102436;border:1px solid #55cbe8;border-radius:8px;padding:8px 14px;color:#eaf7ff;pointer-events:none';booking.textContent='Server-Gutschrift wird bestätigt …';document.body.append(booking);
+ for(const type of ['pointerdown','pointerup','click','dblclick','keydown','keyup','beforeinput','input','change','submit','touchstart','touchend','contextmenu'])window.addEventListener(type,e=>{if(soe485Busy){e.preventDefault();e.stopImmediatePropagation();}},{capture:true,passive:false});
+
+ dialog.addEventListener('cancel',e=>{if(dialog.dataset.lock||soe485Busy)e.preventDefault()});
  dialog.onclick=e=>{const a=e.target.closest('button[data-a]')?.dataset.a;if(!a)return;
   if(a==='close'){if(!dialog.dataset.lock)dialog.close();return;}
   if(a==='server-pilot'){serverPilot();return;}
+  if(a==='online-production'){
+   if(busy||dialog.dataset.lock)return;
+   const active=state.soe485OnlineProduction===true;
+   if(!confirm(active?'Server-Produktion beenden und wieder lokal berechnen?':'Server-Onlineproduktion in Multiversum 1 testen? Ressourcen werden etwa einmal pro Minute gutgeschrieben. Während der kurzen Buchung sind Aktionen gesperrt. Änderungen der Produktionsrate und Lagergrenze wirken bei der nächsten Buchung.'))return;
+   run(()=>onlineTransaction(active?'disable':'enable'),{lockOnError:true});return;
+  }
   if(a==='retry'){dialog.dataset.wasRetry='1';resume();return;}
-  if(a==='save'){if(!enabled){say('Cloud-Konflikt: Bitte eine Option zum Laden/Sichern wählen.');return;}sync();return;}
+  if(a==='save'){if(dialog.dataset.lock==='retry'){resume();return;}if(!enabled){say('Cloud-Konflikt: Bitte eine Option zum Laden/Sichern wählen.');return;}sync();return;}
   run(async()=>{
    if(a==='pull')await pull();
    else if(a==='push')await push();
@@ -6427,7 +6493,7 @@ function ui(){
    }
   });
  };
- const b=document.createElement('button');b.id='soe456Cloud';b.textContent='Mein Account';b.onclick=()=>{if(dialog.open||!soeReady)return;dialog.querySelector('#soe480CloudTitle').textContent='Mein Account · '+worldLabel();dialog.querySelector('#soe479Account').textContent='Angemeldet: '+(session?.user?.email||'Konto');soe484ShowReceipt();dialog.showModal();};(document.getElementById('soeSettingsMenu')||document.querySelector('header')).append(b);
+ const b=document.createElement('button');b.id='soe456Cloud';b.textContent='Mein Account';b.onclick=()=>{if(dialog.open||!soeReady)return;dialog.querySelector('#soe480CloudTitle').textContent='Mein Account · '+worldLabel();dialog.querySelector('#soe479Account').textContent='Angemeldet: '+(session?.user?.email||'Konto');onlineLabel();soe484ShowReceipt();dialog.showModal();};(document.getElementById('soeSettingsMenu')||document.querySelector('header')).append(b);
  if(SOE482_ACTIVE_WORLDS.length>1){const switcher=document.createElement('button');switcher.id='soe480Switch';switcher.type='button';switcher.textContent='🌌 Multiversum wechseln';switcher.onclick=()=>{document.querySelector('.soe-settings-wrap')?.classList.remove('open');document.getElementById('soeSettingsTrigger')?.setAttribute('aria-expanded','false');switchWorld();};(document.getElementById('soeSettingsMenu')||document.querySelector('header')).append(switcher);}
  session=read(SESSION);const reopen=soe480TakeReopen();
  if(session?.user?.id&&reopen?.user===session.user.id&&soe482WorldActive(reopen.world)){selectedWorld=soe480WorldNo(reopen.world);start();}
@@ -6435,7 +6501,7 @@ function ui(){
  timer=setInterval(()=>sync(),60000);
  document.addEventListener('visibilitychange',()=>{
   if(!soeReady||!session)return;
-  if(document.hidden){soe479Paused=true;soe383ExitSave();sync(true);}
+  if(document.hidden){soe479Paused=true;if(!soe485Busy){soe383ExitSave();sync(true);}}
   else resume();
  });
  window.addEventListener('online',()=>{if(soeReady&&!document.hidden)resume()});
