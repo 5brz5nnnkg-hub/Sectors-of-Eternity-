@@ -3915,7 +3915,7 @@ soe377Round=soe376Measure('KI-Nachberechnung pro Runde',soe377Round);soeAIProduc
 window.soe376Performance=()=>Object.fromEntries(Object.entries(soe376Metrics).map(([k,m])=>[k,{Aufrufe:m.n,Mittel_ms:Math.round(m.sum/m.n*10)/10,Maximum_ms:Math.round(m.max*10)/10,Letzter_ms:Math.round(m.last*10)/10}]));
 function next(){realtimeStep();render()}
 (()=>{const nav=$('tabs');if(!nav)return;const order=['build','xxx','lager','research','defense','fleet','war','trade','messages','ranking','alliance'];order.forEach(k=>{const btn=nav.querySelector('[data-tab="'+k+'"]');if(btn)nav.appendChild(btn)});})();
-$('galaxySelect').onchange=e=>{activeGalaxy=Number(e.target.value);selected=activeGalaxy*GALAXY_SIZE;render()};$('planetQuickSelect').onchange=e=>{selected=activeGalaxy*GALAXY_SIZE+Number(e.target.value);tab=state.planets[selected]?.owner===0?'build':'war';render()};$('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});$('battleClose').onclick=()=>$('battleOverlay').classList.remove('open');$('battleOverlay').onclick=e=>{if(e.target===$('battleOverlay'))$('battleOverlay').classList.remove('open')};$('end').onclick=()=>{realtimeStep();render()};$('endMap').onclick=next;$('save').onclick=async()=>{if(save()){try{await soePending;toast('Spielstand gespeichert!')}catch(e){toast('Speichern fehlgeschlagen')}}};$('reset').onclick=()=>{if(soe480World>1){document.getElementById('soe456Cloud')?.click();return;}if(confirm('Wirklich eine neue Galaxie starten? Dein bisheriger Spielstand wird gelöscht.'))fresh()};const SOE479_BUILD='20261226-multiverse-one-04';
+$('galaxySelect').onchange=e=>{activeGalaxy=Number(e.target.value);selected=activeGalaxy*GALAXY_SIZE;render()};$('planetQuickSelect').onchange=e=>{selected=activeGalaxy*GALAXY_SIZE+Number(e.target.value);tab=state.planets[selected]?.owner===0?'build':'war';render()};$('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});$('battleClose').onclick=()=>$('battleOverlay').classList.remove('open');$('battleOverlay').onclick=e=>{if(e.target===$('battleOverlay'))$('battleOverlay').classList.remove('open')};$('end').onclick=()=>{realtimeStep();render()};$('endMap').onclick=next;$('save').onclick=async()=>{if(save()){try{await soePending;toast('Spielstand gespeichert!')}catch(e){toast('Speichern fehlgeschlagen')}}};$('reset').onclick=()=>toast('Ein Neustart steht im Spielermenü nicht zur Verfügung.');const SOE479_BUILD='20261227-server-pilot-01';
 var soe479Paused=true,soe479ReleaseBoot;
 const soe479LocalReady=(async()=>{soeDB=await soeOpen();return true;})();
 const soe479BootGate=new Promise(resolve=>{soe479ReleaseBoot=resolve});
@@ -4103,17 +4103,11 @@ document.addEventListener('click',function(e){
   const tabs=document.getElementById('tabs');
   if(!tabs)return;
   const bar=document.createElement('div');bar.className='ec934-savebar';
-  bar.innerHTML='<button type="button" id="ec934Save">💾 Spielstand speichern</button><button type="button" id="ec934Export">⬇ Sicherung herunterladen</button><button type="button" id="soe17Restart">↻ Neustart</button><button type="button" id="ec934Import">⬆ Sicherung laden</button><input type="file" id="ec934File" accept=".json,application/json" hidden><small id="ec934SaveStatus">Automatische Speicherung aktiv</small>';
+  bar.innerHTML='<button type="button" id="ec934Export">⬇ Sicherung herunterladen</button><small id="ec934SaveStatus" role="status"></small>';
   document.querySelector('header').appendChild(bar);
   const status=document.getElementById('ec934SaveStatus');
   const feedback=(message)=>{status.textContent=message;};
-  const safeSave=async()=>{try{realtimeStep();if(!save())throw Error("Speicherfehler");await soePending;feedback('Gespeichert · '+new Date().toLocaleTimeString('de-DE'));return true;}catch(e){feedback('Speichern fehlgeschlagen – Sicherung herunterladen');return false;}};
-  document.getElementById('ec934Save').onclick=safeSave;
-  document.getElementById('soe17Restart').onclick=()=>document.getElementById('reset').click();
   document.getElementById('ec934Export').onclick=()=>{try{realtimeStep();save();const data=JSON.stringify({format:'empire-conquest-backup',version:1,savedAt:new Date().toISOString(),game:state});const blob=new Blob([data],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='SoE_Multiversum_'+soe480World+'_Spielstand_'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);feedback('Sicherung heruntergeladen');}catch(e){feedback('Sicherung konnte nicht erstellt werden');}};
-  const input=document.getElementById('ec934File');
-  document.getElementById('ec934Import').onclick=()=>input.click();
-  input.onchange=async()=>{const f=input.files?.[0];if(!f)return;try{const parsed=JSON.parse(await f.text());const data=parsed?.format==='empire-conquest-backup'?parsed.game:parsed;if(!data||!Array.isArray(data.planets)||!data.tech||!Number.isFinite(data.turn)||![600,GALAXY_SIZE*GALAXY_COUNT].includes(data.planets.length))throw Error('Ungültige Sicherung');if(!confirm('Den aktuellen Spielstand mit dieser Sicherung ersetzen?'))return;soe383Importing=true;try{if(Number(data.soe480Multiverse||1)!==soe480World)throw Error('Sicherung gehört zu Multiversum '+(data.soe480Multiverse||1)+'. Bitte dort laden.');await soeWrite(JSON.stringify(data));try{localStorage.setItem(soe480SlotKey('soe479-import'),JSON.stringify({meta:JSON.parse(localStorage.getItem(soe480SlotKey('soe456-meta'))||'null')}))}catch{}soe480RememberReopen();location.reload();}catch(e){soe383Importing=false;throw e;}}catch(e){feedback('Sicherung ungültig: '+e.message)}finally{input.value='';}};
   document.addEventListener('click',e=>{const b=e.target.closest('[data-ec934-home]');if(!b)return;const destinationTab=(tab==='research'||tab==='xxx')?'research':tab==='lager'?'lager':'build';selected=0;activeGalaxy=0;tab=destinationTab;render();});
   window.addEventListener('beforeunload',soe383ExitSave);
 })();
@@ -5961,7 +5955,7 @@ function soe423Info(key='ark'){
  if(!d.open)d.showModal();
 }
 </script><script id="soe446-diagnostics">
-document.addEventListener('DOMContentLoaded',()=>{const menu=document.getElementById('soeSettingsMenu');if(!menu)return;const b=document.createElement('button');b.textContent='KI-Diagnose';b.type='button';b.onclick=()=>{let d=document.getElementById('soe446Dialog');if(!d){d=document.createElement('dialog');d.id='soe446Dialog';d.style.cssText='width:min(900px,92vw);max-height:85vh;overflow:auto;background:#102436;color:#eaf7ff;border:1px solid #55cbe8;border-radius:12px;padding:18px';document.body.appendChild(d);}d.innerHTML='<h3>KI-Diagnose – letzte KI-Runde</h3><p>Prognosen: drei Kampfsimulationen bis 3.000 Einheiten, darüber heuristische Stärkeschätzung. Siegchance und Verluste sind Schätzwerte, keine garantierten Siege.</p><button data-close>Schließen</button><div style="overflow:auto"><table style="width:100%;text-align:left"><thead><tr><th>Fraktion</th><th>Planeten</th><th>Neutrale Nachbarn*</th><th>Status</th><th>Simulation / Schätzung</th></tr></thead><tbody>'+SOE_AI_IDS.map(o=>{const x=soe446Diagnostics.get(o);return '<tr><td>'+escapeHTML(String(OWNERS[o]||o))+'</td><td>'+(x?x.occupied+' / '+x.limit:'–')+'</td><td>'+(x?.neutral??'–')+'</td><td>'+escapeHTML((x?.status||'Noch keine KI-Runde')+' | Trinium: '+Math.floor(soeAIWallet(o).crystal).toLocaleString('de-DE')+' | Quantenenergie: '+Math.floor(soeAIWallet(o).zeroEnergy).toLocaleString('de-DE'))+'</td><td>'+(x?x.sim+' / '+x.large:'–')+'</td></tr>';}).join('')+'</tbody></table></div><p>* Nachbarschaften können mehrfach gezählt werden.</p>';d.querySelector('[data-close]').onclick=()=>d.close();d.showModal();};menu.appendChild(b);});
+document.addEventListener('DOMContentLoaded',()=>{const menu=document.getElementById('soeSettingsMenu');if(!menu)return;const b=document.createElement('button');b.textContent='KI-Diagnose';b.type='button';b.onclick=()=>{let d=document.getElementById('soe446Dialog');if(!d){d=document.createElement('dialog');d.id='soe446Dialog';d.style.cssText='width:min(900px,92vw);max-height:85vh;overflow:auto;background:#102436;color:#eaf7ff;border:1px solid #55cbe8;border-radius:12px;padding:18px';document.body.appendChild(d);}d.innerHTML='<h3>KI-Diagnose – letzte KI-Runde</h3><p>Prognosen: drei Kampfsimulationen bis 3.000 Einheiten, darüber heuristische Stärkeschätzung. Siegchance und Verluste sind Schätzwerte, keine garantierten Siege.</p><button data-close>Schließen</button><div style="overflow:auto"><table style="width:100%;text-align:left"><thead><tr><th>Fraktion</th><th>Planeten</th><th>Neutrale Nachbarn*</th><th>Status</th><th>Simulation / Schätzung</th></tr></thead><tbody>'+SOE_AI_IDS.map(o=>{const x=soe446Diagnostics.get(o);return '<tr><td>'+escapeHTML(String(OWNERS[o]||o))+'</td><td>'+(x?x.occupied+' / '+x.limit:'–')+'</td><td>'+(x?.neutral??'–')+'</td><td>'+escapeHTML((x?.status||'Noch keine KI-Runde')+' | Trinium: '+Math.floor(soeAIWallet(o).crystal).toLocaleString('de-DE')+' | Quantenenergie: '+Math.floor(soeAIWallet(o).zeroEnergy).toLocaleString('de-DE'))+'</td><td>'+(x?x.sim+' / '+x.large:'–')+'</td></tr>';}).join('')+'</tbody></table></div><p>* Nachbarschaften können mehrfach gezählt werden.</p>';d.querySelector('[data-close]').onclick=()=>d.close();d.showModal();};/* KI-Diagnose ist nicht im öffentlichen Spielermenü verfügbar. */});
 </script><script>if ('serviceWorker' in navigator && location.protocol === 'https:') { window.addEventListener('load', async () => { try { await navigator.serviceWorker.register('./sw.js'); await navigator.serviceWorker.ready; console.info('SoE: Offline-Cache bereit'); } catch(e) { console.warn('SoE: Offline-Cache nicht verfügbar', e); } }); }</script><div id="soeMobileLegacyFooter" style="text-align:center;padding:12px;color:#9aafcd;font-size:12px">Sectors of Eternity · V4.61 Autopilot</div><script>(()=>{'use strict';
 const URL='https://aobctxvmvxmurpozexwg.supabase.co', KEY_API='sb_publishable_0Wj5cuYfzgHz-FFGDZg1qA_sMf1n6HG', SESSION='soe456-session', META='soe456-meta';
 let session=null, meta=null, busy=false, enabled=false, timer, status, dialog, activeTask=null, needsFirst=false, startupBusy=false, bootStarted=false;
@@ -6120,22 +6114,23 @@ async function backupDownload(){
 }
 function lockedDialog(message,kind='retry'){
  if(!dialog)return;
- soe479Paused=true;dialog.dataset.lock=kind;const heading=dialog.querySelector('#soe480CloudTitle');if(heading)heading.textContent=worldLabel()+' · Cloud-Spielstand';
- dialog.querySelector('[data-a="close"]').disabled=true;
+ soe479Paused=true;dialog.dataset.lock=kind;const heading=dialog.querySelector('#soe480CloudTitle');if(heading)heading.textContent='Mein Account · '+worldLabel();
+ dialog.querySelector('[data-a="close"]').disabled=true;dialog.querySelector('[data-a="server-pilot"]').disabled=true;
  dialog.querySelector('[data-a="retry"]').hidden=kind==='conflict'||kind==='switch'||kind==='reset';
  dialog.querySelector('[data-a="save"]').disabled=kind==='switch'||kind==='reset';
- dialog.querySelector('[data-a="pull"]').disabled=kind!=='conflict';
- dialog.querySelector('[data-a="push"]').disabled=kind!=='conflict';
+ dialog.querySelector('[data-a="pull"]').hidden=kind!=='conflict';dialog.querySelector('[data-a="pull"]').disabled=kind!=='conflict';
+ dialog.querySelector('[data-a="push"]').hidden=kind!=='conflict';dialog.querySelector('[data-a="push"]').disabled=kind!=='conflict';
  dialog.querySelector('[data-a="logout"]').disabled=true;dialog.querySelector('[data-a="reset-world"]').disabled=true;dialog.dataset.wasRetry='1';
  say(message);if(!dialog.open)dialog.showModal();
 }
 function unlockDialog(){
  if(!dialog)return;
  delete dialog.dataset.lock;
- dialog.querySelector('[data-a="close"]').disabled=false;
+ dialog.querySelector('[data-a="close"]').disabled=false;dialog.querySelector('[data-a="server-pilot"]').disabled=false;
  dialog.querySelector('[data-a="retry"]').hidden=true;
  dialog.querySelector('[data-a="save"]').disabled=false;
- for(const a of ['pull','push','logout'])dialog.querySelector('[data-a="'+a+'"]').disabled=false;
+ for(const a of ['pull','push']){const b=dialog.querySelector('[data-a="'+a+'"]');b.hidden=true;b.disabled=true;}
+ dialog.querySelector('[data-a="logout"]').disabled=false;
  const reset=dialog.querySelector('[data-a="reset-world"]');reset.hidden=soe480World===1||!soe482WorldActive(soe480World);reset.disabled=!enabled||reset.hidden;
 }
 function authFailure(e){return e?.httpStatus===401||(e?.httpStatus===403&&e?.code!=='42501')||e?.code==='auth'||e?.code==='refresh_token_not_found'||e?.code==='invalid_grant'||e?.code==='session_not_found'||e?.code==='refresh_token_already_used';}
@@ -6182,6 +6177,26 @@ async function resetWorld(){
  say(worldLabel()+' erfolgreich neu gestartet und in Cloud gespeichert.');
  enabled=false;soe383Importing=true;soe480RememberReopen();location.reload();
 }
+async function serverPilot(){
+ const out=dialog.querySelector('#soeServerPilotResult');
+ if(!enabled||!session||!soeReady||dialog.dataset.lock){out.textContent='Cloud-Verbindung zuerst wiederherstellen.';return;}
+ const button=dialog.querySelector('[data-a="server-pilot"]');
+ if(busy){out.textContent='Ein Cloud-Vorgang läuft. Bitte kurz warten.';return;}
+ button.disabled=true;out.hidden=false;out.textContent='Gespeicherter Cloud-Stand wird vom Server geprüft …';
+ try{
+  await run(async()=>{
+   try{
+    const r=await api('/functions/v1/soe-server-pilot','POST',{},await token());
+    if(r?.mode!=='read-only-pilot'||r.multiverse!==1||!r.perMinute)throw Error('Unerwartete Server-Antwort');
+    const fmt=v=>new Intl.NumberFormat('de-DE',{maximumFractionDigits:2}).format(v);
+    const names={metal:'Metall',crystal:'Trinium',energy:'Energie',deuterium:'Neutrino',zeroEnergy:'Quantenenergie'};
+    const rates=Object.entries(names).map(([k,label])=>label+': '+fmt(r.perMinute[k])+'/Min.');
+    const due=Object.values(r.deadlines||{}).reduce((n,x)=>n+(Number(x.due)||0),0);
+    out.textContent=['Server-Test erfolgreich (nur lesend)', 'Cloud-Revision: '+r.revision,'Serverzeit: '+new Date(r.serverTime).toLocaleString('de-DE'),...rates,'Chronomaterie: '+fmt(r.chronoPerDay)+'/Tag','Fällige Aufträge im gespeicherten Stand: '+due,'KI-Rückstand im gespeicherten Stand: '+r.legacyAiRounds,'Keine Spielwerte verändert.'].join('\n');
+   }catch(e){out.textContent='Server-Test noch nicht verfügbar oder Cloud-Stand nicht lesbar. Bitte Supabase-Funktion soe-server-pilot prüfen. Dein Spielstand bleibt unverändert.';}
+  });
+ }finally{button.disabled=false;}
+}
 async function inspect(){const row=await remote();say(row?'Cloud-Spielstand vorhanden · '+new Date(row.updated_at).toLocaleString('de-DE'):'Noch kein Cloud-Spielstand.');return row;}
 async function installRemote(row,data){
  enabled=false;soe479Paused=true;
@@ -6227,7 +6242,7 @@ async function resume(){
 function loginCard(){
  const root=document.getElementById('soe374Loading');if(!root)return;
  root.classList.add('soe479-login');root.setAttribute('role','main');root.removeAttribute('aria-live');
- root.innerHTML='<section id="soe479LoginCard" aria-label="Spielanmeldung"><h1>Sectors of Eternity</h1><p>Multiversum 1 ist geöffnet. Weitere Multiversen folgen später.</p><div id="soe479LoginControls"></div><p id="soe479LoginStatus" role="status" aria-live="polite">Spielversion wird geprüft …</p></section>';
+ root.innerHTML='<section id="soe479LoginCard" aria-label="Spielanmeldung"><h1>Sectors of Eternity</h1><p>Multiversum 1 ist geöffnet. Weitere Multiversen folgen später.</p><div id="soe479LoginControls"></div><p id="soe479LoginStatus" role="status" aria-live="polite">Spielversion wird geprüft …</p><button id="soe483LoginLegal" type="button" class="secondary">Rechtliches</button></section>';
 }
 function loginForm(){
  const host=document.getElementById('soe479LoginControls');if(!host)return;
@@ -6318,11 +6333,12 @@ async function switchWorld(){
 function ui(){
  loginCard();
  dialog=document.createElement('dialog');dialog.id='soe479CloudDialog';dialog.style.cssText='width:min(460px,90vw);max-height:85dvh;overflow:auto;background:#102436;color:#eaf7ff;border:1px solid #55cbe8;border-radius:12px;padding:18px';
- dialog.innerHTML='<h2 id="soe480CloudTitle">Cloud-Spielstand · V4.61</h2><p id="soe479Account"></p><p>Beim Start und beim Gerätewechsel wird die neueste Spielversion und der aktuelle Cloud-Spielstand geprüft. Automatische Speicherung läuft jede Minute. Vor dem Gerätewechsel am besten jetzt speichern.</p><div style="display:grid;gap:8px;margin:10px 0"><button data-a="save">Jetzt in Cloud speichern</button><button data-a="retry" hidden>Erneut synchronisieren</button><button data-a="pull">Neuesten Cloud-Spielstand laden</button><button data-a="push">Lokalen Stand bewusst in Cloud übernehmen</button><button data-a="backup">Lokale Sicherung herunterladen</button><button data-a="reset-world" hidden style="background:#672f43;border-color:#c5687b">Dieses Multiversum neu starten</button><button data-a="logout">Speichern und abmelden</button><button data-a="close">Schließen</button></div><p id="soe456Status" role="status"></p>';
+ dialog.innerHTML='<h2 id="soe480CloudTitle">Mein Account</h2><p id="soe479Account"></p><p>Dein Cloud-Spielstand wird automatisch gespeichert. Bei einem Gerätewechsel kannst du hier zusätzlich synchronisieren.</p><div style="display:grid;gap:8px;margin:10px 0"><button data-a="save">Jetzt synchronisieren</button><button data-a="server-pilot" type="button">Server-Test (Phase 1)</button><pre id="soeServerPilotResult" hidden role="status" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0;padding:8px;border:1px solid #31566a;border-radius:6px"></pre><button data-a="retry" hidden>Erneut synchronisieren</button><button data-a="pull" hidden disabled>Neuesten Cloud-Spielstand laden</button><button data-a="push" hidden disabled>Lokalen Stand bewusst in Cloud übernehmen</button><button data-a="backup">Konfliktsicherung herunterladen</button><button data-a="reset-world" hidden style="background:#672f43;border-color:#c5687b">Dieses Multiversum neu starten</button><button data-a="logout">Speichern und abmelden</button><button data-a="close">Schließen</button></div><p id="soe456Status" role="status"></p>';
  document.body.append(dialog);status=dialog.querySelector('#soe456Status');
  dialog.addEventListener('cancel',e=>{if(dialog.dataset.lock)e.preventDefault()});
  dialog.onclick=e=>{const a=e.target.closest('button[data-a]')?.dataset.a;if(!a)return;
   if(a==='close'){if(!dialog.dataset.lock)dialog.close();return;}
+  if(a==='server-pilot'){serverPilot();return;}
   if(a==='retry'){dialog.dataset.wasRetry='1';resume();return;}
   if(a==='save'){if(!enabled){say('Cloud-Konflikt: Bitte eine Option zum Laden/Sichern wählen.');return;}sync();return;}
   run(async()=>{
@@ -6338,7 +6354,7 @@ function ui(){
    }
   });
  };
- const b=document.createElement('button');b.id='soe456Cloud';b.textContent='☁ Cloud-Spielstand';b.onclick=()=>{if(dialog.open||!soeReady)return;dialog.querySelector('#soe480CloudTitle').textContent=worldLabel()+' · Cloud-Spielstand';dialog.querySelector('#soe479Account').textContent='Angemeldet: '+(session?.user?.email||'Konto');dialog.showModal();};(document.getElementById('soeSettingsMenu')||document.querySelector('header')).append(b);
+ const b=document.createElement('button');b.id='soe456Cloud';b.textContent='Mein Account';b.onclick=()=>{if(dialog.open||!soeReady)return;dialog.querySelector('#soe480CloudTitle').textContent='Mein Account · '+worldLabel();dialog.querySelector('#soe479Account').textContent='Angemeldet: '+(session?.user?.email||'Konto');dialog.showModal();};(document.getElementById('soeSettingsMenu')||document.querySelector('header')).append(b);
  if(SOE482_ACTIVE_WORLDS.length>1){const switcher=document.createElement('button');switcher.id='soe480Switch';switcher.type='button';switcher.textContent='🌌 Multiversum wechseln';switcher.onclick=()=>{document.querySelector('.soe-settings-wrap')?.classList.remove('open');document.getElementById('soeSettingsTrigger')?.setAttribute('aria-expanded','false');switchWorld();};(document.getElementById('soeSettingsMenu')||document.querySelector('header')).append(switcher);}
  session=read(SESSION);const reopen=soe480TakeReopen();
  if(session?.user?.id&&reopen?.user===session.user.id&&soe482WorldActive(reopen.world)){selectedWorld=soe480WorldNo(reopen.world);start();}
@@ -6663,7 +6679,7 @@ html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen]>header :is
    winHead.querySelector('#soeMobilePlanet').textContent=title+(info?' · '+info:'');
    for(const b of nav.querySelectorAll('button')){const on=screen==='map'?b.dataset.soeMobileView==='map':screen==='tab'&&(b.dataset.soeMobileView===current||(current==='research'&&b.dataset.soeMobileView==='xxx'));if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}
    const count=document.getElementById('soeMessageCount')?.textContent||'';
-   const msg=settings?.querySelector('[data-soe-mobile-view="messages"]');if(msg)msg.textContent='Nachrichten'+(count?' '+count:'');
+   const msg=settings?.querySelector('[data-soe-mobile-view="messages"]');if(msg)(msg.querySelector('.soe483-label')||msg).textContent='Nachrichten'+(count?' '+count:'');
   }
   function show(key){
    if(!active)return;
@@ -6769,4 +6785,118 @@ html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen]>header :is
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
 </script>
+<style id="soe483-menu-style">
+#soeSettingsMenu.soe483-menu{padding:10px!important;gap:7px!important;background:#0b2138!important;border:1px solid #35a9cd!important;border-radius:12px!important;box-shadow:0 12px 30px #000b!important;max-height:min(80dvh,580px);overflow-y:auto;overscroll-behavior:contain}
+#soeSettingsMenu.soe483-menu>strong{font-size:16px!important;padding:5px 5px 8px!important;color:#eff8ff}
+#soeSettingsMenu.soe483-menu .soe483-entry{display:flex!important;align-items:center!important;text-align:left!important;justify-content:flex-start!important;gap:11px!important;min-height:44px!important;width:100%!important;padding:9px 10px!important;border:1px solid #356986!important;background:#193650!important;border-radius:9px!important;color:#f1f8ff!important;font-size:14px!important;font-weight:650!important;white-space:normal!important}
+#soeSettingsMenu.soe483-menu .soe483-entry:hover{background:#225172!important;border-color:#76dbf5!important}
+#soeSettingsMenu.soe483-menu .soe483-entry:focus-visible{outline:2px solid #84e2ff;outline-offset:1px}
+#soeSettingsMenu.soe483-menu .soe483-icon{display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 23px;font-size:19px;color:#83d8f6;line-height:1}
+#soeSettingsMenu.soe483-menu .soe483-entry::after{content:"›";margin-left:auto;color:#83d8f6;font-size:22px;font-weight:400}
+#soeSettingsMenu.soe483-menu .soe483-entry.soe483-logout{background:#542c3c!important;border-color:#885269!important;color:#ffdddd!important}
+#soeSettingsMenu.soe483-menu .soe483-entry.soe483-logout:hover{background:#763b4d!important}
+#soeSettingsMenu.soe483-menu .soe483-entry.soe483-logout .soe483-icon,#soeSettingsMenu.soe483-menu .soe483-entry.soe483-logout::after{color:#ffacb3}
+#soeSettingsMenu.soe483-menu .soe483-divider{height:1px;flex-shrink:0;background:#356986;margin:4px 0}
+#soeSettingsMenu.soe483-menu .soe483-label{flex:1;min-width:0}
+#soeSettingsMenu.soe483-menu .soe483-nav-label{flex:1;min-width:0}
+.soe483-panel{box-sizing:border-box;width:min(460px,calc(100vw - 24px));max-height:85dvh;overflow:auto;overscroll-behavior:contain;background:#102436;color:#eaf7ff;border:1px solid #55cbe8;border-radius:12px;padding:18px}
+.soe483-panel::backdrop{background:#000b}
+.soe483-panel h2{margin:0 0 12px;color:#eaf7ff;font-size:20px}
+.soe483-panel h3{margin:12px 0 4px;font-size:16px;color:#9be1f7}
+.soe483-panel p{font-size:13px;line-height:1.55}
+.soe483-panel .soe483-stack{display:grid;gap:8px;margin:12px 0}
+.soe483-panel button{min-height:42px;width:100%}
+.soe483-panel #ec934SaveStatus{display:block;color:#9fcae3;font-size:12px}
+.soe483-panel #ec934SaveStatus:empty{display:none!important}
+#soe483LegalDialog details{border:1px solid #356986;border-radius:8px;padding:10px;background:#132d46}
+#soe483LegalDialog details summary{cursor:pointer;font-weight:650}
+#soe483LegalDialog details p{margin:9px 0 2px}
+#soe483LoginLegal{margin-top:5px}
+#soe483PlanetDialog{width:min(920px,calc(100vw - 24px))}
+#soe479CloudDialog [hidden]{display:none!important}
+</style>
+<script id="soe483-menu-redesign">
+(()=>{
+'use strict';
+const byId=id=>document.getElementById(id);
+function closeMenu(){
+ document.querySelector('.soe-settings-wrap')?.classList.remove('open');
+ byId('soeSettingsTrigger')?.setAttribute('aria-expanded','false');
+}
+function panel(id,title,inner){
+ const d=document.createElement('dialog');d.id=id;d.className='soe483-panel';
+ d.setAttribute('aria-labelledby',id+'Title');
+ const h=document.createElement('h2');h.id=id+'Title';h.textContent=title;
+ const body=document.createElement('div');body.className='soe483-body';if(inner)body.innerHTML=inner;
+ const close=document.createElement('button');close.type='button';close.textContent='Schließen';close.onclick=()=>d.close();
+ d.append(h,body,close);document.body.append(d);return {d,body};
+}
+function styleButton(b,icon,label,extra=''){
+ b.type='button';b.classList.add('soe483-entry');if(extra)b.classList.add(extra);
+ // Existing mobile code updates the Nachrichten button label directly. Keep the
+ // icon decorative via a pseudo-independent data attribute for mobile view rows.
+ b.replaceChildren();const glyph=document.createElement('span');glyph.className='soe483-icon';glyph.setAttribute('aria-hidden','true');glyph.textContent=icon;
+ const text=document.createElement('span');text.className='soe483-label';text.textContent=label;b.append(glyph,text);return b;
+}
+function makeButton(icon,label,action,extra=''){
+ const b=styleButton(document.createElement('button'),icon,label,extra);
+ b.addEventListener('click',()=>{closeMenu();action();});return b;
+}
+function init(){
+ const menu=byId('soeSettingsMenu');if(!menu||menu.classList.contains('soe483-menu'))return;
+ const legal=panel('soe483LegalDialog','Rechtliches',`
+ <p>Rechtliche Angaben werden noch vervollständigt. Diese Übersicht ersetzt keine vollständige Datenschutzerklärung oder ein Impressum.</p>
+ <div class="soe483-stack">
+ <details><summary>Impressum</summary><p>Angaben zum Betreiber und zur ladungsfähigen Anschrift sind noch nicht veröffentlicht.</p></details>
+ <details><summary>Datenschutz</summary><p>Die Anmeldung und Cloud-Spielstände werden über Supabase verarbeitet; die Spielseite wird über GitHub Pages bereitgestellt. Informationen zu Verantwortlichem, Rechtsgrundlagen, Empfängern, Speicherdauer und Betroffenenrechten werden noch ergänzt.</p></details>
+ <details><summary>Nutzungsbedingungen</summary><p>Die vollständigen Nutzungsbedingungen sind noch in Vorbereitung.</p></details>
+ <details><summary>Lizenzen</summary><p>Das Spiel nutzt HTML, CSS und JavaScript sowie Supabase als Cloud-Dienst. Die Rechteübersicht für Grafiken und sonstige Inhalte wird noch geprüft.</p></details>
+ <details><summary>Urheberrecht</summary><p>Sectors of Eternity ist ein eigenständiges Spielprojekt. Eine vollständige Rechteprüfung der Medien steht noch aus.</p></details>
+ <details><summary>Kontakt</summary><p>Eine öffentliche Kontaktadresse wird noch hinterlegt.</p></details>
+ </div>`);
+ const openLegal=()=>{if(!legal.d.open)legal.d.showModal();};
+ byId('soe483LoginLegal')?.addEventListener('click',openLegal);
+ const settings=panel('soe483SettingsDialog','Einstellungen','<div class="soe483-stack"></div>');
+ const settingsStack=settings.body.querySelector('.soe483-stack');
+ const performance=byId('soePerformanceSettings'),exporter=byId('ec934Export'),feedback=byId('ec934SaveStatus');
+ if(performance){performance.textContent='⚙ Performance';settingsStack.append(performance);}
+ if(exporter){exporter.textContent='⬇ Sicherung herunterladen';settingsStack.append(exporter);}
+ if(feedback)settingsStack.append(feedback);
+ const oldBar=menu.querySelector('.ec934-savebar');oldBar?.remove();
+ const empire=[...menu.children].find(el=>el.tagName==='BUTTON'&&el.textContent.includes('Imperiumsübersicht'));
+ const account=byId('soe456Cloud');
+ const extras=byId('soeMobileExtra');
+ const getExtra=key=>extras?.querySelector('[data-soe-mobile-view="'+key+'"]');
+ const planetDialog=panel('soe483PlanetDialog','Planetendetails','');
+ function navRow(key,icon,label){
+  const b=getExtra(key)||document.createElement('button');b.dataset.soeMobileView=key;styleButton(b,icon,label);
+  // Mobile navigation retains its original delegated handler; desktop uses existing game actions.
+  b.addEventListener('click',()=>{
+   if(document.documentElement.classList.contains('soe-mobile-app'))return;
+   closeMenu();
+   if(key==='overview'){if(!soeReady)return;renderPlanetOverview();const overview=byId('planetOverview');planetDialog.body.innerHTML=overview?.innerHTML||'';if(!planetDialog.d.open)planetDialog.d.showModal();}
+   else document.querySelector('#tabs button[data-tab="'+key+'"]')?.click();
+  });
+  return b;
+ }
+ const heading=document.createElement('strong');heading.textContent='☰ Menü';
+ const rows=[
+  empire?styleButton(empire,'🌐','Imperiumsübersicht'):makeButton('🌐','Imperiumsübersicht',()=>{if(soeReady)soe413Empire();}),
+  navRow('overview','🪐','Planetendetails'),
+  navRow('messages','✉','Nachrichten'),
+  navRow('alliance','🤝','Allianz'),
+  account?styleButton(account,'👤','Mein Account'):makeButton('👤','Mein Account',()=>byId('soe456Cloud')?.click()),
+  makeButton('⚙','Einstellungen',()=>{if(!settings.d.open){if(feedback)feedback.textContent='';settings.d.showModal();}}),
+  makeButton('⚖','Rechtliches',openLegal)
+ ];
+ if(account)account.addEventListener('click',closeMenu);
+ const divider=document.createElement('div');divider.className='soe483-divider';divider.setAttribute('aria-hidden','true');
+ const logout=makeButton('↪','Abmelden',()=>{if(!soeReady)return;account?.click();const cloud=byId('soe479CloudDialog');cloud?.querySelector('[data-a="logout"]')?.click();},'soe483-logout');logout.id='soe483Logout';
+ menu.classList.add('soe483-menu');
+ menu.replaceChildren(heading,...rows,divider,logout);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
+</script>
+
 </body></html>
