@@ -4195,7 +4195,7 @@ soe377Round=soe376Measure('KI-Nachberechnung pro Runde',soe377Round);soeAIProduc
 window.soe376Performance=()=>Object.fromEntries(Object.entries(soe376Metrics).map(([k,m])=>[k,{Aufrufe:m.n,Mittel_ms:Math.round(m.sum/m.n*10)/10,Maximum_ms:Math.round(m.max*10)/10,Letzter_ms:Math.round(m.last*10)/10}]));
 function next(){realtimeStep();render()}
 (()=>{const nav=$('tabs');if(!nav)return;const order=['build','xxx','lager','research','defense','fleet','war','trade','messages','ranking','alliance'];order.forEach(k=>{const btn=nav.querySelector('[data-tab="'+k+'"]');if(btn)nav.appendChild(btn)});})();
-$('galaxySelect').onchange=e=>{activeGalaxy=Number(e.target.value);selected=activeGalaxy*GALAXY_SIZE;render()};$('planetQuickSelect').onchange=e=>{selected=activeGalaxy*GALAXY_SIZE+Number(e.target.value);tab=state.planets[selected]?.owner===0?'build':'war';render()};$('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});$('battleClose').onclick=()=>$('battleOverlay').classList.remove('open');$('battleOverlay').onclick=e=>{if(e.target===$('battleOverlay'))$('battleOverlay').classList.remove('open')};$('end').onclick=()=>{realtimeStep();render()};$('endMap').onclick=next;$('save').onclick=async()=>{if(save()){try{await soePending;toast('Spielstand gespeichert!')}catch(e){toast('Speichern fehlgeschlagen')}}};$('reset').onclick=()=>toast('Ein Neustart steht im Spielermenü nicht zur Verfügung.');const SOE479_BUILD='20261229-exact-server-integration-5c7-landscape-01';
+$('galaxySelect').onchange=e=>{activeGalaxy=Number(e.target.value);selected=activeGalaxy*GALAXY_SIZE;render()};$('planetQuickSelect').onchange=e=>{selected=activeGalaxy*GALAXY_SIZE+Number(e.target.value);tab=state.planets[selected]?.owner===0?'build':'war';render()};$('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});$('battleClose').onclick=()=>$('battleOverlay').classList.remove('open');$('battleOverlay').onclick=e=>{if(e.target===$('battleOverlay'))$('battleOverlay').classList.remove('open')};$('end').onclick=()=>{realtimeStep();render()};$('endMap').onclick=next;$('save').onclick=async()=>{if(save()){try{await soePending;toast('Spielstand gespeichert!')}catch(e){toast('Speichern fehlgeschlagen')}}};$('reset').onclick=()=>toast('Ein Neustart steht im Spielermenü nicht zur Verfügung.');const SOE479_BUILD='20261230-exact-browser-preview-5c8-01';
 var soe479Paused=true,soe479ReleaseBoot;
 const soe479LocalReady=(async()=>{soeDB=await soeOpen();return true;})();
 const soe479BootGate=new Promise(resolve=>{soe479ReleaseBoot=resolve});
@@ -6858,6 +6858,24 @@ async function soe490ServerCombat(a,d){
  return result;
 }
 window.soe490ServerCombat=soe490ServerCombat;
+function soe498BrowserPreview(){
+ const out=dialog.querySelector('#soe498PreviewResult'),button=dialog.querySelector('[data-a="browser-exact-preview"]');
+ if(!out||!button||button.disabled||dialog.dataset.lock||!enabled||!session||!soeReady)return;
+ out.hidden=false;if(busy){out.textContent='Ein Cloud-Vorgang läuft. Bitte kurz warten.';return;}
+ button.disabled=true;out.textContent='Exakte Browserberechnungen auf einer getrennten Kopie …';
+ // The callback runs synchronously. No real state is temporarily installed,
+ // no save() or API call, and no existing timer/queue/attack is triggered.
+ setTimeout(()=>{
+  try{
+   if(!enabled||!session||!soeReady||dialog.dataset.lock||busy)throw Error('Spielstand vorübergehend nicht bereit');
+   const r=SOE498_BROWSER.preview(state,Date.now()),f=SOE498_BROWSER.fmt;
+   if(r.status!=='browser-preview-complete'||r.gameStateChanged!==false||r.liveMigrationReady!==false||!Object.values(r.checks).every(v=>v===true))throw Error('Unvollständige Prüfung');
+   out.textContent=['Phase 5C.8 · Exakter Browserkern bestätigt','Nur Kopie des aktuellen Browser-Stands','Eigene Planeten: '+f(r.actualWorlds),'Browser / Server-Produktion: identisch (60 Sek.)','Teilbuchungen: exakt · doppelte Buchung verhindert','Online-Serverproduktion: keine Doppelbuchung','Bau / Forschung: exakt','Nächste Metallmine: '+f(r.nextMineMetal)+' Metall','Nächste Wirtschaftsforschung: '+f(r.nextResearchMetal)+' Metall','Schiffs- und Verteidigungsbau: exakt','Testmenge: '+f(r.units)+' Einheiten je Typ','Kommandoschiffe: '+f(r.shipMetal)+' Metall','Leviathan: '+f(r.defenseMetal)+' Metall','Teil-Erstattung / ungültige Zahlung: korrekt','Handel / Chrono-Shop / Beschleunigung: exakt','Megaprojekte / Tiefensensoren / Terraformer: exakt','Treibstoff / Autopilot / Hyperraum: exakt','Maximalmenge / Lageranzeige / JSON-Rundlauf: exakt','Großzahltest: '+f(r.largeBalance),'Browser-Testzeit: '+r.testMs.toLocaleString('de-DE')+' ms','Keine Spielwerte verändert. Noch keine Live-Umstellung.'].join('\n');
+  }catch(e){out.textContent='Phase 5C.8 · Browserprüfung nicht bestätigt: '+e.message+' · Keine Spielwerte durch die Vorschau verändert.';}
+  finally{button.disabled=!!dialog.dataset.lock;}
+ },0);
+}
+
 async function soe497CloudPreview(){
  const out=dialog.querySelector('#soe497PreviewResult'),button=dialog.querySelector('[data-a="server-integration-preview"]');
  if(!out||!button||button.disabled||dialog.dataset.lock||!enabled||!session||!soeReady)return;
@@ -7137,7 +7155,7 @@ async function switchWorld(){
 function ui(){
  loginCard();
  dialog=document.createElement('dialog');dialog.id='soe479CloudDialog';dialog.style.cssText='width:min(460px,90vw);max-height:85dvh;overflow:auto;background:#102436;color:#eaf7ff;border:1px solid #55cbe8;border-radius:12px;padding:18px';
- dialog.innerHTML='<h2 id="soe480CloudTitle">Mein Account</h2><p id="soe479Account"></p><p>Dein Cloud-Spielstand wird automatisch gespeichert. Bei einem Gerätewechsel kannst du hier zusätzlich synchronisieren.</p><div style="display:grid;gap:8px;margin:10px 0"><button data-a="save">Jetzt synchronisieren</button><pre id="soe484ProductionReceipt" hidden role="status" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0;padding:8px;border:1px solid #31566a;border-radius:6px"></pre><pre id="soe486QueueReceipt" hidden role="status" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0;padding:8px;border:1px solid #31566a;border-radius:6px"></pre><pre id="soe488FlightReceipt" hidden role="status" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0;padding:8px;border:1px solid #31566a;border-radius:6px"></pre><pre id="soe491CombatReceipt" hidden role="status" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0;padding:8px;border:1px solid #31566a;border-radius:6px"></pre><button data-a="online-combat" type="button">Server-Onlinekämpfe testen (Phase 5B)</button><button data-a="online-flights" type="button">Server-Onlineflotten testen (Phase 4B)</button><button data-a="online-queues" type="button">Server-Onlineaufträge testen (Phase 3B)</button><button data-a="online-production" type="button">Server-Onlineproduktion testen (Phase 2B)</button><button data-a="server-integration-preview" type="button">Server-Integration prüfen (Phase 5C.7)</button><pre id="soe497PreviewResult" hidden role="status" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0;padding:8px;border:1px solid #31566a;border-radius:6px"></pre><button data-a="exact-economy-preview" type="button">Exakte Rohstoffe prüfen (Phase 5C.6)</button><pre id="soe496PreviewResult" hidden role="status" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0;padding:8px;border:1px solid #31566a;border-radius:6px"></pre><button data-a="grouped-preview" type="button">Cloud-Kampfvorschau (Phase 5C.5)</button><pre id="soe495PreviewResult" hidden role="status" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0;padding:8px;border:1px solid #31566a;border-radius:6px"></pre><button data-a="combat-pilot" type="button">Server-Kampftest (Phase 5A)</button><pre id="soe490CombatResult" hidden role="status" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0;padding:8px;border:1px solid #31566a;border-radius:6px"></pre><button data-a="server-pilot" type="button">Server-Test (Phase 1)</button><pre id="soeServerPilotResult" hidden role="status" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0;padding:8px;border:1px solid #31566a;border-radius:6px"></pre><button data-a="retry" hidden>Erneut synchronisieren</button><button data-a="pull" hidden disabled>Neuesten Cloud-Spielstand laden</button><button data-a="push" hidden disabled>Lokalen Stand bewusst in Cloud übernehmen</button><button data-a="backup">Konfliktsicherung herunterladen</button><button data-a="reset-world" hidden style="background:#672f43;border-color:#c5687b">Dieses Multiversum neu starten</button><button data-a="logout">Speichern und abmelden</button><button data-a="close">Schließen</button></div><p id="soe456Status" role="status"></p>';
+ dialog.innerHTML='<h2 id="soe480CloudTitle">Mein Account</h2><p id="soe479Account"></p><p>Dein Cloud-Spielstand wird automatisch gespeichert. Bei einem Gerätewechsel kannst du hier zusätzlich synchronisieren.</p><div style="display:grid;gap:8px;margin:10px 0"><button data-a="save">Jetzt synchronisieren</button><pre id="soe484ProductionReceipt" hidden role="status" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0;padding:8px;border:1px solid #31566a;border-radius:6px"></pre><pre id="soe486QueueReceipt" hidden role="status" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0;padding:8px;border:1px solid #31566a;border-radius:6px"></pre><pre id="soe488FlightReceipt" hidden role="status" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0;padding:8px;border:1px solid #31566a;border-radius:6px"></pre><pre id="soe491CombatReceipt" hidden role="status" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0;padding:8px;border:1px solid #31566a;border-radius:6px"></pre><button data-a="online-combat" type="button">Server-Onlinekämpfe testen (Phase 5B)</button><button data-a="online-flights" type="button">Server-Onlineflotten testen (Phase 4B)</button><button data-a="online-queues" type="button">Server-Onlineaufträge testen (Phase 3B)</button><button data-a="online-production" type="button">Server-Onlineproduktion testen (Phase 2B)</button><button data-a="browser-exact-preview" type="button">Browserberechnungen prüfen (Phase 5C.8)</button><pre id="soe498PreviewResult" hidden role="status" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0;padding:8px;border:1px solid #31566a;border-radius:6px"></pre><button data-a="server-integration-preview" type="button">Server-Integration prüfen (Phase 5C.7)</button><pre id="soe497PreviewResult" hidden role="status" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0;padding:8px;border:1px solid #31566a;border-radius:6px"></pre><button data-a="exact-economy-preview" type="button">Exakte Rohstoffe prüfen (Phase 5C.6)</button><pre id="soe496PreviewResult" hidden role="status" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0;padding:8px;border:1px solid #31566a;border-radius:6px"></pre><button data-a="grouped-preview" type="button">Cloud-Kampfvorschau (Phase 5C.5)</button><pre id="soe495PreviewResult" hidden role="status" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0;padding:8px;border:1px solid #31566a;border-radius:6px"></pre><button data-a="combat-pilot" type="button">Server-Kampftest (Phase 5A)</button><pre id="soe490CombatResult" hidden role="status" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0;padding:8px;border:1px solid #31566a;border-radius:6px"></pre><button data-a="server-pilot" type="button">Server-Test (Phase 1)</button><pre id="soeServerPilotResult" hidden role="status" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0;padding:8px;border:1px solid #31566a;border-radius:6px"></pre><button data-a="retry" hidden>Erneut synchronisieren</button><button data-a="pull" hidden disabled>Neuesten Cloud-Spielstand laden</button><button data-a="push" hidden disabled>Lokalen Stand bewusst in Cloud übernehmen</button><button data-a="backup">Konfliktsicherung herunterladen</button><button data-a="reset-world" hidden style="background:#672f43;border-color:#c5687b">Dieses Multiversum neu starten</button><button data-a="logout">Speichern und abmelden</button><button data-a="close">Schließen</button></div><p id="soe456Status" role="status"></p>';
  document.body.append(dialog);status=dialog.querySelector('#soe456Status');
  const booking=document.createElement('div');booking.id='soe485Booking';booking.hidden=true;booking.setAttribute('role','status');booking.style.cssText='position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:2147483647;background:#102436;border:1px solid #55cbe8;border-radius:8px;padding:8px 14px;color:#eaf7ff;pointer-events:none';booking.textContent='Server-Gutschrift wird bestätigt …';document.body.append(booking);
  for(const type of ['pointerdown','pointerup','click','dblclick','keydown','keyup','beforeinput','input','change','submit','touchstart','touchend','contextmenu'])window.addEventListener(type,e=>{if(soe485Busy){e.preventDefault();e.stopImmediatePropagation();return;}if((type==='click'||type==='submit')&&soe487TryOnlineQueue()){e.preventDefault();e.stopImmediatePropagation();}},{capture:true,passive:false});
@@ -7146,6 +7164,7 @@ function ui(){
  dialog.onclick=e=>{const a=e.target.closest('button[data-a]')?.dataset.a;if(!a)return;
   if(a==='close'){if(!dialog.dataset.lock)dialog.close();return;}
   if(a==='server-pilot'){serverPilot();return;}
+  if(a==='browser-exact-preview'){soe498BrowserPreview();return;}
   if(a==='server-integration-preview'){soe497CloudPreview();return;}
   if(a==='exact-economy-preview'){soe496CloudPreview();return;}
   if(a==='grouped-preview'){soe495CloudPreview();return;}
@@ -7771,4 +7790,935 @@ html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen="map"] .gal
   font-size:16px!important;line-height:normal!important;
 }
 </style>
+<script id="soe498-exact-browser-preview">
+const SOE498_BROWSER=(()=>{
+// SoE Phase 5C.4 — exact arithmetic for a synthetic settlement preview.
+// Amounts use nonnegative, canonical decimal text if they cannot round-trip
+// through the old safe Number representation. BigInt never enters JSON.
+const SOE494_ECONOMY_MODEL='soe494-exact-decimal-preview-v1';
+const SOE494_RES=['metal','crystal','energy','deuterium','zeroEnergy'];
+const SOE494_MAX_SAFE=Number.MAX_SAFE_INTEGER;
+function soe494Parts(value){
+ if(typeof value==='bigint'){
+  if(value<0n)throw Error('Negativer Rohstoffwert');
+  value=value.toString();
+ }else if(typeof value==='number'){
+  // Unsafe legacy Number values may already have lost precision: never
+  // pretend that converting them back to BigInt reconstructs lost digits.
+  if(!Number.isFinite(value)||value<0||value>SOE494_MAX_SAFE)throw Error('Unsicherer alter Zahlenwert');
+  value=value.toString();
+ }
+ if(typeof value!=='string'||value.length>800||!/^(?:0|[1-9]\d*)(?:\.\d+)?(?:e[+-]?\d+)?$/i.test(value))throw Error('Ungültiger Dezimalwert');
+ const [mantissa,exponentText]=value.toLowerCase().split('e'),exp=Number(exponentText||0);
+ if(!Number.isSafeInteger(exp)||Math.abs(exp)>400)throw Error('Dezimalexponent zu groß');
+ const [whole,fraction='']=mantissa.split('.');
+ let n=BigInt(whole+fraction),scale=fraction.length-exp;
+ if(scale<0){n*=10n**BigInt(-scale);scale=0;}
+ if(scale>400||n.toString().length>720)throw Error('Dezimalwert außerhalb des Testbereichs');
+ if(n===0n)return {n:0n,scale:0};
+ while(scale>0&&n%10n===0n){n/=10n;scale--;}
+ return {n,scale};
+}
+function soe494Text(p){
+ if(typeof p!=='object'||typeof p.n!=='bigint'||!Number.isSafeInteger(p.scale)||p.scale<0||p.n<0n)throw Error('Ungültige Dezimalteile');
+ let n=p.n,scale=p.scale;if(!n)return '0';
+ while(scale>0&&n%10n===0n){n/=10n;scale--;}
+ const digits=n.toString();
+ return scale?digits.padStart(scale+1,'0').slice(0,-scale)+'.'+digits.padStart(scale+1,'0').slice(-scale):digits;
+}
+function soe494Canonical(value){return soe494Text(soe494Parts(value));}
+function soe494Align(a,b){
+ a=soe494Parts(a);b=soe494Parts(b);
+ const scale=Math.max(a.scale,b.scale);
+ return {a:a.n*10n**BigInt(scale-a.scale),b:b.n*10n**BigInt(scale-b.scale),scale};
+}
+function soe494Compare(a,b){const x=soe494Align(a,b);return x.a<x.b?-1:x.a>x.b?1:0;}
+function soe494Add(a,b){const x=soe494Align(a,b);return soe494Canonical(soe494Text({n:x.a+x.b,scale:x.scale}));}
+function soe494Sub(a,b){const x=soe494Align(a,b);if(x.a<x.b)throw Error('Rohstoffkonto würde negativ');return soe494Canonical(soe494Text({n:x.a-x.b,scale:x.scale}));}
+function soe494Min(a,b){return soe494Compare(a,b)<=0?soe494Canonical(a):soe494Canonical(b);}
+function soe494Max(a,b){return soe494Compare(a,b)>=0?soe494Canonical(a):soe494Canonical(b);}
+function soe494Floor(a){const p=soe494Parts(a);return (p.n/(10n**BigInt(p.scale))).toString();}
+function soe494Store(value){
+ const t=soe494Canonical(value),n=Number(t);
+ // Keep the existing type for ordinary values if decimal round-trip is exact.
+ if(Number.isFinite(n)&&n<=SOE494_MAX_SAFE&&soe494Canonical(n)===t)return n;
+ return t;
+}
+function soe494Valid(value){
+ try{
+  if(typeof value==='number')return soe494Canonical(value)!==undefined;
+  return typeof value==='string'&&soe494Canonical(value)===value;
+ }catch{return false;}
+}
+function soe494IsInteger(value){try{return soe494Parts(value).scale===0;}catch{return false;}}
+function soe494Capacity(level){
+ if(!Number.isSafeInteger(level)||level<0||level>1000)throw Error('Ungültige Lagerstufe');
+ return (50000n*(2n**BigInt(level))).toString();
+}
+function soe494Credit(wallet,key,amount){
+ const old=wallet[key]??0;
+ if(!soe494Valid(old))throw Error('Ungültiges Rohstoffkonto: '+key);
+ wallet[key]=soe494Store(soe494Add(old,amount));
+ return wallet[key];
+}
+// Preserve the game's salvage storage policy: ordinary capacity or an
+// already-authorized overflow ceiling. Any amount that does not fit is
+// explicitly reported as discarded by that existing game rule.
+function soe494PlayerSalvage(wallet,overflow,key,amount,level){
+ const old=wallet[key]??0,oldOverflow=overflow[key]??0;
+ if(!soe494Valid(old)||!soe494Valid(oldOverflow))throw Error('Ungültiger Lagerstand: '+key);
+ const cap=soe494Capacity(level),ceiling=soe494Max(cap,oldOverflow);
+ // A corrupted older state with untracked excess must not lose resources.
+ if(soe494Compare(old,ceiling)>0)throw Error('Alter Lagerstand überschreitet erfasste Lagergrenze: '+key);
+ const requested=soe494Canonical(amount),room=soe494Sub(ceiling,old);
+ const credited=soe494Min(room,requested),next=soe494Add(old,credited);
+ wallet[key]=soe494Store(next);
+ overflow[key]=soe494Compare(next,cap)>0?soe494Store(next):0;
+ return {credited:soe494Store(credited),discarded:soe494Store(soe494Sub(requested,credited)),balance:wallet[key],capacity:soe494Store(cap),ceiling:soe494Store(ceiling)};
+}
+
+// SoE Phase 5C.6 — common exact resource-accounting module.
+// A wallet is a versioned JSON object. No floating-point balances and no BigInt
+// properties are serialized. Consumers must use the operations below; never
+// apply Number or += to a balance. No access to live storage or network here.
+const SOE496_WALLET_MODEL='soe496-exact-wallet-v1';
+const SOE496_FIELDS=['metal','crystal','energy','deuterium','zeroEnergy'];
+const SOE496_STORAGE_KEYS={metal:'storeMetal',crystal:'storeCrystal',energy:'storeEnergy',deuterium:'storeNeutrino',zeroEnergy:'storeZero'};
+const SOE496_SCALE=6n; // Credit millionths; carry any smaller exact production fraction.
+const SOE496_MICRO=10n**SOE496_SCALE;
+const soe496ZeroCarry=()=>({numerator:'0',denominator:'1'});
+function soe496Amount(value){
+ // The old JSON number's decimal spelling is the migration source of truth.
+ // Reject unsafe Numbers; their originally intended digits cannot be recovered.
+ if(!soe494Valid(value))throw Error('Unsicherer oder ungültiger alter Rohstoffwert');
+ return soe494Canonical(value);
+}
+function soe496Key(key){if(!SOE496_FIELDS.includes(key))throw Error('Unbekannter Rohstoff');return key;}
+function soe496Object(fields,fn){return Object.fromEntries(fields.map(k=>[k,fn(k)]));}
+function soe496Gcd(a,b){while(b){[a,b]=[b,a%b];}return a;}
+function soe496Ratio(n,d){
+ if(typeof n!=='bigint'||typeof d!=='bigint'||n<0n||d<=0n)throw Error('Ungültiger Produktionsrest');
+ const g=soe496Gcd(n,d);return {numerator:(n/g).toString(),denominator:(d/g).toString()};
+}
+function soe496ReadCarry(r){
+ if(!r||typeof r.numerator!=='string'||typeof r.denominator!=='string'||r.numerator.length>500||r.denominator.length>500||!/^\d+$/.test(r.numerator)||!/^\d+$/.test(r.denominator))throw Error('Ungültiger Produktionsrest');
+ const n=BigInt(r.numerator),d=BigInt(r.denominator);
+ if(d<=0n||n<0n||n*SOE496_MICRO>=d||JSON.stringify(soe496Ratio(n,d))!==JSON.stringify(r))throw Error('Ungültiger Produktionsrest');
+ return {n,d};
+}
+function soe496Validate(w){
+ if(w?.model!==SOE496_WALLET_MODEL||!w.balance||!w.overflow||!w.capacity||!w.productionCarry)throw Error('Unbekanntes Kontenformat');
+ for(const field of SOE496_FIELDS){
+  for(const name of ['balance','overflow','capacity'])if(typeof w[name][field]!=='string'||!soe494Valid(w[name][field]))throw Error('Ungültiges Kontofeld '+name+'.'+field);
+  if(!soe494IsInteger(w.capacity[field]))throw Error('Ungültige Lagerkapazität');
+  if(soe494Compare(w.balance[field],soe494Max(w.capacity[field],w.overflow[field]))>0)throw Error('Nicht erfasster Überlauf: '+field);
+  const rem=soe496ReadCarry(w.productionCarry[field]);
+  const room=soe494Parts(soe494Sub(soe494Max(w.capacity[field],w.overflow[field]),w.balance[field]));
+  if(rem.n*10n**BigInt(room.scale)>room.n*rem.d)throw Error('Produktionsrest ausserhalb der Lagergrenze');
+ }
+ return w;
+}
+function soe496Import(state){
+ const home=state?.planets?.[0];if(!home)throw Error('Hauptplanet fehlt');
+ const capacity=soe496Object(SOE496_FIELDS,k=>soe494Capacity(home[SOE496_STORAGE_KEYS[k]]??0));
+ const balance=soe496Object(SOE496_FIELDS,k=>soe496Amount(state[k]??0));
+ const overflow=soe496Object(SOE496_FIELDS,k=>soe496Amount(state.soe461Overflow?.[k]??0));
+ return soe496Validate({model:SOE496_WALLET_MODEL,balance,overflow,capacity,productionCarry:soe496Object(SOE496_FIELDS,()=>soe496ZeroCarry())});
+}
+function soe496Copy(w){soe496Validate(w);return structuredClone(w);}
+function soe496SetOverflow(w,k){
+ w.overflow[k]=soe494Compare(w.balance[k],w.capacity[k])>0?w.balance[k]:'0';
+}
+function soe496FitCarry(w,k){
+ const rem=soe496ReadCarry(w.productionCarry[k]),room=soe494Parts(soe494Sub(soe494Max(w.capacity[k],w.overflow[k]),w.balance[k]));
+ const factor=10n**BigInt(room.scale);
+ if(rem.n*factor<=room.n*rem.d)return soe496ZeroCarry();
+ const discarded=soe496Ratio(rem.n*factor-room.n*rem.d,rem.d*factor);
+ w.productionCarry[k]=soe496Ratio(room.n,factor);return discarded;
+}
+function soe496Amounts(values){
+ if(!values||typeof values!=='object'||Array.isArray(values)||Object.keys(values).some(k=>!SOE496_FIELDS.includes(k)))throw Error('Ungültige Buchungsfelder');
+ return soe496Object(SOE496_FIELDS,k=>soe496Amount(values[k]??0));
+}
+function soe496CanPay(wallet,values){soe496Validate(wallet);const amounts=soe496Amounts(values);return SOE496_FIELDS.every(k=>soe494Compare(wallet.balance[k],amounts[k])>=0);}
+// All operations return a replacement wallet; failure never mutates the source.
+function soe496Debit(wallet,values){
+ const amounts=soe496Amounts(values);if(!soe496CanPay(wallet,amounts))return {ok:false,reason:'insufficient-balance',wallet};
+ const w=soe496Copy(wallet);
+ for(const k of SOE496_FIELDS)if(amounts[k]!=='0'){w.balance[k]=soe494Sub(w.balance[k],amounts[k]);soe496SetOverflow(w,k);if(soe496FitCarry(w,k).numerator!=='0')throw Error('Abbuchung würde Produktionsrest verlieren');}
+ return {ok:true,wallet:soe496Validate(w),debited:amounts};
+}
+// Regular salvage/production/refund obey the cap; conquest and the already
+// authorized refund path may grant overflow, exactly as their existing rules.
+function soe496Credit(wallet,values,policy='capped'){
+ if(!['capped','authorized-overflow'].includes(policy))throw Error('Ungültige Gutschriftregel');
+ const w=soe496Copy(wallet),amounts=soe496Amounts(values),credited={},discarded={},discardedCarry={};
+ for(const k of SOE496_FIELDS){
+  const ceiling=soe494Max(w.capacity[k],w.overflow[k]);
+  credited[k]=policy==='authorized-overflow'?amounts[k]:soe494Min(amounts[k],soe494Sub(ceiling,w.balance[k]));
+  discarded[k]=soe494Sub(amounts[k],credited[k]);
+  w.balance[k]=soe494Add(w.balance[k],credited[k]);
+  if(amounts[k]!=='0')soe496SetOverflow(w,k);
+  discardedCarry[k]=soe496FitCarry(w,k);
+ }
+ return {ok:true,wallet:soe496Validate(w),credited,discarded,discardedCarry};
+}
+function soe496Trade(wallet,from,to,amount){
+ soe496Key(from);soe496Key(to);if(from===to)throw Error('Gleiche Rohstoffe');
+ const a=soe496Amount(amount);if(!soe494IsInteger(a)||a==='0')throw Error('Handelsmenge muss eine positive Ganzzahl sein');
+ const received=(BigInt(a)*9n/10n).toString();
+ soe496Validate(wallet);
+ if(received==='0')return {ok:false,reason:'trade-too-small',wallet};
+ if(soe494Compare(wallet.balance[from],a)<0)return {ok:false,reason:'insufficient-balance',wallet};
+ // Trade never uses grandfathered overflow to receive more resources.
+ if(soe494Compare(soe494Add(wallet.balance[to],received),wallet.capacity[to])>0)return {ok:false,reason:'recipient-full',wallet};
+ const debit=soe496Debit(wallet,{[from]:a});const credit=soe496Credit(debit.wallet,{[to]:received});
+ if(credit.discarded[to]!=='0')throw Error('Handel nicht vollständig gutgeschrieben');
+ return {ok:true,wallet:credit.wallet,paid:a,received,fee:soe494Sub(a,received),discardedCarry:credit.discardedCarry};
+}
+// Exact rational production: rate (decimal/minute) * milliseconds / 60000.
+// Whole millionths are credited, any smaller fraction is carried exactly across
+// ticks and JSON save/reload; only actual cap overflow may be discarded.
+function soe496Production(wallet,rates,ms){
+ const w=soe496Copy(wallet),r=soe496Amounts(rates);
+ if(!Number.isSafeInteger(ms)||ms<0||ms>30*86400000)throw Error('Ungültiger Produktionszeitraum');
+ const credited={},discarded={},discardedCarry={};
+ for(const k of SOE496_FIELDS){
+  const p=soe494Parts(r[k]),rem=soe496ReadCarry(w.productionCarry[k]);
+  const d=60000n*10n**BigInt(p.scale),n=p.n*BigInt(ms);
+  // Use gcd before aligning to avoid denominators growing with every tick.
+  const g=soe496Gcd(d,rem.d),den=d/g*rem.d,num=n*(rem.d/g)+rem.n*(d/g);
+  // The local production loop clamps old authorized overflow before booking.
+  soe496SetOverflow(w,k);
+  const ceiling=soe494Max(w.capacity[k],w.overflow[k]);
+  const roomText=soe494Sub(ceiling,w.balance[k]),room=soe494Parts(roomText),factor=10n**BigInt(room.scale);
+  if(num*factor>=room.n*den){
+   // If the exact production fills all remaining space, credit even a final
+   // fraction smaller than one millionth, and report the exact excess.
+   credited[k]=roomText;
+   const excessN=num*factor-room.n*den,excessD=den*factor;
+   const ticks=excessN*SOE496_MICRO/excessD;
+   discarded[k]=soe494Text({n:ticks,scale:Number(SOE496_SCALE)});
+   discardedCarry[k]=soe496Ratio(excessN*SOE496_MICRO-ticks*excessD,excessD*SOE496_MICRO);
+   w.productionCarry[k]=soe496ZeroCarry();
+  }else{
+   const ticks=num*SOE496_MICRO/den,rest=num*SOE496_MICRO-ticks*den;
+   credited[k]=soe494Text({n:ticks,scale:Number(SOE496_SCALE)});
+   discarded[k]='0';discardedCarry[k]=soe496ZeroCarry();
+   w.productionCarry[k]=soe496Ratio(rest,den*SOE496_MICRO);
+  }
+  w.balance[k]=soe494Add(w.balance[k],credited[k]);
+  soe496SetOverflow(w,k);
+ }
+ return {ok:true,wallet:soe496Validate(w),credited,discarded,discardedCarry};
+}
+// Exact quotient and formatting: useful for future affordability and UI paths.
+function soe496Affordable(wallet,unitCosts,maximum){
+ soe496Validate(wallet);const amount=soe496Amounts(unitCosts);
+ if(!Number.isSafeInteger(maximum)||maximum<0)throw Error('Ungültige Stückzahlgrenze');
+ let cap=BigInt(maximum);
+ for(const k of SOE496_FIELDS){if(amount[k]==='0')continue;const pair=soe494Align(wallet.balance[k],amount[k]),q=pair.a/pair.b;if(q<cap)cap=q;}
+ return Number(cap);
+}
+function soe496Format(value,withFraction=true){
+ const [whole,fraction]=soe496Amount(value).split('.');
+ return whole.replace(/\B(?=(\d{3})+(?!\d))/g,'.')+(withFraction&&fraction?','+fraction:'');
+}
+
+// Canonical exact player-state schema used by the adapted server cores.
+// This code never converts an existing live row by itself. Migration is explicit
+// on a detached candidate. No numeric shadow of a balance is maintained.
+const SOE497_MODEL='soe497-exact-player-state-v1';
+function soe497ChronoRead(r){
+ if(!r||typeof r.numerator!=='string'||typeof r.denominator!=='string'||r.numerator.length>500||r.denominator.length>500||!/^\d+$/.test(r.numerator)||!/^\d+$/.test(r.denominator))throw Error('Ungültiger Chronomaterierest');
+ const n=BigInt(r.numerator),d=BigInt(r.denominator);if(d<=0n||n>=d||n<0n||JSON.stringify(soe496Ratio(n,d))!==JSON.stringify(r))throw Error('Ungültiger Chronomaterierest');return {n,d};
+}
+function soe497Wallet(s){
+ if(s?.soe497StateModel!==SOE497_MODEL)throw Error('Exaktes Spielstandformat fehlt');
+ const home=s.planets?.[0];if(!home)throw Error('Hauptplanet fehlt');
+ if(!SOE496_FIELDS.every(k=>typeof s[k]==='string'&&typeof s.soe461Overflow?.[k]==='string'))throw Error('Gemischtes Rohstoffformat');
+ const w={model:SOE496_WALLET_MODEL,balance:soe496Object(SOE496_FIELDS,k=>s[k]),overflow:soe496Object(SOE496_FIELDS,k=>s.soe461Overflow[k]),capacity:soe496Object(SOE496_FIELDS,k=>soe494Capacity(home[SOE496_STORAGE_KEYS[k]]??0)),productionCarry:structuredClone(s.soe497ProductionCarry)};
+ if(typeof s.chronomatter!=='string'||!soe494Valid(s.chronomatter)||!soe494IsInteger(s.chronomatter)||Object.hasOwn(s,'soe461ChronoFraction'))throw Error('Gemischtes Chronomaterieformat');
+ soe497ChronoRead(s.soe497ChronoCarry);return soe496Validate(w);
+}
+function soe497WriteWallet(s,w){
+ soe496Validate(w);
+ for(const k of SOE496_FIELDS){if(w.capacity[k]!==soe494Capacity(s.planets[0][SOE496_STORAGE_KEYS[k]]??0))throw Error('Lagerkapazität geändert');}
+ for(const k of SOE496_FIELDS)s[k]=w.balance[k];
+ s.soe461Overflow={...s.soe461Overflow,...w.overflow};s.soe497ProductionCarry=structuredClone(w.productionCarry);
+}
+function soe497Migrate(s){
+ if(s.soe497StateModel===SOE497_MODEL){soe497Wallet(s);return s;}
+ if(s.soe497StateModel!==undefined)throw Error('Unbekanntes Spielstandformat');
+ const w=soe496Import(s),chrono=soe496Amount(s.chronomatter??0),fraction=soe494Parts(soe496Amount(s.soe461ChronoFraction??0));
+ if(!soe494IsInteger(chrono)||fraction.n>=10n**BigInt(fraction.scale))throw Error('Ungültiger alter Chronomateriestand');
+ s.soe497StateModel=SOE497_MODEL;s.chronomatter=chrono;s.soe497ChronoCarry=soe496Ratio(fraction.n,10n**BigInt(fraction.scale));delete s.soe461ChronoFraction;
+ soe497WriteWallet(s,w);soe497Wallet(s);return s;
+}
+function soe497ValidMoney(s){
+ if(s?.soe497StateModel===undefined)return SOE496_FIELDS.every(k=>Number.isFinite(s[k]))&&!s.soe497ProductionCarry&&!s.soe497ChronoCarry;
+ if(s.soe497StateModel!==SOE497_MODEL)return false;
+ try{soe497Wallet(s);return true;}catch{return false;}
+}
+function soe497CreditChrono(s,rate,ms){
+ const old=soe497ChronoRead(s.soe497ChronoCarry),p=soe494Parts(rate),d=86400000n*10n**BigInt(p.scale),g=soe496Gcd(d,old.d);
+ const den=d/g*old.d,num=p.n*BigInt(ms)*(old.d/g)+old.n*(d/g),whole=num/den;
+ s.chronomatter=soe494Add(s.chronomatter,whole);s.soe497ChronoCarry=soe496Ratio(num%den,den);return whole.toString();
+}
+
+// Exact branch shared by the adapted Phase 2A/2B production cores.
+// ratesForExact uses the original planet-yield formula (in its isolated module).
+function soe497ExactSettle(s,now,action,ratesForExact){
+ soe497Wallet(s);
+ if(!Number.isSafeInteger(now)||now<1)throw Error('Ungültige Serverzeit');
+ if(s.realtimeVersion!==1||!s.soe461ResourceResetDone||!Number.isSafeInteger(s.lastRealtimeAt)||s.lastRealtimeAt<=0)throw Error('Spielstand noch nicht migriert');
+ const offline=action==='offline',local=action==='browser',online=s.soe485OnlineProduction===true;
+ if(local&&online)return {changed:false,receipt:null};
+ if(offline&&online)throw Error('Online-Produktion muss separat abgerechnet werden');
+ if(!offline&&!local&&!online&&action!=='enable')throw Error('Online-Pilot nicht aktiv');
+ const through=s.soe484PlayerProductionThrough??0;
+ if(!Number.isSafeInteger(through)||through<0||online&&through<=0)throw Error('Ungültige Server-Zeitmarke');
+ const last=online?through:Math.max(s.lastRealtimeAt,through),delta=Math.max(0,Math.min(now-last,30*86400000));
+ if(delta<(offline?1000:1)){
+  if(action==='enable'&&!online){s.soe485OnlineProduction=true;s.soe484PlayerProductionThrough=Math.max(last,now);return {changed:true,receipt:null};}
+  if(action==='disable'&&online){s.soe485OnlineProduction=false;return {changed:true,receipt:null};}
+  return {changed:false,receipt:null};
+ }
+ const r=ratesForExact(s),before=soe497Wallet(s),chronoBefore=s.chronomatter;
+ let w=before;
+ const receipts=[];
+ if(r.worldCount){
+  // Original Arksphere phase-9 crossing rule; rate multiplier is exact.
+  const q=s.arkMegaProject;
+  let extraMs=0;
+  if(q?.phase===9&&q.endAt>0&&q.endAt<=now){if(!Number.isSafeInteger(q.endAt))throw Error('Ungültige Projektzeit');extraMs=Math.max(0,now-Math.max(now-delta,q.endAt));}
+  const parts=[[r.perMinute,delta-extraMs]];
+  if(extraMs)parts.push([soe496Object(SOE496_FIELDS,k=>{const p=soe494Parts(r.perMinute[k]);return soe494Text({n:p.n*125n,scale:p.scale+2});}),extraMs]);
+  for(const [rates,ms] of parts)if(ms){const p=soe496Production(w,rates,ms);w=p.wallet;receipts.push({elapsedMs:ms,credited:p.credited,discarded:p.discarded,discardedCarry:p.discardedCarry});}
+  if(r.chronoWorlds)soe497CreditChrono(s,r.chronoPerDay,delta);
+ }
+ soe497WriteWallet(s,w);
+ s.soe484PlayerProductionThrough=now;
+ const receipt={serverAt:now,elapsedMs:delta,credits:{...soe496Object(SOE496_FIELDS,k=>soe494Sub(w.balance[k],before.balance[k])),chronomatter:soe494Sub(s.chronomatter,chronoBefore)},exact:true,intervals:receipts};
+ s.soe484ProductionReceipt=receipt;if(!offline&&!local)s.soe485OnlineProduction=action!=='disable';
+ soe497Wallet(s);return {changed:true,receipt};
+}
+// Absolute delivery count using exact integer/decimal ratio. Handles values
+// whose product exceeds MAX_SAFE without dropping or creating one unit.
+function soe497Earned(total,elapsed,duration){
+ if(!Number.isSafeInteger(total)||total<0||!Number.isFinite(elapsed)||!Number.isFinite(duration)||duration<=0||elapsed<0)throw Error('Ungültiger Lieferzeitpunkt');
+ const e=soe494Parts(elapsed),d=soe494Parts(duration);
+ const n=BigInt(total)*e.n*10n**BigInt(d.scale)/(d.n*10n**BigInt(e.scale));
+ return Number(n<BigInt(total)?n:BigInt(total));
+}
+
+const SOE497_ONLINE=(()=>{
+// @ts-nocheck
+// Sectors of Eternity 4.61 — server-side online production pilot (phase 2B).
+// Production formulas copied from build 20261227-menu-05.
+const GALAXY_SIZE=60,GALAXY_COUNT=100;
+const isGate=i=>i%GALAXY_SIZE===34||i%GALAXY_SIZE===35;
+const galaxyOf=i=>Math.floor(i/GALAXY_SIZE);
+const SOE426_TYPES=['Metallplanet','Kristallplanet','Neutrinoplanet','Energieplanet','Quantenplanet'];
+const FIELDS=['metal','crystal','energy','deuterium','zeroEnergy'];
+const STORAGE=['storeMetal','storeCrystal','storeEnergy','storeNeutrino','storeZero'];
+const MAX_SAVE_BYTES=32*1024*1024;
+function soe426TypeAt(p,i){if(i<=0||isGate(i))return -1;const explicit=SOE426_TYPES.indexOf(p.type);if(explicit>=0)return explicit;const h=(Math.imul(i+1,2654435761)>>>0);return h%10===0||h%10===5?Math.floor(h/10)%5:-1;}
+function soe444PlanetYield(m,c,e,d,z,economy,bonus,type,terra=0){const f=(1+(economy||0)*.05)*bonus,ef=(1+(economy||0)*.05)*bonus;const y=(base,rate,level)=>{const n=Math.max(0,Number(level)||0);return 2*Math.round(base+rate*1.5*n+rate*.12*n*(n-1))};const b=i=>(type===i?1.2:1)*(Number([m,c,d,e,z][i])>0?1+terra:1);return [Math.round(y(24,34,m)*f*b(0)),Math.round(y(7,19,c)*f*b(1)),Math.round(y(8,20,e)*ef*b(3)),d?Math.round(y(6,10,d)*f*b(2)):0,z?Math.round(y(5,12,z)*f*b(4)):0];}
+function soe478ArkChronomatter(level){return Math.max(0,Number(level)||0)*2000;}
+function validState(s){
+ return s&&Number(s.soe480Multiverse||1)===1&&Array.isArray(s.planets)&&s.planets.length===6000&&
+ s.planets.every(p=>p&&Number.isInteger(p.owner))&&s.tech&&Number.isFinite(s.turn)&&
+ soe497ValidMoney(s);
+}
+function ratesFor(s){
+ if(!validState(s))throw Error('Ungültiger Spielstand oder falsches Multiversum');
+ const full=new Set();
+ for(let g=0;g<GALAXY_COUNT;g++){
+  let owns=true;
+  for(let i=g*GALAXY_SIZE;i<(g+1)*GALAXY_SIZE;i++)if(!isGate(i)&&s.planets[i].owner!==0){owns=false;break}
+  if(owns)full.add(g);
+ }
+ const totals=[0,0,0,0,0];let chrono=0,worldCount=0;
+ for(const [i,p] of s.planets.entries()){
+  if(p.owner!==0)continue;
+  worldCount++;
+  const bonus=!isGate(i)&&full.has(galaxyOf(i))?1.1:1;
+  const terra=p.terraformer?(.02+.002*(Number(s.tech.terraforming)||0)):0;
+  const vals=soe444PlanetYield(p.mine,p.crystal,p.power,p.deutMine,p.zeroReactor,s.tech.economy,bonus,soe426TypeAt(p,i),terra);
+  for(let j=0;j<5;j++)totals[j]+=vals[j];
+  if(!isGate(i))chrono+=soe478ArkChronomatter(p.arkReactor);
+ }
+ if(s.arkMegaProject?.phase>=10)for(let j=0;j<5;j++)totals[j]*=1.25;
+ if(!totals.every(Number.isFinite)||!Number.isFinite(chrono))throw Error('Ungültige Produktionswerte');
+ return {perMinute:Object.fromEntries(FIELDS.map((k,i)=>[k,totals[i]])),chronoPerDay:chrono,worldCount,fullGalaxies:full.size};
+}
+
+// Always calculate the interval using the server clock. Keep the existing
+// lastRealtimeAt for the still-browser-based AI, queues and neutral growth.
+const MAX_INTERVAL=30*86400000;
+function clamp(s){
+ s.soe461Overflow??={};
+ for(let i=0;i<FIELDS.length;i++){
+  const k=FIELDS[i],cap=50000*Math.pow(2,Number(s.planets[0]?.[STORAGE[i]])||0);
+  const ceiling=Math.max(cap,Number(s.soe461Overflow[k])||0);
+  const value=Math.min(ceiling,Math.max(0,Number(s[k])||0));
+  if(!Number.isFinite(value)||!Number.isFinite(cap)||!Number.isFinite(ceiling))throw Error('Ungültiger Lagerwert');
+  s[k]=value;s.soe461Overflow[k]=value>cap?value:0;
+ }
+}
+function legacySettle(s,now,action="settle"){
+ if(!validState(s))throw Error('Ungültiger Spielstand oder falsches Multiversum');
+ // Old saves must first be migrated by the existing client; no credit twice.
+ if(s.realtimeVersion!==1||!s.soe461ResourceResetDone||!Number.isFinite(s.lastRealtimeAt)||s.lastRealtimeAt<=0)throw Error("Spielstand noch nicht migriert");
+ const online=s.soe485OnlineProduction===true;
+ if(!online&&action!=='enable')throw Error('Online-Pilot nicht aktiv');
+ const through=Number(s.soe484PlayerProductionThrough)||0;
+ // An independently stored cursor is essential: AI's realtime clock continues advancing.
+ if(online&&(!Number.isFinite(through)||through<=0))throw Error('Ungültige Server-Zeitmarke');
+ const last=online?through:Math.max(s.lastRealtimeAt,through);
+ const delta=Math.max(0,Math.min(now-last,MAX_INTERVAL));
+ if(!(delta>0)){
+  if(action==='enable'&&!online){s.soe485OnlineProduction=true;s.soe484PlayerProductionThrough=Math.max(last,now);return {changed:true,receipt:null};}
+  if(action==='disable'&&online){s.soe485OnlineProduction=false;return {changed:true,receipt:null};}
+  return {changed:false,receipt:null};
+ }
+ const r=ratesFor(s),before=Object.fromEntries([...FIELDS,'chronomatter'].map(k=>[k,Number(s[k])||0]));
+ if(r.worldCount){
+  // The old engine uses the snapshot's production levels throughout offline
+  // time; the final Arksphere phase gets its additional 25% from completion.
+  const q=s.arkMegaProject;
+  const extra=q?.phase===9&&q.endAt>0&&q.endAt<=now?Math.max(0,now-Math.max(now-delta,q.endAt))/60000*.25:0;
+  clamp(s);
+  for(const k of FIELDS)s[k]+=r.perMinute[k]*(delta/60000+extra);
+  clamp(s);
+  if(s.planets.some((p,i)=>p.owner===0&&!isGate(i))){
+   const amount=(Number(s.soe461ChronoFraction)||0)+r.chronoPerDay*delta/86400000;
+   if(!Number.isFinite(amount))throw Error('Ungültige Chronomaterie');
+   s.soe461ChronoFraction=amount-Math.floor(amount);
+   s.chronomatter=(Number(s.chronomatter)||0)+Math.floor(amount);
+  }
+ }
+ if(![...FIELDS,'chronomatter'].every(k=>Number.isFinite(Number(s[k]||0))))throw Error('Ungültige Gutschrift');
+ s.soe484PlayerProductionThrough=now;
+ const receipt={serverAt:now,elapsedMs:delta,credits:Object.fromEntries([...FIELDS,'chronomatter'].map(k=>[k,(Number(s[k])||0)-before[k]]))};
+ s.soe484ProductionReceipt=receipt;
+ s.soe485OnlineProduction=action!=='disable';
+ // Intentionally don't change lastRealtimeAt, turn, realtimeMinutes,
+ // AI resources, deadlines, ownership or action queue.
+ return {changed:true,receipt};
+}
+function ratesForExact(s){
+ if(!validState(s))throw Error('Ungültiger Spielstand oder falsches Multiversum');
+ const full=new Set();
+ for(let g=0;g<GALAXY_COUNT;g++){
+  let owns=true;
+  for(let i=g*GALAXY_SIZE;i<(g+1)*GALAXY_SIZE;i++)if(!isGate(i)&&s.planets[i].owner!==0){owns=false;break}
+  if(owns)full.add(g);
+ }
+ const totals=[0n,0n,0n,0n,0n];let chrono=0n,worldCount=0,chronoWorlds=0;
+ for(const [i,p] of s.planets.entries()){
+  if(p.owner!==0)continue;
+  worldCount++;
+  const bonus=!isGate(i)&&full.has(galaxyOf(i))?1.1:1;
+  const terra=p.terraformer?(.02+.002*(Number(s.tech.terraforming)||0)):0;
+  const vals=soe444PlanetYield(p.mine,p.crystal,p.power,p.deutMine,p.zeroReactor,s.tech.economy,bonus,soe426TypeAt(p,i),terra);
+  for(let j=0;j<5;j++){if(!Number.isSafeInteger(vals[j])||vals[j]<0)throw Error("Unsichere Produktionsrate");totals[j]+=BigInt(vals[j]);}
+  if(!isGate(i)){const c=soe478ArkChronomatter(p.arkReactor);if(!Number.isSafeInteger(c)||c<0)throw Error("Unsichere Chronomaterierate");chrono+=BigInt(c);chronoWorlds++;}
+ }
+ return {perMinute:Object.fromEntries(FIELDS.map((k,i)=>[k,s.arkMegaProject?.phase>=10?soe494Text({n:totals[i]*125n,scale:2}):totals[i].toString()])),chronoPerDay:chrono.toString(),chronoWorlds,worldCount,fullGalaxies:full.size};
+}
+
+function settle(s,now,action='settle'){if(s.soe497StateModel===SOE497_MODEL)return soe497ExactSettle(s,now,action,ratesForExact);return legacySettle(s,now,action);}
+return {settle,ratesForExact};
+})();
+
+const SOE497_OFFLINE=(()=>{
+// @ts-nocheck
+// Sectors of Eternity 4.61 — server-side offline production settlement (phase 2A).
+// Production formulas copied from build 20261227-menu-05.
+const GALAXY_SIZE=60,GALAXY_COUNT=100;
+const isGate=i=>i%GALAXY_SIZE===34||i%GALAXY_SIZE===35;
+const galaxyOf=i=>Math.floor(i/GALAXY_SIZE);
+const SOE426_TYPES=['Metallplanet','Kristallplanet','Neutrinoplanet','Energieplanet','Quantenplanet'];
+const FIELDS=['metal','crystal','energy','deuterium','zeroEnergy'];
+const STORAGE=['storeMetal','storeCrystal','storeEnergy','storeNeutrino','storeZero'];
+const MAX_SAVE_BYTES=32*1024*1024;
+function soe426TypeAt(p,i){if(i<=0||isGate(i))return -1;const explicit=SOE426_TYPES.indexOf(p.type);if(explicit>=0)return explicit;const h=(Math.imul(i+1,2654435761)>>>0);return h%10===0||h%10===5?Math.floor(h/10)%5:-1;}
+function soe444PlanetYield(m,c,e,d,z,economy,bonus,type,terra=0){const f=(1+(economy||0)*.05)*bonus,ef=(1+(economy||0)*.05)*bonus;const y=(base,rate,level)=>{const n=Math.max(0,Number(level)||0);return 2*Math.round(base+rate*1.5*n+rate*.12*n*(n-1))};const b=i=>(type===i?1.2:1)*(Number([m,c,d,e,z][i])>0?1+terra:1);return [Math.round(y(24,34,m)*f*b(0)),Math.round(y(7,19,c)*f*b(1)),Math.round(y(8,20,e)*ef*b(3)),d?Math.round(y(6,10,d)*f*b(2)):0,z?Math.round(y(5,12,z)*f*b(4)):0];}
+function soe478ArkChronomatter(level){return Math.max(0,Number(level)||0)*2000;}
+function validState(s){
+ return s&&Number(s.soe480Multiverse||1)===1&&Array.isArray(s.planets)&&s.planets.length===6000&&
+ s.planets.every(p=>p&&Number.isInteger(p.owner))&&s.tech&&Number.isFinite(s.turn)&&
+ soe497ValidMoney(s);
+}
+function ratesFor(s){
+ if(!validState(s))throw Error('Ungültiger Spielstand oder falsches Multiversum');
+ const full=new Set();
+ for(let g=0;g<GALAXY_COUNT;g++){
+  let owns=true;
+  for(let i=g*GALAXY_SIZE;i<(g+1)*GALAXY_SIZE;i++)if(!isGate(i)&&s.planets[i].owner!==0){owns=false;break}
+  if(owns)full.add(g);
+ }
+ const totals=[0,0,0,0,0];let chrono=0,worldCount=0;
+ for(const [i,p] of s.planets.entries()){
+  if(p.owner!==0)continue;
+  worldCount++;
+  const bonus=!isGate(i)&&full.has(galaxyOf(i))?1.1:1;
+  const terra=p.terraformer?(.02+.002*(Number(s.tech.terraforming)||0)):0;
+  const vals=soe444PlanetYield(p.mine,p.crystal,p.power,p.deutMine,p.zeroReactor,s.tech.economy,bonus,soe426TypeAt(p,i),terra);
+  for(let j=0;j<5;j++)totals[j]+=vals[j];
+  if(!isGate(i))chrono+=soe478ArkChronomatter(p.arkReactor);
+ }
+ if(s.arkMegaProject?.phase>=10)for(let j=0;j<5;j++)totals[j]*=1.25;
+ if(!totals.every(Number.isFinite)||!Number.isFinite(chrono))throw Error('Ungültige Produktionswerte');
+ return {perMinute:Object.fromEntries(FIELDS.map((k,i)=>[k,totals[i]])),chronoPerDay:chrono,worldCount,fullGalaxies:full.size};
+}
+
+// Always calculate the interval using the server clock. Keep the existing
+// lastRealtimeAt for the still-browser-based AI, queues and neutral growth.
+const MAX_INTERVAL=30*86400000;
+function clamp(s){
+ s.soe461Overflow??={};
+ for(let i=0;i<FIELDS.length;i++){
+  const k=FIELDS[i],cap=50000*Math.pow(2,Number(s.planets[0]?.[STORAGE[i]])||0);
+  const ceiling=Math.max(cap,Number(s.soe461Overflow[k])||0);
+  const value=Math.min(ceiling,Math.max(0,Number(s[k])||0));
+  if(!Number.isFinite(value)||!Number.isFinite(cap)||!Number.isFinite(ceiling))throw Error('Ungültiger Lagerwert');
+  s[k]=value;s.soe461Overflow[k]=value>cap?value:0;
+ }
+}
+function legacySettle(s,now){
+ if(!validState(s))throw Error('Ungültiger Spielstand oder falsches Multiversum');
+ // Old saves must first be migrated by the existing client; no credit twice.
+ if(s.realtimeVersion!==1||!s.soe461ResourceResetDone||!Number.isFinite(s.lastRealtimeAt)||s.lastRealtimeAt<=0)return null;
+ const last=Math.max(s.lastRealtimeAt,Number(s.soe484PlayerProductionThrough)||0);
+ const delta=Math.max(0,Math.min(now-last,MAX_INTERVAL));
+ if(delta<1000)return null;
+ const r=ratesFor(s),before=Object.fromEntries([...FIELDS,'chronomatter'].map(k=>[k,Number(s[k])||0]));
+ if(r.worldCount){
+  // The old engine uses the snapshot's production levels throughout offline
+  // time; the final Arksphere phase gets its additional 25% from completion.
+  const q=s.arkMegaProject;
+  const extra=q?.phase===9&&q.endAt>0&&q.endAt<=now?Math.max(0,now-Math.max(now-delta,q.endAt))/60000*.25:0;
+  clamp(s);
+  for(const k of FIELDS)s[k]+=r.perMinute[k]*(delta/60000+extra);
+  clamp(s);
+  if(s.planets.some((p,i)=>p.owner===0&&!isGate(i))){
+   const amount=(Number(s.soe461ChronoFraction)||0)+r.chronoPerDay*delta/86400000;
+   if(!Number.isFinite(amount))throw Error('Ungültige Chronomaterie');
+   s.soe461ChronoFraction=amount-Math.floor(amount);
+   s.chronomatter=(Number(s.chronomatter)||0)+Math.floor(amount);
+  }
+ }
+ if(![...FIELDS,'chronomatter'].every(k=>Number.isFinite(Number(s[k]||0))))throw Error('Ungültige Gutschrift');
+ s.soe484PlayerProductionThrough=now;
+ const receipt={serverAt:now,elapsedMs:delta,credits:Object.fromEntries([...FIELDS,'chronomatter'].map(k=>[k,(Number(s[k])||0)-before[k]]))};
+ s.soe484ProductionReceipt=receipt;
+ // Intentionally don't change lastRealtimeAt, turn, realtimeMinutes,
+ // AI resources, deadlines, ownership or action queue.
+ return receipt;
+}
+function ratesForExact(s){
+ if(!validState(s))throw Error('Ungültiger Spielstand oder falsches Multiversum');
+ const full=new Set();
+ for(let g=0;g<GALAXY_COUNT;g++){
+  let owns=true;
+  for(let i=g*GALAXY_SIZE;i<(g+1)*GALAXY_SIZE;i++)if(!isGate(i)&&s.planets[i].owner!==0){owns=false;break}
+  if(owns)full.add(g);
+ }
+ const totals=[0n,0n,0n,0n,0n];let chrono=0n,worldCount=0,chronoWorlds=0;
+ for(const [i,p] of s.planets.entries()){
+  if(p.owner!==0)continue;
+  worldCount++;
+  const bonus=!isGate(i)&&full.has(galaxyOf(i))?1.1:1;
+  const terra=p.terraformer?(.02+.002*(Number(s.tech.terraforming)||0)):0;
+  const vals=soe444PlanetYield(p.mine,p.crystal,p.power,p.deutMine,p.zeroReactor,s.tech.economy,bonus,soe426TypeAt(p,i),terra);
+  for(let j=0;j<5;j++){if(!Number.isSafeInteger(vals[j])||vals[j]<0)throw Error("Unsichere Produktionsrate");totals[j]+=BigInt(vals[j]);}
+  if(!isGate(i)){const c=soe478ArkChronomatter(p.arkReactor);if(!Number.isSafeInteger(c)||c<0)throw Error("Unsichere Chronomaterierate");chrono+=BigInt(c);chronoWorlds++;}
+ }
+ return {perMinute:Object.fromEntries(FIELDS.map((k,i)=>[k,s.arkMegaProject?.phase>=10?soe494Text({n:totals[i]*125n,scale:2}):totals[i].toString()])),chronoPerDay:chrono.toString(),chronoWorlds,worldCount,fullGalaxies:full.size};
+}
+
+function settle(s,now){if(s.soe497StateModel===SOE497_MODEL)return soe497ExactSettle(s,now,'offline',ratesForExact).receipt;return legacySettle(s,now);}
+return {settle,ratesForExact};
+})();
+
+const SOE497_QUEUE=(()=>{
+// @ts-nocheck
+// Sectors of Eternity 4.61 — Phase 3A (login queue settlement).
+const MAX_SAVE_BYTES=32*1024*1024;
+// Phase 3A: settle only already-paid, ordinary player jobs on login.
+// A follow-up browser tick keeps the old order of AI, combat and other systems.
+const BUILD=new Set(['hypergate','orbitalyard','defenseComplex','terafab','mine','crystal','power','shipyard','defenseYard','fort','deutMine','robotFactory','nanoFactory','replicaFactory','storeMetal','storeCrystal','storeNeutrino','storeEnergy','storeZero','techStation','arkReactor','starkTower','zeroReactor','terraformer','shieldGen','bunker']);
+const TECH=new Set(['terraforming','autoAusbau','weapons','engines','energyCore','quantumCore','economy','shields','armor','resources','colonization','deepSensors','subspace','autopilot']);
+const SHIPS=new Set(['army','transporter','fighter','cruiser','bomber','battleship','asgard','destroyer','aurora','oblivion','luminara','deathstar','commandShip']);
+const DEFENSE=new Set(['rocket','laser','particle','plasma','beam','swarm','arkPlasma','leviathan','defBunker']);
+const SINGLE=new Set(['terraformer','orbitalyard','defenseComplex']);
+const player=q=>(q?.owner??0)===0;
+const deadline=q=>Number.isFinite(q?.endAt)&&q.endAt>0;
+const count=n=>Number.isSafeInteger(n)&&n>=0;
+const due=(q,now)=>deadline(q)&&q.endAt<=now;
+function validState(s){
+ return s&&Number(s.soe480Multiverse||1)===1&&Array.isArray(s.planets)&&s.planets.length===6000&&
+ s.planets.every(p=>p&&Number.isInteger(p.owner))&&s.tech&&Number.isFinite(s.turn)&&
+ soe497ValidMoney(s);
+}
+function safeLabel(q){return String(q.label);}
+function addLog(s,line){
+ const text='Runde '+s.turn+': '+line;
+ s.log.unshift(text);s.log=s.log.slice(0,35);
+ s.soe474KnownLog??={};s.soe474KnownLog[text]=true;
+ for(const k of Object.keys(s.soe474KnownLog))if(!s.log.includes(k))delete s.soe474KnownLog[k];
+}
+function keyValue(o,k){const v=o[k]??0;if(!count(v)||v===Number.MAX_SAFE_INTEGER)throw Error('Ungültiger Auftragswert');return v;}
+function validValue(o,k){const v=o[k]??0;return count(v)&&v<Number.MAX_SAFE_INTEGER;}
+function skip(reason){return {changed:false,reason,receipt:null};}
+function settleQueues(s,now){
+ if(!validState(s))throw Error('Ungültiger Spielstand oder falsches Multiversum');
+ if(s.soe485OnlineProduction!==true)return skip('pilot-disabled');
+ // Do not anticipate old-client migrations, which can rechain, refund or remap jobs.
+ // Do not change the order of special autopilot flights or megaproject effects.
+ if(s.realtimeVersion!==1||!s.soe461ResourceResetDone||!s.soe462LocalHypergateMigrated||!s.soe467DualYardsMigrated||!s.soeLegacyBalanceV3||!s.soeFairAI2026V2||!s.planets.some(p=>p.owner===0))return skip('legacy');
+ if(!Array.isArray(s.buildQueue)||!Array.isArray(s.unitQueue)||!Array.isArray(s.log)||s.ecResearchWaiting!=null&&!Array.isArray(s.ecResearchWaiting))return skip('legacy');
+ if((s.flightQueue||[]).some(q=>player(q)&&q.apLegs?.length&&due(q,now)))return skip('special-event');
+ if([s.arkMegaProject,s.quantumNexus,s.chronosArk,s.genesisArk].some(q=>q?.phase<10&&due(q,now)))return skip('special-event');
+ // Validate normal queues completely before changing anything.
+ // Unknown items and invalid Exafabrik jobs need browser repairs/refunds.
+ for(const q of s.buildQueue){
+  if(!player(q))continue;
+  if(!q||!BUILD.has(q.key)||!deadline(q)||!Number.isInteger(q.planet)||!s.planets[q.planet]||q.key==='terafab'&&q.planet!==0)return skip('special-job');
+  if(s.planets[q.planet].owner===0&&!validValue(s.planets[q.planet],q.key))return skip('special-job');
+ }
+ const research=[s.researchQueue,...(s.ecResearchWaiting||[])].filter(Boolean);
+ for(const q of research){if(!TECH.has(q.key)||!deadline(q)||!validValue(s.tech,q.key))return skip('special-job');}
+ // A legacy or invalid production lane may need reallocation; the browser
+ // remains responsible for it, so do not partly settle that snapshot.
+ for(const q of s.unitQueue){
+  if(!player(q))continue;
+  if(!q||!(q.kind==='ship'?SHIPS:q.kind==='defense'?DEFENSE:new Set()).has(q.key)||!deadline(q)||!Number.isInteger(q.planet)||!s.planets[q.planet]||!count(q.qty)||q.qty<1||!count(q.delivered??0)||(q.delivered??0)>q.qty||!Number.isFinite(q.duration*1000)||q.duration<=0)return skip('special-job');
+  const p=s.planets[q.planet];
+  if(p.owner===0){
+   const laneCount=1+(Number(p[q.kind==='ship'?'orbitalyard':'defenseComplex']||0)>=1?1:0);
+   if(q.endAt>now&&(!count(q.lane??0)||(q.lane??0)>=laneCount))return skip('special-job');
+   if(!validValue(p,q.key)||keyValue(p,q.key)>Number.MAX_SAFE_INTEGER-q.qty)return skip('special-job');
+  }
+ }
+ // Additive completions can share the same planet/field. Guard totals before mutation.
+ const additions=new Map();
+ function reserve(target,k,n){let fields=additions.get(target);if(!fields){fields=new Map();additions.set(target,fields);}const next=(fields.get(k)||0)+n;fields.set(k,next);return Number.isSafeInteger(next)&&Number.isSafeInteger((target[k]??0)+next);}
+ for(const q of s.buildQueue){if(player(q)&&due(q,now)&&s.planets[q.planet].owner===0&&!SINGLE.has(q.key)&&!reserve(s.planets[q.planet],q.key,1))return skip('special-job');}
+ for(const q of research){if(!reserve(s.tech,q.key,1))return skip('special-job');}
+ for(const q of s.unitQueue){if(player(q)&&s.planets[q.planet].owner===0&&!reserve(s.planets[q.planet],q.key,q.qty-(q.delivered??0)))return skip('special-job');}
+ const receipt={serverAt:now,buildings:0,research:0,ships:0,defense:0,completedShipJobs:0,completedDefenseJobs:0,discarded:0,details:[]};
+ function detail(line){if(receipt.details.length<12)receipt.details.push(line);}
+ let changed=false;
+ // Match the existing processQueues order for ordinary player jobs.
+ const buildRemain=[];
+ for(const q of s.buildQueue){
+  if(!player(q)||!due(q,now)){buildRemain.push(q);continue;}
+  changed=true;const p=s.planets[q.planet];
+  if(p.owner===0){
+   p[q.key]=SINGLE.has(q.key)?1:keyValue(p,q.key)+1;
+   receipt.buildings++;const line=p.name+': '+(q.key==='terafab'?'Exafabrik':safeLabel(q))+' Stufe '+p[q.key];
+   addLog(s,'🏗 '+line+' fertiggestellt.');detail('Bau: '+line);
+  }else receipt.discarded++;
+ }
+ if(buildRemain.length!==s.buildQueue.length)s.buildQueue=buildRemain;
+ while(s.researchQueue&&due(s.researchQueue,now)){
+  const q=s.researchQueue;s.tech[q.key]=keyValue(s.tech,q.key)+1;
+  const line=safeLabel(q)+' Stufe '+s.tech[q.key];addLog(s,'🔬 '+line+' erforscht.');detail('Forschung: '+line);
+  receipt.research++;changed=true;s.researchQueue=(s.ecResearchWaiting||[]).shift()||null;
+ }
+ const unitRemain=[];
+ for(const q of s.unitQueue){
+  if(!player(q)){unitRemain.push(q);continue;}
+  const p=s.planets[q.planet],total=q.qty,delivered=q.delivered??0,durationMs=Math.max(1000,q.duration*1000);
+  const start=Number.isFinite(Number(q.startAt))?Number(q.startAt):q.endAt-durationMs;
+  const elapsed=Math.max(0,Math.min(durationMs,now-start));
+  const finished=due(q,now);
+  const earned=finished?total:(s.soe497StateModel===SOE497_MODEL?soe497Earned(total,elapsed,durationMs):Math.min(total,Math.floor(total*elapsed/durationMs)));
+  const fresh=Math.max(0,earned-delivered);
+  if(fresh&&p.owner===0){
+   const before=keyValue(p,q.key);
+   if(before>Number.MAX_SAFE_INTEGER-fresh)throw Error('Ungültige Einheitenzahl');
+   p[q.key]=before+fresh;q.delivered=delivered+fresh;changed=true;
+   receipt[q.kind==='ship'?'ships':'defense']+=fresh;
+   if(finished){const line=p.name+': '+total+' × '+safeLabel(q);addLog(s,'🚀 '+line+' fertiggestellt.');detail(line);}
+  }
+  if(finished){changed=true;if(p.owner===0)receipt[q.kind==='ship'?'completedShipJobs':'completedDefenseJobs']++;else receipt.discarded++;}
+  else unitRemain.push(q);
+ }
+ if(unitRemain.length!==s.unitQueue.length)s.unitQueue=unitRemain;
+ if(!changed)return skip('nothing-due');
+ s.soe486QueueReceipt=receipt;return {changed:true,reason:'settled',receipt};
+}
+
+return {settleQueues};
+})();
+
+const SOE497_FLIGHT=(()=>{
+// @ts-nocheck
+// Sectors of Eternity 4.61 — Phase 4A (login fleet arrivals).
+const MAX_SAVE_BYTES=32*1024*1024;
+// Phase 4A: settle only already-paid, single-leg player fleet transfers at login.
+// Attacks, AI transfers, autopilot routes and special events are left to the old simulation.
+const SHIPS=['army','transporter','fighter','cruiser','bomber','battleship','asgard','destroyer','aurora','oblivion','luminara','deathstar','commandShip'];
+const SHIP_KEYS=new Set(SHIPS);
+const count=n=>Number.isSafeInteger(n)&&n>=0;
+const player=q=>(q?.owner??0)===0;
+const deadline=q=>Number.isFinite(q?.endAt)&&q.endAt>0;
+const due=(q,now)=>deadline(q)&&q.endAt<=now;
+function validState(s){
+ return s&&Number(s.soe480Multiverse||1)===1&&Array.isArray(s.planets)&&s.planets.length===6000&&
+ s.planets.every(p=>p&&Number.isInteger(p.owner))&&s.tech&&Number.isFinite(s.turn)&&
+ soe497ValidMoney(s);
+}
+function addLog(s,line){
+ const text='Runde '+s.turn+': '+line;
+ s.log.unshift(text);s.log=s.log.slice(0,35);
+ s.soe474KnownLog??={};s.soe474KnownLog[text]=true;
+ for(const k of Object.keys(s.soe474KnownLog))if(!s.log.includes(k))delete s.soe474KnownLog[k];
+}
+function skip(reason){return {changed:false,reason,receipt:null};}
+function settleFlights(s,now){
+ if(!validState(s))throw Error('Ungültiger Spielstand oder falsches Multiversum');
+ if(s.soe485OnlineProduction!==true)return skip('pilot-disabled');
+ if(s.realtimeVersion!==1||!s.soe461ResourceResetDone||!s.soe462LocalHypergateMigrated||!s.soe467DualYardsMigrated||!s.soeLegacyBalanceV3||!s.soeFairAI2026V2||!s.planets.some(p=>p.owner===0))return skip('legacy');
+ if(!Array.isArray(s.flightQueue)||!Array.isArray(s.log))return skip('legacy');
+ if(s.flightQueue.some(q=>player(q)&&!deadline(q)))return skip('special-flight');
+ const jobs=s.flightQueue.filter(q=>player(q)&&due(q,now));
+ if(!jobs.length)return skip('nothing-due');
+ // Keep the original mega-project/legacy repair/autopilot ordering intact.
+ if([s.arkMegaProject,s.quantumNexus,s.chronosArk,s.genesisArk].some(q=>q?.phase<10&&due(q,now)))return skip('special-event');
+ if((s.buildQueue||[]).some(q=>player(q)&&q.key==='terafab'&&q.planet!==0))return skip('special-event');
+ if(s.flightQueue.some(q=>due(q,now)&&(q.apLegs!=null||q.apStop)))return skip('special-flight');
+ const plan=[],totals=new Map();
+ let totalUnits=0;
+ // Validate the entire batch before making any changes.
+ for(const q of jobs){
+  if(!Number.isInteger(q.from)||!Number.isInteger(q.to)||q.from===q.to||!s.planets[q.from]||!s.planets[q.to]||!q.fleet||typeof q.fleet!=='object'||Array.isArray(q.fleet)||Object.keys(q.fleet).some(k=>!SHIP_KEYS.has(k)||!count(q.fleet[k])))return skip('special-flight');
+  const units=SHIPS.reduce((n,k)=>n+(q.fleet[k]??0),0);
+  if(!count(units)||!units||!count(totalUnits+units))return skip('special-flight');
+  totalUnits+=units;
+  const src=s.planets[q.from],dest=s.planets[q.to],returned=dest.owner!==0;
+  // A transfer whose target AND source are lost requires the old game handling.
+  if(returned&&src.owner!==0)return skip('lost-endpoints');
+  const p=returned?src:dest;
+  let sums=totals.get(p);if(!sums){sums=new Map();totals.set(p,sums);}
+  for(const k of SHIPS){
+   const initial=p[k]??0,n=(sums.get(k)||0)+(q.fleet[k]??0);
+   if(!count(initial)||!count(n)||!count(initial+n))return skip('special-flight');
+   sums.set(k,n);
+  }
+  plan.push({q,p,returned,units});
+ }
+ const receipt={serverAt:now,arrived:0,returned:0,units:totalUnits,hyper:0,details:[]};
+ for(const {q,p,returned,units} of plan){
+  for(const k of SHIPS)p[k]=(p[k]||0)+(q.fleet[k]||0);
+  if(returned){receipt.returned++;addLog(s,'🚀 Ziel verloren: Flotte nach '+p.name+' zurückgekehrt.');}
+  else{receipt.arrived++;addLog(s,'🚀 Flotte auf '+p.name+' angekommen.');}
+  if(q.hyper===true)receipt.hyper++;
+  if(receipt.details.length<12)receipt.details.push({from:q.from,to:returned?q.from:q.to,units,returned,hyper:q.hyper===true});
+ }
+ const processed=new Set(jobs);
+ s.flightQueue=s.flightQueue.filter(q=>!processed.has(q));
+ s.soe488FlightReceipt=receipt;
+ return {changed:true,reason:'settled',receipt};
+}
+
+return {settleFlights};
+})();
+
+// Phase 5C.8 — exact browser calculation candidate. All data access is explicit;
+// never bind the live state object, call save(), run queues, or launch fleets here.
+// The caller supplies the real browser formula functions and price tables.
+function soe498BrowserKernel(d){
+ const K=SOE496_FIELDS,eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b),assert=(v,m)=>{if(!v)throw Error(m)};
+ const amount=x=>soe494Canonical(x),sum=xs=>xs.reduce((a,b)=>soe494Add(a,b),'0');
+ const uint=(x,label='Anzahl')=>{if(!Number.isSafeInteger(x)||x<0)throw Error('Ungültige '+label);return BigInt(x)};
+ const mult=(a,b)=>{const x=soe494Parts(a),y=soe494Parts(b);return amount(soe494Text({n:x.n*y.n,scale:x.scale+y.scale}));};
+ const ceil=(n,d=1n)=>{if(n<0n||d<=0n)throw Error('Ungültige Berechnung');return ((n+d-1n)/d).toString()};
+ const decRatio=x=>{const p=soe494Parts(x);return [p.n,10n**BigInt(p.scale)]};
+ const ceilMul=(a,b)=>{const [n,q]=decRatio(a),[m,r]=decRatio(b);return ceil(n*m,q*r)};
+ const scalePower=(base,factor,level,premium='1')=>{const l=uint(level,'Stufe');if(l>1000n)throw Error('Stufe außerhalb des exakten Testbereichs');const [b,bd]=decRatio(base),[n,dd]=decRatio(factor),[p,pd]=decRatio(premium);return ceil(b*p*n**l,bd*pd*dd**l)};
+ const normalizeCost=c=>{if(!Array.isArray(c)||c.length<3||c.length>5)throw Error('Ungültiger Preis');return K.map((_,i)=>amount(c[i]??0));};
+ const asAmounts=c=>Object.fromEntries(K.map((k,i)=>[k,c[i]??'0']));
+ const allAmounts=v=>soe496Amounts(v);
+ const roundedSafe=x=>Number.isSafeInteger(x)&&x>=0;
+ // Retain original already-safe price quotes; calculate mathematical decimal
+ // growth exactly only if a Number quote is outside the safe integer range.
+ function price(key,level=0){
+  uint(level,'Stufe');if(level>1000)throw Error('Stufe außerhalb des exakten Testbereichs');
+  if(!Object.hasOwn(d.costTable,key)&&!Object.hasOwn(d.unitPrices,key)&&!['terraformer','terraforming'].includes(key))throw Error('Unbekannter Baupreis');
+  const old=d.costs(key,level);
+  if(old.every(roundedSafe))return normalizeCost(old);
+  let base=d.costTable[key],factor='1.55',premium='1';
+  if(Object.hasOwn(d.unitPrices,key)){base=d.unitPrices[key];factor='1';}
+  else if(key==='terraformer'){base=[3125000,1875000,0,1250000];factor='1';}
+  else if(key==='terraforming'){base=[250000,500000,0,250000];factor='1.15';}
+  else if(key==='autopilot')factor='1.5';
+  else if(key==='orbitalyard'||key==='terafab')factor='2';
+  else if(key==='defenseComplex')factor='1';
+  else if(key==='subspace')factor='1.2';
+  else if(!['energyCore','quantumCore','hypergate'].includes(key))premium=({deepSensors:'4.5',robotFactory:'1.68',nanoFactory:'105',replicaFactory:'150'})[key]||'1.12';
+  const c=base.map(v=>scalePower(v,factor,level,premium));c[0]=ceilMul(c[0],'1.25');
+  return normalizeCost(c);
+ }
+ function researchPrice(key,level=0){
+  const c=price(key,level),old=d.costs(key,level);
+  let n=old.every(roundedSafe)?d.researchNeutrino(key,old):NaN;
+  if(!roundedSafe(n)){
+   if(key==='terraforming')n=c[3];
+   else if(key==='autopilot')n=ceilMul(scalePower(d.costTable[key][0],'1.5',level),'0.4');
+   else if(key==='hypergate')n=scalePower(7500000,'1.55',level);
+   else if(key==='subspace')n=scalePower(350000,'1.2',level);
+   else n=c[1];
+  }
+  return asAmounts([c[0],c[1],c[2],amount(n),c[4]]);
+ }
+ function unitPrice(key,qty=1,kind='ship'){
+  const q=uint(qty),unit=d.ships.find(u=>u.key===key);
+  if(kind==='ship'&&!unit||kind==='defense'&&!d.defense.some(u=>u.key===key)||!['ship','defense'].includes(kind))throw Error('Ungültige Einheit');
+  const c=price(key),extra=kind==='ship'?d.shipExtras(key):{zeroEnergy:0,chronomatter:0};
+  c[3]=amount(kind==='ship'?d.shipNeutrino(unit):d.defenseNeutrino(key));c[4]=amount(extra.zeroEnergy);
+  return {resources:asAmounts(c.map(v=>mult(v,q))),chronomatter:mult(extra.chronomatter,q)};
+ }
+ function snapshot(s){return {wallet:soe497Wallet(s),chrono:s.chronomatter,chronoCarry:s.soe497ChronoCarry};}
+ // Staged payments: validate all components and stats prior to touching the
+ // candidate. Preserve exact statistics as separate preview fields.
+ function canPay(s,v,chrono='0'){const c=amount(chrono);if(!soe494IsInteger(c))throw Error('Chronomaterie muss ganzzahlig sein');return soe496CanPay(soe497Wallet(s),v)&&soe494Compare(s.chronomatter,c)>=0;}
+ function pay(s,v,{chrono='0',military=false}={}){
+  const c=amount(chrono),a=allAmounts(v);
+  if(!canPay(s,a,c))return {ok:false,reason:'insufficient-balance'};
+  const w=soe496Debit(soe497Wallet(s),a).wallet,rest=soe494Sub(s.chronomatter,c);
+  const total=sum([...Object.values(a),c]),spent=soe494Add(s.soe498PreviewSpent??'0',total);
+  const militarySpent=military?soe494Add(s.soe498PreviewMilitarySpent??'0',total):s.soe498PreviewMilitarySpent??'0';
+  soe497WriteWallet(s,w);s.chronomatter=rest;s.soe498PreviewSpent=spent;s.soe498PreviewMilitarySpent=militarySpent;
+  return {ok:true,debited:a,chronomatter:c,total};
+ }
+ function credit(s,v,{chrono='0',policy='capped'}={}){
+  const c=amount(chrono);if(!soe494IsInteger(c))throw Error('Chronomaterie muss ganzzahlig sein');
+  const result=soe496Credit(soe497Wallet(s),v,policy),next=soe494Add(s.chronomatter,c);
+  soe497WriteWallet(s,result.wallet);s.chronomatter=next;return result;
+ }
+ function refundJob(s,c,key){return credit(s,asAmounts(normalizeCost(c)),{policy:((c[4]!=null&&amount(c[4])!=='0')||d.neutrinoBuilding(key))?'authorized-overflow':'capped'});}
+ function refundUnits(s,q){
+  const total=uint(q.qty),delivered=uint(q.delivered??0);if(delivered>total)throw Error('Ungültige gelieferte Menge');
+  if(!Array.isArray(q.paidUnitCost)||q.paidUnitCost.length!==3||q.paidUnitNeutrino==null||q.kind==='ship'&&(q.paidUnitZero==null||q.paidUnitChrono==null))throw Error('Historischer bezahlter Stückpreis fehlt');
+  const rem=total-delivered,c=normalizeCost(q.paidUnitCost);
+  c[3]=amount(q.paidUnitNeutrino);c[4]=amount(q.paidUnitZero??0);
+  return credit(s,asAmounts(c.map(v=>mult(v,rem))),{chrono:mult(q.paidUnitChrono??0,rem)});
+ }
+ function maxAffordable(s,v,chrono='0',limit=9999){
+  const w=soe497Wallet(s),a=allAmounts(v);let max=uint(limit);
+  for(const [balance,cost] of [...K.map(k=>[w.balance[k],a[k]]),[s.chronomatter,amount(chrono)]]){
+   const x=soe494Align(balance,cost);if(x.b>0n){const q=x.a/x.b;if(q<max)max=q;}
+  }return Number(max);
+ }
+ function trade(s,from,to,n){
+  const r=soe496Trade(soe497Wallet(s),from,to,n);if(!r.ok)return {ok:false,reason:r.reason};
+  const spent=soe494Add(s.soe498PreviewSpent??'0',r.fee);
+  soe497WriteWallet(s,r.wallet);s.soe498PreviewSpent=spent;return r;
+ }
+ function chronoShop(s,key,packs){
+  const q=uint(packs);if(q===0n)throw Error('Ungültige Paketmenge');const offer=d.chronoOffers.find(o=>o.key===key);if(!offer)throw Error('Unbekannter Chrono-Rohstoff');
+  const cost=mult(offer.cost,q),received=mult(d.chronoPerPack,q),next=soe494Add(s.chronomatter,received);
+  const r=pay(s,{[key]:cost});if(r.ok)s.chronomatter=next;return {...r,cost,received:r.ok?received:'0'};
+ }
+ function boostPrice(paidTotal,remainingMs,durationMs){
+  const rem=uint(remainingMs,'Restzeit'),dur=uint(durationMs,'Bauzeit');if(!dur)throw Error('Ungültige Bauzeit');
+  const [n,q]=decRatio(paidTotal);return soe494Max('1',ceil(n*(rem<dur?rem:dur),q*dur*500n));
+ }
+ function megaPrice(key,phase){
+  if(uint(phase,'Projektphase')<1n||phase>10||!Object.hasOwn(d.megas,key))throw Error('Ungültige Megaprojektphase');
+  const c=d.megas[key](phase);return {metal:amount(c[0]),crystal:amount(c[1]),deuterium:amount(c[2]),energy:amount(c[3]),zeroEnergy:amount(c[4])};
+ }
+ function flightPrice(s,fleet,from,to,hyper=false){
+  if(!Number.isInteger(from)||!Number.isInteger(to)||from<0||to<0||from>=s.planets.length||to>=s.planets.length||from===to||Object.keys(fleet).some(k=>!d.ships.some(u=>u.key===k)))throw Error('Ungültige Strecke/Flotte');
+  let light=0n,heavy=0n;
+  for(const u of d.ships){const n=uint(fleet[u.key]??0)*uint(u.fuel,'Treibstoffwert');if(u.yard<8)light+=n;else heavy+=n;}
+  const weight=light+heavy;if(!weight)return {neutrino:'0',zeroEnergy:'0',energy:'0'};
+  if(hyper)return {neutrino:'0',zeroEnergy:'2500000',energy:soe494Add('5000000',ceil(weight,5n))};
+  const g=Math.abs(d.galaxyOf(from)-d.galaxyOf(to)),dist=Math.min(g,d.galaxyCount-g),level=uint(s.tech.engines??0,'Antriebsstufe'),multN=200n-level>10n?200n-level:10n;
+  let fuel;
+  if(dist){const dd=BigInt(dist);fuel=ceil((5000n*dd+weight*(24n+9n*dd))*multN,200n);}
+  else{const [x,y]=d.pos[from],[a,b]=d.pos[to],ratio=1+Math.hypot(x-a,y-b)/450;const [p,q]=decRatio(ratio);fuel=ceil(weight*p*multN,q*200n);}
+  const total=BigInt(fuel),zero=dist?ceil(total*35n,100n):heavy?ceil(total*heavy*35n,weight*100n):'0';
+  return {neutrino:fuel,zeroEnergy:zero,energy:'0'};
+ }
+ function routePrice(s,fleet,route){if(!Array.isArray(route)||route.length<2)throw Error('Ungültige Route');const total={deuterium:'0',zeroEnergy:'0',energy:'0'};for(let i=1;i<route.length;i++){const c=flightPrice(s,fleet,route[i-1],route[i]);for(const k of Object.keys(total))total[k]=soe494Add(total[k],k==='deuterium'?c.neutrino:c[k]);}return total;}
+ function rates(s){
+  if(s.planets.length!==d.galaxySize*d.galaxyCount)throw Error('Ungültige Planetenanzahl');
+  const full=new Set();for(let g=0;g<d.galaxyCount;g++){let all=true;for(let i=g*d.galaxySize;i<(g+1)*d.galaxySize;i++)if(!d.isGate(i)&&s.planets[i].owner!==0){all=false;break;}if(all)full.add(g);}
+  let t=[0n,0n,0n,0n,0n],chrono=0n,worldCount=0,chronoWorlds=0;
+  s.planets.forEach((p,i)=>{if(p.owner!==0)return;worldCount++;const vals=d.yield(p.mine,p.crystal,p.power,p.deutMine,p.zeroReactor,s.tech.economy,!d.isGate(i)&&full.has(d.galaxyOf(i))?1.1:1,d.typeAt(p,i),p.terraformer?(.02+.002*(Number(s.tech.terraforming)||0)):0);vals.forEach((v,j)=>t[j]+=uint(v,'Einzelproduktion'));if(!d.isGate(i)){chrono+=uint(d.chronoRate(p.arkReactor),'Chronomaterierate');chronoWorlds++;}});
+  return {perMinute:Object.fromEntries(K.map((k,i)=>[k,s.arkMegaProject?.phase>=10?mult(t[i],'1.25'):t[i].toString()])),chronoPerDay:chrono.toString(),chronoWorlds,worldCount,fullGalaxies:full.size};
+ }
+ function settleLocal(s,now){
+  // The actual browser uses an independent production watermark and must not
+  // duplicate a credit while online production is server-owned.
+  if(s.soe485OnlineProduction===true)return {changed:false,receipt:null};
+  // Reuse the exact settlement core, but permit sub-second browser ticks.
+  // Local cursor moves only when positive elapsed time has been booked.
+  const cursor=Math.max(s.lastRealtimeAt,s.soe484PlayerProductionThrough??0);
+  if(now<=cursor)return {changed:false,receipt:null};
+  // Explicit local branch of the shared exact production kernel: no server
+  // ownership flag is activated, even for the sub-second browser interval.
+  return soe497ExactSettle(s,now,'browser',rates);
+ }
+ function fmt(v){const [w,f]=amount(v).split('.');return w.replace(/\B(?=(\d{3})+(?!\d))/g,'.')+(f?','+f:'');}
+ function storage(s,k){soe496Key(k);const w=soe497Wallet(s),room=soe494Compare(w.balance[k],w.capacity[k])<0?soe494Sub(w.capacity[k],w.balance[k]):'0';const x=soe494Align(w.balance[k],w.capacity[k]);return {balance:w.balance[k],capacity:w.capacity[k],overflow:w.overflow[k],room,percent:x.b===0n?100:Number((x.a*10000n/x.b)>10000n?10000n:x.a*10000n/x.b)/100,text:fmt(w.balance[k])+' / '+fmt(w.capacity[k])};}
+ function preview(original,now=Date.now()){
+  const start=performance.now(),source=JSON.stringify(original),s=soe497Migrate(structuredClone(original));assert(s!==original,'Kopie fehlt');
+  assert(rates(s).worldCount>0,'Keine eigenen Planeten');
+  const rate=rates(s),serverRate=SOE497_ONLINE.ratesForExact(s);assert(eq(rate,serverRate),'Browser-/Server-Produktionsraten unterschiedlich');
+  const t=now-60000;s.lastRealtimeAt=t;s.soe484PlayerProductionThrough=t;s.soe485OnlineProduction=false;
+  const server=structuredClone(s),split=structuredClone(s),before=snapshot(s);
+  const full=settleLocal(s,now);assert(full.changed&&full.receipt.exact,'Browserproduktion fehlt');
+  SOE497_OFFLINE.settle(server,now);assert(eq(snapshot(s),snapshot(server)),'Browser/Server abweichend');
+  settleLocal(split,t+12345);settleLocal(split,now);assert(eq(snapshot(s),snapshot(split)),'Teilbuchungen abweichend');
+  const snap=snapshot(s);assert(!settleLocal(s,now).changed&&eq(snapshot(s),snap),'Doppelte Produktion');
+  s.soe485OnlineProduction=true;assert(!settleLocal(s,now+60000).changed&&eq(snapshot(s),snap),'Serverproduktion im Browser erneut gebucht');s.soe485OnlineProduction=false;
+  // Actual inventory prices; the large-number payment fixtures are separate
+  // synthetic wallets with ample capacity, NOT changes to real balances.
+  const building=price('mine',original.planets[0].mine??0),research=researchPrice('economy',original.tech.economy??0);
+  const lab=structuredClone(s);for(const k of K){lab.planets[0][SOE496_STORAGE_KEYS[k]]=100;lab[k]='900719925474099300001.123456789';lab.soe461Overflow[k]='0';lab.soe497ProductionCarry[k]=soe496ZeroCarry();}lab.chronomatter='900719925474099300001';lab.soe497ChronoCarry=soe496ZeroCarry();soe497Wallet(lab);
+  const baseline=snapshot(lab),payBack=(values,options={})=>{const b=snapshot(lab);assert(pay(lab,values,options).ok,'Abbuchung fehlgeschlagen');for(const k of K)assert(lab[k]===soe494Sub(b.wallet.balance[k],values[k]??'0'),'Abbuchung ungenau: '+k);credit(lab,values,{chrono:options.chrono??'0'});assert(eq(snapshot(lab),b),'Erstattung ungenau');};
+  payBack({metal:'1'});
+  const buildingBefore=snapshot(lab);assert(pay(lab,asAmounts(building)).ok,'Bautest nicht bezahlt');refundJob(lab,building,'mine');assert(eq(snapshot(lab),buildingBefore),'Bau-Erstattung ungenau');
+  payBack(research);
+  const qty=100000000000,ship=unitPrice('commandShip',qty),def=unitPrice('leviathan',qty,'defense');
+  payBack(ship.resources,{chrono:ship.chronomatter,military:true});payBack(def.resources,{military:true});
+  // Cancel an already paid job using recorded cost and undelivered units.
+  const unit=unitPrice('commandShip',1),paid=unitPrice('commandShip',qty);
+  assert(pay(lab,paid.resources,{chrono:paid.chronomatter}).ok,'Testauftrag nicht bezahlt');
+  const delivered=7,beforeRefund=snapshot(lab),refund=refundUnits(lab,{kind:'ship',qty,delivered,paidUnitCost:K.slice(0,3).map(k=>unit.resources[k]),paidUnitNeutrino:unit.resources.deuterium,paidUnitZero:unit.resources.zeroEnergy,paidUnitChrono:unit.chronomatter});
+  for(const k of K)assert(refund.credited[k]===mult(unit.resources[k],BigInt(qty-delivered)),'Falsche Teil-Erstattung');
+  assert(lab.metal===soe494Add(beforeRefund.wallet.balance.metal,refund.credited.metal),'Teil-Erstattung ungenau');
+  const failedBefore=JSON.stringify(lab);assert(!pay(lab,{metal:soe494Add(lab.metal,'1')}).ok&&JSON.stringify(lab)===failedBefore,'Ungültige Zahlung nicht atomar');
+  const tradeBefore=snapshot(lab),tradeAmount='100000000000000001',tr=trade(lab,'metal','crystal',tradeAmount);assert(tr.ok&&tr.received==='90000000000000000'&&lab.metal===soe494Sub(tradeBefore.wallet.balance.metal,tradeAmount)&&lab.crystal===soe494Add(tradeBefore.wallet.balance.crystal,tr.received),'Handel ungenau');
+  const cb=lab.chronomatter,shop=chronoShop(lab,'metal',1000000000);assert(shop.ok&&lab.chronomatter===soe494Add(cb,shop.received),'Chrono-Shop ungenau');assert(boostPrice('10000000000000000001',500,1000)==='10000000000000001','Chrono-Beschleunigung ungenau');
+  for(const k of Object.keys(d.megas))payBack(megaPrice(k,10));payBack({energy:'100000'});payBack(asAmounts(price('terraformer')));
+  const fleet={commandShip:qty,fighter:qty},route=[0,1,d.galaxySize],flight=routePrice(lab,fleet,route);payBack(flight,{military:true});const hyper=flightPrice(lab,fleet,0,1,true);payBack({deuterium:hyper.neutrino,energy:hyper.energy,zeroEnergy:hyper.zeroEnergy},{military:true});
+  assert(maxAffordable(lab,unit.resources,unit.chronomatter,qty)===qty,'Maximalmenge falsch');
+  const store=storage(lab,'metal');assert(store.text.includes(',123456789'),'Lageranzeige verliert Nachkommastellen');
+  const reload=JSON.parse(JSON.stringify(lab));assert(eq(snapshot(reload),snapshot(lab)),'JSON-Rundlauf nicht exakt');
+  assert(source===JSON.stringify(original),'Original-Spielstand wurde verändert');
+  return {phase:'5C.8',model:SOE497_MODEL,status:'browser-preview-complete',actualWorlds:rate.worldCount,credits:full.receipt.credits,nextMineMetal:building[0],nextResearchMetal:research.metal,units:qty,shipMetal:ship.resources.metal,defenseMetal:def.resources.metal,tradeReceived:tr.received,chronoReceived:shop.received,flightNeutrino:flight.deuterium,largeBalance:baseline.wallet.balance.metal,display:store.text,checks:{production:true,split:true,duplicate:true,onlineGuard:true,building:true,research:true,ship:true,defense:true,refund:true,invalidPayment:true,trade:true,chrono:true,mega:true,scan:true,terraformer:true,flight:true,max:true,storage:true,roundtrip:true},gameStateChanged:false,liveMigrationReady:false,testMs:Math.round((performance.now()-start)*100)/100};
+ }
+ return {price,researchPrice,unitPrice,canPay,pay,credit,refundJob,refundUnits,maxAffordable,trade,chronoShop,boostPrice,megaPrice,flightPrice,routePrice,rates,settleLocal,storage,fmt,preview};
+}
+
+return soe498BrowserKernel({
+ costTable:COST,unitPrices:SOE316_SHIP_PRICES,ships:SHIPS,defense:DEFENSE,
+ costs, researchNeutrino:soeResearchNeutrino,shipNeutrino:soeShipNeutrinoCost,shipExtras:soe463ShipExtras,
+ defenseNeutrino:soeDefenseNeutrino,neutrinoBuilding:soe468NeutrinoBuilding,
+ chronoOffers:SOE473_CHRONO_OFFERS,chronoPerPack:SOE473_CHRONO_PER_PACK,
+ megas:{ark:soe416Costs,nexus:soe434Costs,singularity:soe437Costs,expedition:soe438Costs},
+ galaxySize:GALAXY_SIZE,galaxyCount:GALAXY_COUNT,galaxyOf,isGate,pos:POS,yield:soe444PlanetYield,typeAt:soe426TypeAt,chronoRate:soe478ArkChronomatter
+})
+;
+})();
+</script>
 </body></html>
