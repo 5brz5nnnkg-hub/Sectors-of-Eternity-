@@ -4195,7 +4195,7 @@ soe377Round=soe376Measure('KI-Nachberechnung pro Runde',soe377Round);soeAIProduc
 window.soe376Performance=()=>Object.fromEntries(Object.entries(soe376Metrics).map(([k,m])=>[k,{Aufrufe:m.n,Mittel_ms:Math.round(m.sum/m.n*10)/10,Maximum_ms:Math.round(m.max*10)/10,Letzter_ms:Math.round(m.last*10)/10}]));
 function next(){realtimeStep();render()}
 (()=>{const nav=$('tabs');if(!nav)return;const order=['build','xxx','lager','research','defense','fleet','war','trade','messages','ranking','alliance'];order.forEach(k=>{const btn=nav.querySelector('[data-tab="'+k+'"]');if(btn)nav.appendChild(btn)});})();
-$('galaxySelect').onchange=e=>{activeGalaxy=Number(e.target.value);selected=activeGalaxy*GALAXY_SIZE;render()};$('planetQuickSelect').onchange=e=>{selected=activeGalaxy*GALAXY_SIZE+Number(e.target.value);tab=state.planets[selected]?.owner===0?'build':'war';render()};$('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});$('battleClose').onclick=()=>$('battleOverlay').classList.remove('open');$('battleOverlay').onclick=e=>{if(e.target===$('battleOverlay'))$('battleOverlay').classList.remove('open')};$('end').onclick=()=>{realtimeStep();render()};$('endMap').onclick=next;$('save').onclick=async()=>{if(save()){try{await soePending;toast('Spielstand gespeichert!')}catch(e){toast('Speichern fehlgeschlagen')}}};$('reset').onclick=()=>toast('Ein Neustart steht im Spielermenü nicht zur Verfügung.');const SOE479_BUILD='20261229-exact-server-integration-5c7-01';
+$('galaxySelect').onchange=e=>{activeGalaxy=Number(e.target.value);selected=activeGalaxy*GALAXY_SIZE;render()};$('planetQuickSelect').onchange=e=>{selected=activeGalaxy*GALAXY_SIZE+Number(e.target.value);tab=state.planets[selected]?.owner===0?'build':'war';render()};$('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});$('battleClose').onclick=()=>$('battleOverlay').classList.remove('open');$('battleOverlay').onclick=e=>{if(e.target===$('battleOverlay'))$('battleOverlay').classList.remove('open')};$('end').onclick=()=>{realtimeStep();render()};$('endMap').onclick=next;$('save').onclick=async()=>{if(save()){try{await soePending;toast('Spielstand gespeichert!')}catch(e){toast('Speichern fehlgeschlagen')}}};$('reset').onclick=()=>toast('Ein Neustart steht im Spielermenü nicht zur Verfügung.');const SOE479_BUILD='20261229-exact-server-integration-5c7-landscape-01';
 var soe479Paused=true,soe479ReleaseBoot;
 const soe479LocalReady=(async()=>{soeDB=await soeOpen();return true;})();
 const soe479BootGate=new Promise(resolve=>{soe479ReleaseBoot=resolve});
@@ -7734,4 +7734,41 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 </script>
 
+<style id="soe-mobile-landscape-map-space">
+/* Only the existing mobile landscape shell. No change to desktop or portrait. */
+html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen]>header{
+  display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;
+  align-items:stretch!important;justify-content:flex-start!important;gap:3px!important;
+  padding-top:calc(2px + env(safe-area-inset-top,0px))!important;padding-bottom:3px!important;
+}
+html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen]>header>div:first-child{
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  grid-template-rows:34px!important;align-content:center!important;align-items:stretch!important;
+  align-self:stretch!important;justify-content:stretch!important;
+  width:100%!important;max-width:none!important;min-width:0!important;min-height:0!important;
+  margin:0!important;padding:0!important;gap:4px!important;flex:0 0 auto!important;
+}
+html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen]>header>div:first-child>.soe-settings-wrap{grid-area:1/1}
+html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen]>header #soeHomeButton{grid-area:1/2}
+html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen]>header #soeMobileTradeButton{grid-area:1/3}
+html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen]>header #soeMobileScanButton{grid-area:1/4}
+html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen]>header :is(#soeSettingsTrigger,#soeHomeButton,#soeMobileTradeButton,#soeMobileScanButton){
+  width:100%!important;min-width:0!important;max-width:none!important;
+  min-height:34px!important;height:34px!important;max-height:34px!important;
+  padding:3px 4px!important;font-size:clamp(10px,1.8vw,13px)!important;
+  justify-content:center!important;white-space:nowrap!important;
+}
+/* Hide only the resource display. Production, storage and sync continue as before. */
+html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen]>header #resources{
+  display:none!important;
+}
+/* Keep the labelled selects and Info, remove their redundant visible labels
+   in the map view so the entire SVG gets another line of vertical space. */
+html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen="map"] .galaxy-switch label{
+  font-size:0!important;line-height:0!important;gap:0!important;
+}
+html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen="map"] .galaxy-switch select{
+  font-size:16px!important;line-height:normal!important;
+}
+</style>
 </body></html>
