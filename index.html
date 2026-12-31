@@ -650,10 +650,9 @@ header>div:last-child button{white-space:nowrap!important}
 .combat-overview section{background:linear-gradient(160deg,#0a223c,#07172b);border-color:#2b9acb;padding:16px}
 .combat-overview h3{font-size:17px;line-height:1.35;margin:0 0 12px}
 .combat-overview .combat-tech{margin:0 0 14px;gap:7px}
-.ec66-totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0 15px}
-.ec66-totals>div{border:1px solid #22b9e4;border-radius:9px;background:linear-gradient(160deg,#0e4160,#08243d);padding:10px 5px;text-align:center;min-width:0}
-.ec66-totals small{display:block;font-size:11px;color:#bdeaff;white-space:normal}
-.ec66-totals strong{display:block;font-size:21px;color:#fff;margin-top:5px;font-variant-numeric:tabular-nums}
+.ec66-totals{display:grid;grid-template-columns:max-content max-content;justify-content:start;align-items:baseline;gap:8px 14px;margin:10px 0 15px;padding:10px;border:1px solid #22b9e4;border-radius:9px;background:linear-gradient(160deg,#0e4160,#08243d);box-sizing:border-box;min-width:0;max-width:100%;overflow-x:auto;scrollbar-color:#22b9e4 #08243d}
+.ec66-totals>small{display:block;text-align:left;font-size:clamp(11px,0.9vw,13px);line-height:1.35;color:#bdeaff;white-space:nowrap}
+.ec66-totals>strong{display:block;text-align:left;font-size:clamp(14px,1.15vw,19px);line-height:1.35;color:#fff;margin:0;font-variant-numeric:tabular-nums;white-space:nowrap}
 .ec66-units-title{color:#a9eaff;margin:13px 0 5px;font-size:13px}
 .combat-overview .combat-units{max-height:260px;overflow-y:auto;scrollbar-color:#1aa5d2 #07182b}
 .combat-overview .combat-units>div{padding:7px 2px}
@@ -851,11 +850,7 @@ header .soe14-legacy-actions,header #save,header #reset{display:none!important;v
 #ec67WarMount .ec114-consumption-row .ec-attack-consumption{width:100%;box-sizing:border-box;margin-top:0;min-height:0}
 @media(max-width:950px){#ec67WarMount .ec114-attack-preview{grid-template-columns:minmax(0,1fr)!important}}
 </style><style id="soe-v123-combat-alignment">
-/* Gleich hohe Statistikfelder mit sauber ausgerichteten Überschriften */
-.combat-overview .ec66-totals{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
-.combat-overview .ec66-totals>div{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:8px;min-height:90px;box-sizing:border-box;padding:12px 4px}
-.combat-overview .ec66-totals small{display:flex;align-items:center;justify-content:center;min-height:34px;line-height:1.2;text-align:center;overflow-wrap:anywhere;font-size:clamp(10px,0.85vw,12px)}
-.combat-overview .ec66-totals strong{margin-top:auto;font-size:clamp(17px,1.35vw,22px);line-height:1.25}
+/* Kampfsummen: gemeinsame Beschriftungs- und Wertespalte, linksbündige Zahlen. */
 .combat-overview>section{min-width:0}
 .soe123-survivors{margin:16px 0;padding:14px;border:1px solid #257fa8;border-radius:10px;background:#071d33}
 .soe123-survivors h3{margin:0 0 10px;color:#e8faff;font-size:17px}
@@ -1527,7 +1522,7 @@ img,svg,canvas{max-width:100%}
 .soe-ranking-table th,.soe-ranking-table td{padding:9px 10px;border-bottom:1px solid rgba(89,173,218,.17);white-space:nowrap}
 .soe-ranking-table th{position:sticky;top:0;background:#102b44;z-index:1}
 .soe-ranking-table td:nth-child(5){color:#b6f3ff}
-</style><style id="soe-battle-historical-clarity">.soe-battle-before-label{font-size:12px;color:#a7d7ef;margin:3px 0 9px}.soe-battle-clarify{font-size:12px;line-height:1.5;color:#c8e5f7;background:#0a2841;border:1px solid #236284;border-radius:8px;padding:9px 12px;margin:9px 0}</style><style id="soe-map-no-caret">
+</style><style id="soe-battle-historical-clarity">.soe-battle-clarify{font-size:12px;line-height:1.5;color:#c8e5f7;background:#0a2841;border:1px solid #236284;border-radius:8px;padding:9px 12px;margin:9px 0}</style><style id="soe-map-no-caret">
 #galaxyFallback, #galaxyFallback *, #galaxy, .mapbox { caret-color: transparent !important; user-select: none !important; -webkit-user-select: none !important; -webkit-touch-callout: none !important; }
 </style>
 <style>.soe-rank-pages{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.soe-rank-pages .soe-rank-first{flex:0 0 100%;box-sizing:border-box}.soe-rank-pages button{flex:1;padding:12px 6px;border:1px solid #23c5e8;border-radius:8px;background:#0c627b;color:white;font-weight:bold}.soe-rank-pages button:disabled{opacity:1;background:#12364e;border-color:#91eaff;color:#91eaff}</style><style id="soe-ranking-no-caret">
@@ -3774,7 +3769,7 @@ function combatTotals(fleet,defense,owner,fort=0){
 }
 function combatTotalsPanel(fleet,defense,owner,fort=0){
  const v=combatTotals(fleet,defense,owner,fort),fmt=n=>n.toLocaleString('de-DE');
- return '<div class="ec66-totals"><div><small>⚔ Gesamtangriff</small><strong>'+fmt(v.attack)+'</strong></div><div><small>🛡 Gesamtschild</small><strong>'+fmt(v.shield)+'</strong></div><div><small>◈ Gesamtpanzerung</small><strong>'+fmt(v.armor)+'</strong></div></div>';
+ return '<div class="ec66-totals"><small>⚔ Gesamtangriff</small><strong>'+fmt(v.attack)+'</strong><small>🛡 Gesamtschild</small><strong>'+fmt(v.shield)+'</strong><small>◈ Gesamtpanzerung</small><strong>'+fmt(v.armor)+'</strong></div>';
 }
 function combatDetailedUnits(fleet,defense,owner){
  const t=techOf(owner),wp=1+(t.weapons||0)*.1,sp=1+(t.shields||0)*.1,ap=1+(t.armor||0)*.1;
@@ -3792,7 +3787,7 @@ function combatDetailedUnits(fleet,defense,owner){
  return '<div class="ec66-tablewrap"><table class="ec66-table"><thead><tr><th>Einheit</th><th>Anzahl</th><th>⚔ Angriff</th><th>🛡 Schild</th><th>◈ Panzerung</th></tr></thead><tbody>'+rows+'</tbody><tfoot><tr><th>Gesamt</th>'+sum.map(v=>'<th>'+fmt(v)+'</th>').join('')+'</tr></tfoot></table></div>';
 }
 function combatSide(name,fleet,defense,owner,tech,fort=0){
- return '<section><h3>'+(defense?'🛡 Verteidiger':'⚔ Angreifer')+' · '+escapeHTML(name)+'</h3><p class="soe-battle-before-label">📸 Bestand zu Beginn dieses Kampfes (nicht der aktuelle Planetenbestand)</p>'+combatTotalsPanel(fleet,defense,owner,fort)+'<h4 class="ec66-units-title">⚗ Forschungsbonus</h4>'+techPanel(tech)+'<h4 class="ec66-units-title">'+(defense?'🚀 Schiffe & Verteidigungsanlagen':'🚀 Angreifende Schiffe')+'</h4>'+combatDetailedUnits(fleet,defense,owner)+(defense&&fort?'<p class="hint">Waffenkomplex: +'+(fort*4)+' Gesamtangriff (in der oberen Summe enthalten)</p>':'')+'</section>';
+ return '<section><h3>'+(defense?'🛡 Verteidiger':'⚔ Angreifer')+' · '+escapeHTML(name)+'</h3>'+combatTotalsPanel(fleet,defense,owner,fort)+'<h4 class="ec66-units-title">⚗ Forschungsbonus</h4>'+techPanel(tech)+'<h4 class="ec66-units-title">'+(defense?'🚀 Schiffe & Verteidigungsanlagen':'🚀 Angreifende Schiffe')+'</h4>'+combatDetailedUnits(fleet,defense,owner)+(defense&&fort?'<p class="hint">Waffenkomplex: +'+(fort*4)+' Gesamtangriff (in der oberen Summe enthalten)</p>':'')+'</section>';
 }
 function ecAttackConsumption(from,to,fleet){
  const fmt=n=>Math.max(0,Math.ceil(Number(n)||0)).toLocaleString('de-DE');
@@ -4195,7 +4190,7 @@ soe377Round=soe376Measure('KI-Nachberechnung pro Runde',soe377Round);soeAIProduc
 window.soe376Performance=()=>Object.fromEntries(Object.entries(soe376Metrics).map(([k,m])=>[k,{Aufrufe:m.n,Mittel_ms:Math.round(m.sum/m.n*10)/10,Maximum_ms:Math.round(m.max*10)/10,Letzter_ms:Math.round(m.last*10)/10}]));
 function next(){realtimeStep();render()}
 (()=>{const nav=$('tabs');if(!nav)return;const order=['build','xxx','lager','research','defense','fleet','war','trade','messages','ranking','alliance'];order.forEach(k=>{const btn=nav.querySelector('[data-tab="'+k+'"]');if(btn)nav.appendChild(btn)});})();
-$('galaxySelect').onchange=e=>{activeGalaxy=Number(e.target.value);selected=activeGalaxy*GALAXY_SIZE;render()};$('planetQuickSelect').onchange=e=>{selected=activeGalaxy*GALAXY_SIZE+Number(e.target.value);tab=state.planets[selected]?.owner===0?'build':'war';render()};$('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});$('battleClose').onclick=()=>$('battleOverlay').classList.remove('open');$('battleOverlay').onclick=e=>{if(e.target===$('battleOverlay'))$('battleOverlay').classList.remove('open')};$('end').onclick=()=>{realtimeStep();render()};$('endMap').onclick=next;$('save').onclick=async()=>{if(save()){try{await soePending;toast('Spielstand gespeichert!')}catch(e){toast('Speichern fehlgeschlagen')}}};$('reset').onclick=()=>toast('Ein Neustart steht im Spielermenü nicht zur Verfügung.');const SOE479_BUILD='20270101-landscape-pan-window-5c15-06';
+$('galaxySelect').onchange=e=>{activeGalaxy=Number(e.target.value);selected=activeGalaxy*GALAXY_SIZE;render()};$('planetQuickSelect').onchange=e=>{selected=activeGalaxy*GALAXY_SIZE+Number(e.target.value);tab=state.planets[selected]?.owner===0?'build':'war';render()};$('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});$('battleClose').onclick=()=>$('battleOverlay').classList.remove('open');$('battleOverlay').onclick=e=>{if(e.target===$('battleOverlay'))$('battleOverlay').classList.remove('open')};$('end').onclick=()=>{realtimeStep();render()};$('endMap').onclick=next;$('save').onclick=async()=>{if(save()){try{await soePending;toast('Spielstand gespeichert!')}catch(e){toast('Speichern fehlgeschlagen')}}};$('reset').onclick=()=>toast('Ein Neustart steht im Spielermenü nicht zur Verfügung.');const SOE479_BUILD='20270101-combat-totals-rows-5c15-07';
 var soe479Paused=true,soe479ReleaseBoot;
 const soe479LocalReady=(async()=>{soeDB=await soeOpen();return true;})();
 const soe479BootGate=new Promise(resolve=>{soe479ReleaseBoot=resolve});
