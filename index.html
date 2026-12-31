@@ -4195,7 +4195,7 @@ soe377Round=soe376Measure('KI-Nachberechnung pro Runde',soe377Round);soeAIProduc
 window.soe376Performance=()=>Object.fromEntries(Object.entries(soe376Metrics).map(([k,m])=>[k,{Aufrufe:m.n,Mittel_ms:Math.round(m.sum/m.n*10)/10,Maximum_ms:Math.round(m.max*10)/10,Letzter_ms:Math.round(m.last*10)/10}]));
 function next(){realtimeStep();render()}
 (()=>{const nav=$('tabs');if(!nav)return;const order=['build','xxx','lager','research','defense','fleet','war','trade','messages','ranking','alliance'];order.forEach(k=>{const btn=nav.querySelector('[data-tab="'+k+'"]');if(btn)nav.appendChild(btn)});})();
-$('galaxySelect').onchange=e=>{activeGalaxy=Number(e.target.value);selected=activeGalaxy*GALAXY_SIZE;render()};$('planetQuickSelect').onchange=e=>{selected=activeGalaxy*GALAXY_SIZE+Number(e.target.value);tab=state.planets[selected]?.owner===0?'build':'war';render()};$('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});$('battleClose').onclick=()=>$('battleOverlay').classList.remove('open');$('battleOverlay').onclick=e=>{if(e.target===$('battleOverlay'))$('battleOverlay').classList.remove('open')};$('end').onclick=()=>{realtimeStep();render()};$('endMap').onclick=next;$('save').onclick=async()=>{if(save()){try{await soePending;toast('Spielstand gespeichert!')}catch(e){toast('Speichern fehlgeschlagen')}}};$('reset').onclick=()=>toast('Ein Neustart steht im Spielermenü nicht zur Verfügung.');const SOE479_BUILD='20270101-landscape-context-5c15-03';
+$('galaxySelect').onchange=e=>{activeGalaxy=Number(e.target.value);selected=activeGalaxy*GALAXY_SIZE;render()};$('planetQuickSelect').onchange=e=>{selected=activeGalaxy*GALAXY_SIZE+Number(e.target.value);tab=state.planets[selected]?.owner===0?'build':'war';render()};$('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});$('battleClose').onclick=()=>$('battleOverlay').classList.remove('open');$('battleOverlay').onclick=e=>{if(e.target===$('battleOverlay'))$('battleOverlay').classList.remove('open')};$('end').onclick=()=>{realtimeStep();render()};$('endMap').onclick=next;$('save').onclick=async()=>{if(save()){try{await soePending;toast('Spielstand gespeichert!')}catch(e){toast('Speichern fehlgeschlagen')}}};$('reset').onclick=()=>toast('Ein Neustart steht im Spielermenü nicht zur Verfügung.');const SOE479_BUILD='20270101-landscape-gates-nozoom-5c15-04';
 var soe479Paused=true,soe479ReleaseBoot;
 const soe479LocalReady=(async()=>{soeDB=await soeOpen();return true;})();
 const soe479BootGate=new Promise(resolve=>{soe479ReleaseBoot=resolve});
@@ -7702,8 +7702,8 @@ html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen]>header :is
   if(headerRow&&homeButton){headerRow.insertBefore(topScan,homeButton);headerRow.insertBefore(topTrade,homeButton);}
   const dialog=document.createElement('dialog');dialog.id='soeMobileDialog';dialog.innerHTML='<div class="soe-mobile-dialog-head"><h2 id="soeMobileDialogTitle"></h2><button type="button">✕ Schließen</button></div><div id="soeMobileDialogBody"></div>';dialog.setAttribute('aria-labelledby','soeMobileDialogTitle');body.append(dialog);dialog.querySelector('button').onclick=()=>dialog.close();
   const backdrop=document.createElement('button');backdrop.type='button';backdrop.id='soeLandscapeBackdrop';backdrop.setAttribute('aria-label','Fenster schließen');backdrop.tabIndex=-1;layout.append(backdrop);
-  const planetMenu=document.createElement('section');planetMenu.id='soeLandscapePlanetMenu';planetMenu.hidden=true;planetMenu.setAttribute('role','dialog');planetMenu.setAttribute('aria-labelledby','soeLandscapePlanetName');
-  planetMenu.innerHTML='<header class="soe-map-planet-head"><span class="soe-map-planet-orb" aria-hidden="true"></span><div><strong id="soeLandscapePlanetName"></strong><small>Eigener Planet</small></div></header><button type="button" data-map-planet-action="attack"><span aria-hidden="true">⚔</span>Angreifen</button><button type="button" data-map-planet-action="move"><span aria-hidden="true">🚀</span>Flottenbewegung</button><button type="button" data-map-planet-action="build"><span aria-hidden="true">🏗</span>Versorgung</button><button type="button" data-map-planet-action="research"><span aria-hidden="true">🔬</span>Forschung</button>';
+  const planetMenu=document.createElement('section');planetMenu.id='soeLandscapePlanetMenu';planetMenu.hidden=true;planetMenu.setAttribute('role','dialog');planetMenu.setAttribute('aria-label','Planetenaktionen');
+  planetMenu.innerHTML='<button type="button" data-map-planet-action="attack"><span aria-hidden="true">⚔</span>Angreifen</button><button type="button" data-map-planet-action="move"><span aria-hidden="true">🚀</span>Flottenbewegung</button><button type="button" data-map-planet-action="build"><span aria-hidden="true">🏗</span>Versorgung</button><button type="button" data-map-planet-action="research"><span aria-hidden="true">🔬</span>Forschung</button><button type="button" data-map-planet-action="galaxy" hidden>◎ Galaxie wechseln</button>';
   layout.append(planetMenu);
   let active=false,screen='map',current=null,zoom=1,attackOpen=false,wasLandscape=false,portraitMap=null;
   let menuPlanet=null,menuSide='left',landscapeAction=null,landscapeSource=null,contextSerial=0;
@@ -7722,16 +7722,56 @@ html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen]>header :is
    if(!Number.isFinite(x)||x<bounds.left||x>bounds.right)x=(bounds.left+bounds.right)/2;
    setMenuSide(x<bounds.left+bounds.width/2?'right':'left');
   }
+  function connectedGalaxyGate(picked){
+   if(!Number.isInteger(picked)||picked<0||!state?.planets?.[picked]||!isGate(picked))return null;
+   const target=gateDestination(picked);
+   return Number.isInteger(target)&&target>=0&&!!state.planets[target]&&gateConnected(picked,target)?target:null;
+  }
+  function refreshPlanetMenu(picked){
+   const own=state?.planets?.[picked]?.owner===0,target=connectedGalaxyGate(picked);
+   for(const kind of Object.keys(landscapeActionTabs))planetMenu.querySelector('button[data-map-planet-action="'+kind+'"]').hidden=!own;
+   const gateButton=planetMenu.querySelector('button[data-map-planet-action="galaxy"]');
+   gateButton.hidden=target===null;
+   if(target!==null){
+    const number=galaxyOf(target)+1;
+    gateButton.textContent='◎ Zu Galaxie '+number;
+    gateButton.setAttribute('aria-label','Karte von Galaxie '+number+' anzeigen');
+   }
+   return own||target!==null;
+  }
   function showPlanetMenu(picked,pointerX){
-   if(!landscapeMode()||screen!=='map'||!Number.isInteger(picked)||state?.planets?.[picked]?.owner!==0||selected!==picked){closePlanetMenu();return;}
+   if(!landscapeMode()||screen!=='map'||!Number.isInteger(picked)||selected!==picked||!refreshPlanetMenu(picked)){closePlanetMenu();return;}
    if(menuPlanet===picked&&!planetMenu.hidden){closePlanetMenu();return;}
    menuPlanet=picked;
-   planetMenu.querySelector('#soeLandscapePlanetName').textContent=state.planets[picked].name;
    positionPlanetMenu(picked,pointerX);planetMenu.hidden=false;
+  }
+  function centerLandscapePlanet(picked){
+   if(!landscapeMode()||screen!=='map'||selected!==picked||galaxyOf(picked)!==activeGalaxy)return;
+   try{
+    const [x,y]=ecTerritoryCenter(galaxyOf(picked),localIndex(picked));
+    const r=mapBox.getBoundingClientRect(),svgRect=mapSvg.getBoundingClientRect();
+    const cx=svgRect.left+x*svgRect.width/1130,cy=svgRect.top+y*svgRect.height/800;
+    mapBox.scrollLeft=Math.max(0,Math.min(mapBox.scrollWidth-mapBox.clientWidth,mapBox.scrollLeft+cx-(r.left+r.width/2)));
+    mapBox.scrollTop=Math.max(0,Math.min(mapBox.scrollHeight-mapBox.clientHeight,mapBox.scrollTop+cy-(r.top+r.height/2)));
+   }catch(_){}
   }
   function openLandscapeAction(kind){
    const source=menuPlanet;
-   if(!landscapeMode()||!Object.hasOwn(landscapeActionTabs,kind)||source===null||source!==selected||state?.planets?.[source]?.owner!==0){closePlanetMenu();return;}
+   if(!landscapeMode()||source===null||source!==selected){closePlanetMenu();return;}
+   if(kind==='galaxy'){
+    const target=connectedGalaxyGate(source);
+    if(target===null){closePlanetMenu();return;}
+    // This is map navigation only, not a flight or a conquest. Normal map
+    // visibility checks still run inside render; gateways may be viewed even
+    // when foreign-owned, just as from the existing galaxy selector.
+    closePlanetMenu();resetLandscapeAction();attackOpen=false;
+    screen='map';body.dataset.soeMobileScreen='map';
+    activeGalaxy=galaxyOf(target);selected=target;tab=state.planets[target].owner===0?'build':'war';
+    render();update();
+    requestAnimationFrame(()=>centerLandscapePlanet(target));
+    return;
+   }
+   if(!Object.hasOwn(landscapeActionTabs,kind)||state?.planets?.[source]?.owner!==0){closePlanetMenu();return;}
    closePlanetMenu();landscapeAction=kind;landscapeSource=source;command.dataset.soeMapAction=kind;setMenuSide(menuSide);
    // Attack and transfer use the selected planet as their source; supply and
    // research use the existing building/technology tabs without copying logic.
@@ -7759,7 +7799,7 @@ html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen]>header :is
   function update(){
    if(!active)return;
    if(screen==='tab')current=activeTab();
-   if(menuPlanet!==null&&(!landscapeMode()||screen!=='map'||selected!==menuPlanet||state?.planets?.[menuPlanet]?.owner!==0))closePlanetMenu();
+   if(menuPlanet!==null&&(!landscapeMode()||screen!=='map'||selected!==menuPlanet||!refreshPlanetMenu(menuPlanet)))closePlanetMenu();
    if(landscapeAction&&(!landscapeMode()||selected!==landscapeSource||state?.planets?.[landscapeSource]?.owner!==0)){
     resetLandscapeAction();screen='map';body.dataset.soeMobileScreen='map';
    }
@@ -7802,8 +7842,9 @@ html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen]>header :is
    return {x:r.left-b.left-mapBox.clientLeft+mapBox.scrollLeft,y:r.top-b.top-mapBox.clientTop+mapBox.scrollTop};
   }
   function mapWorld(x,y){const o=mapOrigin();return {x:(mapBox.scrollLeft+x-o.x)/zoom,y:(mapBox.scrollTop+y-o.y)/zoom};}
-  function updateZoomButtons(){tools.querySelector('[data-mobile-zoom="-1"]').disabled=zoom<=minMapZoom()+.00001;tools.querySelector('[data-mobile-zoom="1"]').disabled=zoom>=2.99999;}
+  function updateZoomButtons(){tools.querySelector('[data-mobile-zoom="-1"]').disabled=landscapeMode()||zoom<=minMapZoom()+.00001;tools.querySelector('[data-mobile-zoom="1"]').disabled=landscapeMode()||zoom>=2.99999;}
   function setMapZoom(next,worldX,worldY,focusX,focusY){
+   if(landscapeMode())return;
    zoom=Math.max(minMapZoom(),Math.min(3,next));mapBox.style.setProperty('--soe-map-size',(zoom*100)+'%');
    // Force the new scrollable dimensions before applying the anchored scroll position.
    void mapBox.scrollWidth;
@@ -7813,7 +7854,7 @@ html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen]>header :is
   tools.addEventListener('click',e=>{
    const b=e.target.closest('button');if(!active||!b)return;
    if(b===attackToggle){attackOpen=!attackOpen;updateAttackLayout();if(attackOpen)document.getElementById('a154Exit')?.focus({preventScroll:true});return;}
-   const delta=Number(b.dataset.mobileZoom);if(!delta)return;
+   const delta=Number(b.dataset.mobileZoom);if(!delta||landscapeMode())return;
    const fx=mapBox.clientWidth/2,fy=mapBox.clientHeight/2;
    const world=mapWorld(fx,fy);
    const next=orientationQuery.matches&&delta<0&&zoom<=1.00001?minMapZoom():orientationQuery.matches&&delta>0&&zoom<1?1:zoom+delta*.5;
@@ -7826,7 +7867,10 @@ html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen]>header :is
   const mapTouches=e=>Array.from(e.touches).filter(t=>mapBox.contains(t.target));
   function mapPoint(t){const r=mapBox.getBoundingClientRect();return {x:t.clientX-r.left-mapBox.clientLeft,y:t.clientY-r.top-mapBox.clientTop};}
   function pinchPoint(ts){const a=mapPoint(ts[0]),b=mapPoint(ts[1]);return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))};}
-  function startPinch(ts){if(landscapeMode())closePlanetMenu();const m=pinchPoint(ts),world=mapWorld(m.x,m.y);gestureUsed=true;gesture={kind:'pinch',start:m,zoom,x:world.x,y:world.y};}
+  function startPinch(ts){
+   if(landscapeMode()){++contextSerial;closePlanetMenu();gestureUsed=true;gesture={kind:'blocked-multitouch'};return;}
+   const m=pinchPoint(ts),world=mapWorld(m.x,m.y);gestureUsed=true;gesture={kind:'pinch',start:m,zoom,x:world.x,y:world.y};
+  }
   function startPan(t){const m=mapPoint(t);gesture={kind:'pan',start:m,left:mapBox.scrollLeft,top:mapBox.scrollTop};}
   mapBox.addEventListener('touchstart',e=>{
    if(!active)return;const ts=mapTouches(e);if(!ts.length)return;
@@ -7837,7 +7881,9 @@ html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen]>header :is
   mapBox.addEventListener('touchmove',e=>{
    if(!active||!gesture)return;const ts=mapTouches(e);if(!ts.length)return;
    if(ts.length>=2){
-    e.preventDefault();if(gesture.kind!=='pinch')startPinch(ts);
+    e.preventDefault();
+    if(landscapeMode()){if(gesture.kind!=='blocked-multitouch')startPinch(ts);return;}
+    if(gesture.kind!=='pinch')startPinch(ts);
     const m=pinchPoint(ts);setMapZoom(gesture.zoom*m.d/gesture.start.d,gesture.x,gesture.y,m.x,m.y);
    }else{
     if(gesture.kind!=='pan')startPan(ts[0]);
@@ -7850,6 +7896,7 @@ html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen]>header :is
    if(gestureUsed){if(e.cancelable)e.preventDefault();suppressMapClickUntil=Date.now()+450;}
    if(ts.length>=2)startPinch(ts);else if(ts.length===1)startPan(ts[0]);else{gesture=null;gestureUsed=false;if(mapSvg)mapSvg._soe472GestureActive=false;}
   }
+  for(const event of ['gesturestart','gesturechange','gestureend'])mapBox.addEventListener(event,e=>{if(landscapeMode()&&e.cancelable)e.preventDefault();},{passive:false});
   mapBox.addEventListener('touchend',endMapGesture,{passive:false});
   mapBox.addEventListener('touchcancel',endMapGesture,{passive:false});
   // A pinch/pan must never trigger the planet's click handler on lift.
@@ -7894,12 +7941,13 @@ html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen]>header :is
    else if(!enable&&active){closePlanetMenu();resetLandscapeAction();active=false;gesture=null;gestureUsed=false;suppressMapClickUntil=0;if(mapSvg)mapSvg._soe472GestureActive=false;root.classList.remove('soe-mobile-app','soe-mobile-landscape','soe-mobile-attack-open','soe-mobile-landscape-overlay');map.inert=false;command.removeAttribute('role');command.removeAttribute('aria-label');document.getElementById('planetOverview').removeAttribute('role');document.getElementById('planetOverview').removeAttribute('aria-label');wasLandscape=false;attackOpen=false;portraitMap=null;zoom=1;mapBox.style.removeProperty('--soe-map-size');delete body.dataset.soeMobileScreen;switcher.setAttribute('aria-hidden','true');root.style.removeProperty('--soe-mobile-height');root.style.removeProperty('--soe-mobile-top');if(dialog.open)dialog.close();return;}
    if(!active)return;
    const landscape=orientationQuery.matches,entering=landscape&&!wasLandscape,leaving=!landscape&&wasLandscape;
+   if(entering||leaving){++contextSerial;gesture=null;gestureUsed=false;suppressMapClickUntil=0;if(mapSvg)mapSvg._soe472GestureActive=false;}
    if(entering){portraitMap={zoom,left:mapBox.scrollLeft,top:mapBox.scrollTop};closePlanetMenu();resetLandscapeAction();screen='map';body.dataset.soeMobileScreen='map';attackOpen=false;zoom=1;mapBox.style.setProperty('--soe-map-size','100%');}
    if(leaving){closePlanetMenu();resetLandscapeAction();screen='map';body.dataset.soeMobileScreen='map';attackOpen=false;zoom=portraitMap?.zoom||1;mapBox.style.setProperty('--soe-map-size',(zoom*100)+'%');}
    wasLandscape=landscape;root.classList.toggle('soe-mobile-landscape',landscape);size();update();updateZoomButtons();
    if(entering||leaving)requestAnimationFrame(()=>{
     if(!active||orientationQuery.matches!==landscape)return;
-    if(entering){mapBox.scrollLeft=0;mapBox.scrollTop=Math.max(0,(mapBox.scrollHeight-mapBox.clientHeight)/2);}
+    if(entering){mapBox.scrollLeft=Math.max(0,(mapBox.scrollWidth-mapBox.clientWidth)/2);mapBox.scrollTop=Math.max(0,(mapBox.scrollHeight-mapBox.clientHeight)/2);if(typeof state!=='undefined'&&state?.planets?.[selected])centerLandscapePlanet(selected);}
     else if(portraitMap){mapBox.scrollLeft=portraitMap.left;mapBox.scrollTop=portraitMap.top;portraitMap=null;}
     updateZoomButtons();
    });
@@ -8142,6 +8190,11 @@ html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen] .galaxy-la
 html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen]>.wrap>.galaxy-layout>.panel:first-child>#mapContainer{
  padding:0!important;box-shadow:none!important;border-radius:0!important
 }
+/* The fixed native map is pannable in both directions on typical phones.
+   Portrait still uses its existing variable zoom size. */
+html.soe-mobile-app.soe-mobile-landscape #mapContainer #galaxyFallback{
+ width:max(100%,1130px)!important;height:auto!important;aspect-ratio:1130/800!important;margin:0!important;touch-action:none!important
+}
 html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen="map"] #soeLandscapePlanetMenu:not([hidden]){
  display:flex!important;position:absolute!important;z-index:4!important;top:50%!important;bottom:auto!important;left:5px!important;right:auto!important;transform:translateY(-50%)!important;
  flex-direction:column!important;gap:clamp(5px,1.8dvh,9px)!important;width:clamp(192px,29%,340px)!important;max-width:calc(50% - 8px)!important;max-height:calc(100% - 16px)!important;overflow-y:auto!important;
@@ -8150,11 +8203,6 @@ html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen="map"] #soe
  touch-action:pan-y!important;overscroll-behavior:contain
 }
 html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen="map"] #soeLandscapePlanetMenu[data-side="right"]:not([hidden]){left:auto!important;right:5px!important}
-#soeLandscapePlanetMenu .soe-map-planet-head{display:flex!important;flex-direction:row!important;align-items:center!important;gap:10px!important;position:static!important;padding:0!important;margin:0 0 2px!important;border:0!important;background:none!important;box-shadow:none!important}
-#soeLandscapePlanetMenu .soe-map-planet-head>div{display:flex;flex-direction:column;min-width:0;gap:3px}
-#soeLandscapePlanetMenu .soe-map-planet-head strong{font-size:clamp(14px,2.4vw,24px);font-weight:780;line-height:1.15;overflow-wrap:anywhere;color:#f2fbff}
-#soeLandscapePlanetMenu .soe-map-planet-head small{font-size:clamp(10px,1.5vw,14px);color:#72e6f4;font-weight:650}
-#soeLandscapePlanetMenu .soe-map-planet-orb{display:block;flex:0 0 clamp(26px,4.2vw,48px);width:clamp(26px,4.2vw,48px);aspect-ratio:1;border:1px solid #6be6f8;border-radius:50%;background:radial-gradient(circle at 30% 23%,#d1f6ff 0%,#62d1e8 12%,#349fc7 32%,#0b487e 64%,#072c4e 85%);box-shadow:0 0 12px #00d9ff70}
 #soeLandscapePlanetMenu button[data-map-planet-action]{
  display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:clamp(5px,1vw,12px)!important;
  min-width:0!important;width:100%!important;min-height:44px!important;height:auto!important;flex:0 0 auto!important;box-sizing:border-box!important;
@@ -8162,6 +8210,7 @@ html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen="map"] #soe
  color:#f0fbff!important;font-size:clamp(12px,1.85vw,19px)!important;line-height:1.16!important;font-weight:700!important;
  border:1px solid #2ed3ed!important;border-radius:8px!important;background:linear-gradient(145deg,#123b53,#081f36)!important;box-shadow:inset 0 1px #ffffff12!important
 }
+#soeLandscapePlanetMenu button[data-map-planet-action][hidden]{display:none!important}
 #soeLandscapePlanetMenu button[data-map-planet-action]>span{font-size:clamp(17px,2.6vw,27px);flex:none;color:#80deff}
 #soeLandscapePlanetMenu button[data-map-planet-action]:active{background:#17647c!important}
 #soeLandscapePlanetMenu button[data-map-planet-action]:focus-visible{outline:2px solid #c1fbff;outline-offset:2px}
