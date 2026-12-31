@@ -4195,7 +4195,7 @@ soe377Round=soe376Measure('KI-Nachberechnung pro Runde',soe377Round);soeAIProduc
 window.soe376Performance=()=>Object.fromEntries(Object.entries(soe376Metrics).map(([k,m])=>[k,{Aufrufe:m.n,Mittel_ms:Math.round(m.sum/m.n*10)/10,Maximum_ms:Math.round(m.max*10)/10,Letzter_ms:Math.round(m.last*10)/10}]));
 function next(){realtimeStep();render()}
 (()=>{const nav=$('tabs');if(!nav)return;const order=['build','xxx','lager','research','defense','fleet','war','trade','messages','ranking','alliance'];order.forEach(k=>{const btn=nav.querySelector('[data-tab="'+k+'"]');if(btn)nav.appendChild(btn)});})();
-$('galaxySelect').onchange=e=>{activeGalaxy=Number(e.target.value);selected=activeGalaxy*GALAXY_SIZE;render()};$('planetQuickSelect').onchange=e=>{selected=activeGalaxy*GALAXY_SIZE+Number(e.target.value);tab=state.planets[selected]?.owner===0?'build':'war';render()};$('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});$('battleClose').onclick=()=>$('battleOverlay').classList.remove('open');$('battleOverlay').onclick=e=>{if(e.target===$('battleOverlay'))$('battleOverlay').classList.remove('open')};$('end').onclick=()=>{realtimeStep();render()};$('endMap').onclick=next;$('save').onclick=async()=>{if(save()){try{await soePending;toast('Spielstand gespeichert!')}catch(e){toast('Speichern fehlgeschlagen')}}};$('reset').onclick=()=>toast('Ein Neustart steht im Spielermenü nicht zur Verfügung.');const SOE479_BUILD='20261230-background-clock-5c15-01';
+$('galaxySelect').onchange=e=>{activeGalaxy=Number(e.target.value);selected=activeGalaxy*GALAXY_SIZE;render()};$('planetQuickSelect').onchange=e=>{selected=activeGalaxy*GALAXY_SIZE+Number(e.target.value);tab=state.planets[selected]?.owner===0?'build':'war';render()};$('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});$('battleClose').onclick=()=>$('battleOverlay').classList.remove('open');$('battleOverlay').onclick=e=>{if(e.target===$('battleOverlay'))$('battleOverlay').classList.remove('open')};$('end').onclick=()=>{realtimeStep();render()};$('endMap').onclick=next;$('save').onclick=async()=>{if(save()){try{await soePending;toast('Spielstand gespeichert!')}catch(e){toast('Speichern fehlgeschlagen')}}};$('reset').onclick=()=>toast('Ein Neustart steht im Spielermenü nicht zur Verfügung.');const SOE479_BUILD='20261231-landscape-map-overlay-5c15-01';
 var soe479Paused=true,soe479ReleaseBoot;
 const soe479LocalReady=(async()=>{soeDB=await soeOpen();return true;})();
 const soe479BootGate=new Promise(resolve=>{soe479ReleaseBoot=resolve});
@@ -7701,13 +7701,21 @@ html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen]>header :is
   const topTrade=document.createElement('button');topTrade.type='button';topTrade.id='soeMobileTradeButton';topTrade.className='soe472-top-action';topTrade.innerHTML='<span aria-hidden="true">⇄</span><span>Handel</span>';
   if(headerRow&&homeButton){headerRow.insertBefore(topScan,homeButton);headerRow.insertBefore(topTrade,homeButton);}
   const dialog=document.createElement('dialog');dialog.id='soeMobileDialog';dialog.innerHTML='<div class="soe-mobile-dialog-head"><h2 id="soeMobileDialogTitle"></h2><button type="button">✕ Schließen</button></div><div id="soeMobileDialogBody"></div>';dialog.setAttribute('aria-labelledby','soeMobileDialogTitle');body.append(dialog);dialog.querySelector('button').onclick=()=>dialog.close();
-  let active=false,screen='map',current=null,zoom=1,attackOpen=true,wasLandscape=false;
+  const backdrop=document.createElement('button');backdrop.type='button';backdrop.id='soeLandscapeBackdrop';backdrop.setAttribute('aria-label','Fenster schließen');backdrop.tabIndex=-1;layout.append(backdrop);
+  let active=false,screen='map',current=null,zoom=1,attackOpen=false,wasLandscape=false,portraitMap=null;
   const attackToggle=tools.querySelector('#soeMobileAttackToggle');
   function updateAttackLayout(){
    const open=active&&orientationQuery.matches&&screen==='map'&&attackOpen;
    const changed=root.classList.contains('soe-mobile-attack-open')!==open;
    root.classList.toggle('soe-mobile-attack-open',open);
    attackToggle.setAttribute('aria-pressed',String(open));
+   const overlay=active&&orientationQuery.matches&&(open||screen!=='map');
+   root.classList.toggle('soe-mobile-landscape-overlay',overlay);
+   if(map.inert!==overlay)map.inert=overlay;
+   if(overlay&&(screen==='tab'||open)){command.setAttribute('role','dialog');command.setAttribute('aria-label',open?'Flotte – Angriff':(labels[current]||'Planetenmenü'));}
+   else{command.removeAttribute('role');command.removeAttribute('aria-label');}
+   const overview=document.getElementById('planetOverview');
+   if(overlay&&screen==='overview'){overview.setAttribute('role','dialog');overview.setAttribute('aria-label','Planetendetails');}else{overview.removeAttribute('role');overview.removeAttribute('aria-label');}
    if(changed)document.dispatchEvent(new Event('soe-mobile-attack-layout'));
   }
   function size(){if(!active)return;const h=window.visualViewport?.height||window.innerHeight;root.style.setProperty('--soe-mobile-height',Math.max(1,Math.floor(h))+'px');root.style.setProperty('--soe-mobile-top', Math.max(0,Math.floor(window.visualViewport?.offsetTop||0))+'px');}
@@ -7727,10 +7735,10 @@ html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen]>header :is
   }
   function show(key){
    if(!active)return;
-   if(key==='map'||key==='overview'){if(key==='map'&&screen!=='map'&&orientationQuery.matches)attackOpen=true;screen=key;body.dataset.soeMobileScreen=screen;update();if(key==='overview')document.getElementById('planetOverview').scrollTop=0;return;}
+   if(key==='map'||key==='overview'){attackOpen=false;screen=key;body.dataset.soeMobileScreen=screen;update();if(key==='overview')document.getElementById('planetOverview').scrollTop=0;return;}
    const b=tabs.querySelector('button[data-tab="'+key+'"]');if(!b)return;
    const changed=screen!=='tab'||current!==key;
-   screen='tab';current=key;body.dataset.soeMobileScreen=screen;
+   attackOpen=false;screen='tab';current=key;body.dataset.soeMobileScreen=screen;
    // Same real game tab handler as on desktop; no duplicate game content or state.
    b.click();update();
    if(changed)content.scrollTop=0;
@@ -7740,22 +7748,36 @@ html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen]>header :is
   nav.addEventListener('click',select);settings?.addEventListener('click',select);
   topTrade.addEventListener('click',()=>{if(active){closeSettings();show('trade')}});
   topScan.addEventListener('click',()=>{if(!active)return;const scan=document.getElementById('soe195ScanBtn');if(scan&&!scan.disabled&&Number(state?.tech?.deepSensors||0)>=1){closeSettings();show('map');scan.click()}});
-  winHead.querySelector('button').onclick=()=>show('map');overviewHead.querySelector('button').onclick=()=>show('map');details.onclick=()=>show('overview');
+  backdrop.onclick=()=>show('map');winHead.querySelector('button').onclick=()=>show('map');overviewHead.querySelector('button').onclick=()=>show('map');details.onclick=()=>show('overview');
   function popup(title,bodyText){dialog.querySelector('h2').textContent=title;const dst=document.getElementById('soeMobileDialogBody');dst.replaceChildren();for(const line of bodyText){const p=document.createElement('p');p.textContent=line;dst.append(p)}if(!dialog.open)dialog.showModal();}
+  function minMapZoom(){
+   if(!active||!orientationQuery.matches||!mapBox.clientWidth)return 1;
+   const cs=getComputedStyle(mapBox);
+   const usable=Math.max(1,mapBox.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom));
+   return Math.min(1,usable*1130/(mapBox.clientWidth*800));
+  }
+  function mapOrigin(){
+   if(!orientationQuery.matches)return {x:0,y:0};
+   const r=mapSvg.getBoundingClientRect(),b=mapBox.getBoundingClientRect();
+   return {x:r.left-b.left-mapBox.clientLeft+mapBox.scrollLeft,y:r.top-b.top-mapBox.clientTop+mapBox.scrollTop};
+  }
+  function mapWorld(x,y){const o=mapOrigin();return {x:(mapBox.scrollLeft+x-o.x)/zoom,y:(mapBox.scrollTop+y-o.y)/zoom};}
+  function updateZoomButtons(){tools.querySelector('[data-mobile-zoom="-1"]').disabled=zoom<=minMapZoom()+.00001;tools.querySelector('[data-mobile-zoom="1"]').disabled=zoom>=2.99999;}
   function setMapZoom(next,worldX,worldY,focusX,focusY){
-   zoom=Math.max(1,Math.min(3,next));mapBox.style.setProperty('--soe-map-size',(zoom*100)+'%');
+   zoom=Math.max(minMapZoom(),Math.min(3,next));mapBox.style.setProperty('--soe-map-size',(zoom*100)+'%');
    // Force the new scrollable dimensions before applying the anchored scroll position.
    void mapBox.scrollWidth;
-   mapBox.scrollLeft=worldX*zoom-focusX;mapBox.scrollTop=worldY*zoom-focusY;
-   tools.querySelector('[data-mobile-zoom="-1"]').disabled=zoom<=1.00001;
-   tools.querySelector('[data-mobile-zoom="1"]').disabled=zoom>=2.99999;
+   const o=mapOrigin();mapBox.scrollLeft=o.x+worldX*zoom-focusX;mapBox.scrollTop=o.y+worldY*zoom-focusY;
+   updateZoomButtons();
   }
   tools.addEventListener('click',e=>{
    const b=e.target.closest('button');if(!active||!b)return;
-   if(b===attackToggle){attackOpen=!attackOpen;updateAttackLayout();return;}
+   if(b===attackToggle){attackOpen=!attackOpen;updateAttackLayout();if(attackOpen)document.getElementById('a154Exit')?.focus({preventScroll:true});return;}
    const delta=Number(b.dataset.mobileZoom);if(!delta)return;
    const fx=mapBox.clientWidth/2,fy=mapBox.clientHeight/2;
-   setMapZoom(zoom+delta*.5,(mapBox.scrollLeft+fx)/zoom,(mapBox.scrollTop+fy)/zoom,fx,fy);
+   const world=mapWorld(fx,fy);
+   const next=orientationQuery.matches&&delta<0&&zoom<=1.00001?minMapZoom():orientationQuery.matches&&delta>0&&zoom<1?1:zoom+delta*.5;
+   setMapZoom(next,world.x,world.y,fx,fy);
   });
   tools.querySelector('[data-mobile-zoom="-1"]').disabled=true;
   let gesture=null,gestureUsed=false,suppressMapClickUntil=0;
@@ -7764,7 +7786,7 @@ html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen]>header :is
   const mapTouches=e=>Array.from(e.touches).filter(t=>mapBox.contains(t.target));
   function mapPoint(t){const r=mapBox.getBoundingClientRect();return {x:t.clientX-r.left-mapBox.clientLeft,y:t.clientY-r.top-mapBox.clientTop};}
   function pinchPoint(ts){const a=mapPoint(ts[0]),b=mapPoint(ts[1]);return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))};}
-  function startPinch(ts){const m=pinchPoint(ts);gestureUsed=true;gesture={kind:'pinch',start:m,zoom,x:(mapBox.scrollLeft+m.x)/zoom,y:(mapBox.scrollTop+m.y)/zoom};}
+  function startPinch(ts){const m=pinchPoint(ts),world=mapWorld(m.x,m.y);gestureUsed=true;gesture={kind:'pinch',start:m,zoom,x:world.x,y:world.y};}
   function startPan(t){const m=mapPoint(t);gesture={kind:'pan',start:m,left:mapBox.scrollLeft,top:mapBox.scrollTop};}
   mapBox.addEventListener('touchstart',e=>{
    if(!active)return;const ts=mapTouches(e);if(!ts.length)return;
@@ -7812,8 +7834,18 @@ html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen]>header :is
   function sync(){
    const enable=mobileQuery.matches;
    if(enable&&!active){closeLegacyFull();active=true;screen='map';current=null;body.dataset.soeMobileScreen='map';switcher.setAttribute('aria-hidden','false');root.classList.add('soe-mobile-app');window.scrollTo(0,0);}
-   else if(!enable&&active){active=false;gesture=null;gestureUsed=false;suppressMapClickUntil=0;if(mapSvg)mapSvg._soe472GestureActive=false;root.classList.remove('soe-mobile-app','soe-mobile-landscape','soe-mobile-attack-open');wasLandscape=false;attackOpen=true;delete body.dataset.soeMobileScreen;switcher.setAttribute('aria-hidden','true');root.style.removeProperty('--soe-mobile-height');root.style.removeProperty('--soe-mobile-top');if(dialog.open)dialog.close();return;}
-   if(!active)return;const landscape=orientationQuery.matches;if(landscape&&!wasLandscape)attackOpen=true;wasLandscape=landscape;root.classList.toggle('soe-mobile-landscape',landscape);size();update();
+   else if(!enable&&active){active=false;gesture=null;gestureUsed=false;suppressMapClickUntil=0;if(mapSvg)mapSvg._soe472GestureActive=false;root.classList.remove('soe-mobile-app','soe-mobile-landscape','soe-mobile-attack-open','soe-mobile-landscape-overlay');map.inert=false;command.removeAttribute('role');command.removeAttribute('aria-label');document.getElementById('planetOverview').removeAttribute('role');document.getElementById('planetOverview').removeAttribute('aria-label');wasLandscape=false;attackOpen=false;portraitMap=null;zoom=1;mapBox.style.removeProperty('--soe-map-size');delete body.dataset.soeMobileScreen;switcher.setAttribute('aria-hidden','true');root.style.removeProperty('--soe-mobile-height');root.style.removeProperty('--soe-mobile-top');if(dialog.open)dialog.close();return;}
+   if(!active)return;
+   const landscape=orientationQuery.matches,entering=landscape&&!wasLandscape,leaving=!landscape&&wasLandscape;
+   if(entering){portraitMap={zoom,left:mapBox.scrollLeft,top:mapBox.scrollTop};attackOpen=false;zoom=1;mapBox.style.setProperty('--soe-map-size','100%');}
+   if(leaving){attackOpen=false;zoom=portraitMap?.zoom||1;mapBox.style.setProperty('--soe-map-size',(zoom*100)+'%');}
+   wasLandscape=landscape;root.classList.toggle('soe-mobile-landscape',landscape);size();update();updateZoomButtons();
+   if(entering||leaving)requestAnimationFrame(()=>{
+    if(!active||orientationQuery.matches!==landscape)return;
+    if(entering){mapBox.scrollLeft=0;mapBox.scrollTop=Math.max(0,(mapBox.scrollHeight-mapBox.clientHeight)/2);}
+    else if(portraitMap){mapBox.scrollLeft=portraitMap.left;mapBox.scrollTop=portraitMap.top;portraitMap=null;}
+    updateZoomButtons();
+   });
   }
   // Existing game render() changes the active tab and selected planet. Reflect those changes without replacing inputs.
   const observer=new MutationObserver(update);
@@ -7821,7 +7853,7 @@ html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen]>header :is
   for(const id of ['planetTitle','planetInfo','soeMessageCount']){const el=document.getElementById(id);if(el)observer.observe(el,{childList:true,subtree:true,characterData:true});}
   // Home uses the legacy handler to select Solara; leave the drawer and show the map.
   document.getElementById('soeHomeButton')?.addEventListener('click',()=>{if(active)show('map')});
-  document.addEventListener('keydown',e=>{if(active&&e.key==='Escape'&&screen!=='map'&&!document.querySelector('dialog[open],#battleOverlay.open,#ec89Dialog.open,.soe-settings-wrap.open'))show('map')});
+  document.addEventListener('keydown',e=>{if(active&&e.key==='Escape'&&(screen!=='map'||attackOpen)&&!document.querySelector('dialog[open],#battleOverlay.open,#ec89Dialog.open,.soe-settings-wrap.open'))show('map')});
   mobileQuery.addEventListener?.('change',sync);orientationQuery.addEventListener?.('change',sync);
   window.addEventListener('resize',sync,{passive:true});window.visualViewport?.addEventListener('resize',size,{passive:true});window.visualViewport?.addEventListener('scroll',size,{passive:true});
   sync();
@@ -7980,6 +8012,68 @@ html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen="map"] .gal
   font-size:16px!important;line-height:normal!important;
 }
 </style>
+<style id="soe-mobile-landscape-map-overlay">
+/* The existing map is the permanent landscape canvas. Menus are drawers
+   layered over that same map, never a second map or duplicated game UI. */
+#soeLandscapeBackdrop{display:none!important}
+html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen]>.wrap{padding:0!important}
+html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen]>.wrap>.galaxy-layout{visibility:visible!important;gap:0!important;isolation:isolate}
+html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen]>.wrap>.galaxy-layout>.panel:first-child,
+html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen="tab"]>.wrap>.galaxy-layout>.panel:first-child,
+html.soe-mobile-app.soe-mobile-landscape.soe-mobile-attack-open body[data-soe-mobile-screen="map"]>.wrap>.galaxy-layout>.panel:first-child{
+ display:flex!important;position:relative!important;order:0!important;flex:1 1 0!important;width:100%!important;height:100%!important;
+ min-width:0!important;padding:0!important;border:0!important;border-radius:0!important;z-index:0!important;gap:0!important
+}
+html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen]>.wrap>.galaxy-layout>.panel:first-child>#mapContainer{
+ position:absolute!important;inset:0!important;box-sizing:border-box!important;width:100%!important;height:100%!important;
+ max-height:none!important;margin:0!important;padding:42px 0 42px!important;overflow:auto!important;border:0!important;border-radius:0!important;
+ background:#081628!important;scrollbar-width:none!important
+}
+html.soe-mobile-app.soe-mobile-landscape #mapContainer::-webkit-scrollbar{display:none!important}
+html.soe-mobile-app.soe-mobile-landscape #mapContainer #galaxyFallback{
+ display:block!important;width:var(--soe-map-size,100%)!important;height:auto!important;aspect-ratio:1130/800!important;
+ max-width:none!important;max-height:none!important;min-height:0!important;min-width:0!important;margin:0 auto!important
+}
+html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen]>.wrap>.galaxy-layout>.panel:first-child>.galaxy-switch{
+ position:absolute!important;top:3px!important;left:50%!important;transform:translateX(-50%)!important;
+ z-index:1!important;box-sizing:border-box!important;width:min(620px,calc(100% - 12px))!important;max-width:none!important;
+ background:#0b1c2ee8!important;border:1px solid #31566d!important;border-radius:8px!important;padding:2px!important;gap:4px!important
+}
+html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen] .galaxy-switch label{font-size:0!important;line-height:0!important;gap:0!important}
+html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen] .galaxy-switch select{font-size:16px!important;line-height:normal!important}
+html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen] .galaxy-layout>.panel:first-child>.map-controls{
+ position:absolute!important;bottom:3px!important;left:5px!important;right:5px!important;z-index:1!important;
+ background:#0b1c2ee8!important;border:1px solid #31566d!important;border-radius:8px!important;padding:2px!important
+}
+html.soe-mobile-app.soe-mobile-landscape.soe-mobile-landscape-overlay #soeLandscapeBackdrop{
+ display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;z-index:2!important;
+ border:0!important;border-radius:0!important;margin:0!important;padding:0!important;background:#02091678!important;box-shadow:none!important
+}
+html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen="tab"]>.wrap>.galaxy-layout>.command-panel,
+html.soe-mobile-app.soe-mobile-landscape.soe-mobile-attack-open body[data-soe-mobile-screen="map"]>.wrap>.galaxy-layout>.command-panel{
+ display:flex!important;position:absolute!important;inset:5px auto 5px 50%!important;transform:translateX(-50%)!important;
+ order:0!important;flex:none!important;width:min(790px,84%)!important;max-width:calc(100% - 16px)!important;
+ height:auto!important;min-height:0!important;max-height:calc(100% - 10px)!important;z-index:4!important;
+ padding:5px!important;overflow:hidden!important;background:#0b1c2efc!important;border:1px solid #45a5c4!important;
+ border-radius:10px!important;box-shadow:0 12px 30px #000b!important
+}
+html.soe-mobile-app.soe-mobile-landscape.soe-mobile-attack-open body[data-soe-mobile-screen="map"]>.wrap>.galaxy-layout>.command-panel{
+ width:min(600px,80%)!important
+}
+html.soe-mobile-app.soe-mobile-landscape.soe-mobile-attack-open #soe154Attack .a154-unit{
+ grid-template-columns:42px minmax(0,1fr) minmax(52px,90px) 48px!important;gap:5px!important
+}
+html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen="overview"]>.wrap>#planetOverview{
+ display:block!important;position:absolute!important;inset:5px auto 5px 50%!important;transform:translateX(-50%)!important;
+ width:min(790px,84%)!important;max-width:calc(100% - 16px)!important;z-index:5!important;
+ background:#0b1c2efc!important;border:1px solid #45a5c4!important;border-radius:10px!important;box-shadow:0 12px 30px #000b!important
+}
+html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen="overview"] #soeMobileOverviewHead{
+ inset:6px auto auto 50%!important;transform:translateX(-50%)!important;
+ box-sizing:border-box!important;width:min(788px,calc(84% - 2px))!important;max-width:calc(100% - 18px)!important;z-index:6!important
+}
+</style>
+
 <script id="soe498-exact-browser-preview">
 const SOE498_BROWSER=(()=>{
 // SoE Phase 5C.4 — exact arithmetic for a synthetic settlement preview.
