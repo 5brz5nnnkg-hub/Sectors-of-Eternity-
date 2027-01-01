@@ -650,9 +650,10 @@ header>div:last-child button{white-space:nowrap!important}
 .combat-overview section{background:linear-gradient(160deg,#0a223c,#07172b);border-color:#2b9acb;padding:16px}
 .combat-overview h3{font-size:17px;line-height:1.35;margin:0 0 12px}
 .combat-overview .combat-tech{margin:0 0 14px;gap:7px}
-.ec66-totals{display:grid;grid-template-columns:max-content max-content;justify-content:start;align-items:baseline;gap:8px 14px;margin:10px 0 15px;padding:10px;border:1px solid #22b9e4;border-radius:9px;background:linear-gradient(160deg,#0e4160,#08243d);box-sizing:border-box;min-width:0;max-width:100%;overflow-x:auto;scrollbar-color:#22b9e4 #08243d}
-.ec66-totals>small{display:block;text-align:left;font-size:clamp(11px,0.9vw,13px);line-height:1.35;color:#bdeaff;white-space:nowrap}
-.ec66-totals>strong{display:block;text-align:left;font-size:clamp(14px,1.15vw,19px);line-height:1.35;color:#fff;margin:0;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ec66-totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0 15px}
+.ec66-totals>div{border:1px solid #22b9e4;border-radius:9px;background:linear-gradient(160deg,#0e4160,#08243d);padding:10px 5px;text-align:center;min-width:0}
+.ec66-totals small{display:block;font-size:11px;color:#bdeaff;white-space:normal}
+.ec66-totals strong{display:block;font-size:21px;color:#fff;margin-top:5px;font-variant-numeric:tabular-nums}
 .ec66-units-title{color:#a9eaff;margin:13px 0 5px;font-size:13px}
 .combat-overview .combat-units{max-height:260px;overflow-y:auto;scrollbar-color:#1aa5d2 #07182b}
 .combat-overview .combat-units>div{padding:7px 2px}
@@ -850,7 +851,11 @@ header .soe14-legacy-actions,header #save,header #reset{display:none!important;v
 #ec67WarMount .ec114-consumption-row .ec-attack-consumption{width:100%;box-sizing:border-box;margin-top:0;min-height:0}
 @media(max-width:950px){#ec67WarMount .ec114-attack-preview{grid-template-columns:minmax(0,1fr)!important}}
 </style><style id="soe-v123-combat-alignment">
-/* Kampfsummen: gemeinsame Beschriftungs- und Wertespalte, linksbündige Zahlen. */
+/* Gleich hohe Statistikfelder mit sauber ausgerichteten Überschriften */
+.combat-overview .ec66-totals{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
+.combat-overview .ec66-totals>div{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:8px;min-height:90px;box-sizing:border-box;padding:12px 4px}
+.combat-overview .ec66-totals small{display:flex;align-items:center;justify-content:center;min-height:34px;line-height:1.2;text-align:center;overflow-wrap:anywhere;font-size:clamp(10px,0.85vw,12px)}
+.combat-overview .ec66-totals strong{margin-top:auto;font-size:clamp(17px,1.35vw,22px);line-height:1.25}
 .combat-overview>section{min-width:0}
 .soe123-survivors{margin:16px 0;padding:14px;border:1px solid #257fa8;border-radius:10px;background:#071d33}
 .soe123-survivors h3{margin:0 0 10px;color:#e8faff;font-size:17px}
@@ -1522,7 +1527,7 @@ img,svg,canvas{max-width:100%}
 .soe-ranking-table th,.soe-ranking-table td{padding:9px 10px;border-bottom:1px solid rgba(89,173,218,.17);white-space:nowrap}
 .soe-ranking-table th{position:sticky;top:0;background:#102b44;z-index:1}
 .soe-ranking-table td:nth-child(5){color:#b6f3ff}
-</style><style id="soe-battle-historical-clarity">.soe-battle-clarify{font-size:12px;line-height:1.5;color:#c8e5f7;background:#0a2841;border:1px solid #236284;border-radius:8px;padding:9px 12px;margin:9px 0}</style><style id="soe-map-no-caret">
+</style><style id="soe-battle-historical-clarity">.soe-battle-before-label{font-size:12px;color:#a7d7ef;margin:3px 0 9px}.soe-battle-clarify{font-size:12px;line-height:1.5;color:#c8e5f7;background:#0a2841;border:1px solid #236284;border-radius:8px;padding:9px 12px;margin:9px 0}</style><style id="soe-map-no-caret">
 #galaxyFallback, #galaxyFallback *, #galaxy, .mapbox { caret-color: transparent !important; user-select: none !important; -webkit-user-select: none !important; -webkit-touch-callout: none !important; }
 </style>
 <style>.soe-rank-pages{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.soe-rank-pages .soe-rank-first{flex:0 0 100%;box-sizing:border-box}.soe-rank-pages button{flex:1;padding:12px 6px;border:1px solid #23c5e8;border-radius:8px;background:#0c627b;color:white;font-weight:bold}.soe-rank-pages button:disabled{opacity:1;background:#12364e;border-color:#91eaff;color:#91eaff}</style><style id="soe-ranking-no-caret">
@@ -2438,7 +2443,7 @@ function actionButton(label,sub,disabled,fn,supplyStats=null){
   const caption=locked?'🔒 Zugriff gesperrt':'🔨 Bauen';
   // Bei laufendem Auftrag keinen überflüssigen, schmalen "Nicht verfügbar"-Knopf anzeigen.
   const buildControl=ecWaitButton(caption,fn,disabled||!!yardLimit,yardLimit||(locked?'🔒 Zugriff gesperrt':(ecBuildJobs(selected).length>=soe397BuildLimit()?'⏳ Bauplatz frei in':'⏳ '+ecResourceWait(costs(key,(state.planets[selected]?.[key]||0)+ecBuildJobs(selected).filter(q=>q.key===key).length)))),locked||yardLimit?0:ecQueueWait(ecBuildJobs(selected)));
-  return `<div class="action ui-art-row ec909-building-row"><button type="button" class="ec909-image-button" data-building-info="${key}" title="Informationen zu ${label} anzeigen" aria-label="Informationen zu ${label}"><img loading="lazy" decoding="async" class="ui-art-thumb" src="${artFor(key)}" alt=""><span class="soe-landscape-building-info">Info</span></button><span class="ui-art-copy"><span class="soe428-heading"><strong>${label}</strong>${soe428Control(key)}</span>${supplyStats?soe469SupplyStats(supplyStats):`<small>${sub}</small>`}${ecBuildJobs(selected)[0]?.key===key?soe457Button(ecBuildJobs(selected)[0]):''}${buildControl}${soe467SingleYard(key)?'':`<button type="button" class="soe-max-build" data-soe-max="build:${key}" ${disabled?'disabled':''} title="Alle aktuell möglichen Bauaufträge bis zur Warteschlangengrenze einreihen">Max. bauen</button>`}<span class="ec911-inline-info" hidden></span></span></div>`;
+  return `<div class="action ui-art-row ec909-building-row"><button type="button" class="ec909-image-button" data-building-info="${key}" title="Informationen zu ${label} anzeigen" aria-label="Informationen zu ${label}"><img loading="lazy" decoding="async" class="ui-art-thumb" src="${artFor(key)}" alt=""></button><span class="ui-art-copy"><span class="soe428-heading"><strong>${label}</strong>${soe428Control(key)}</span>${supplyStats?soe469SupplyStats(supplyStats):`<small>${sub}</small>`}${ecBuildJobs(selected)[0]?.key===key?soe457Button(ecBuildJobs(selected)[0]):''}${buildControl}${soe467SingleYard(key)?'':`<button type="button" class="soe-max-build" data-soe-max="build:${key}" ${disabled?'disabled':''} title="Alle aktuell möglichen Bauaufträge bis zur Warteschlangengrenze einreihen">Max. bauen</button>`}<span class="ec911-inline-info" hidden></span></span></div>`;
  }
  return `<button class="action ui-art-row" ${disabled?'disabled':''} data-action="${fn}"><img loading="lazy" decoding="async" class="ui-art-thumb" src="${artFor(key)}" alt=""><span class="ui-art-copy"><strong>${label}</strong><small>${sub}</small></span><span class="ui-art-chevron">›</span></button>`;
 }
@@ -3769,7 +3774,7 @@ function combatTotals(fleet,defense,owner,fort=0){
 }
 function combatTotalsPanel(fleet,defense,owner,fort=0){
  const v=combatTotals(fleet,defense,owner,fort),fmt=n=>n.toLocaleString('de-DE');
- return '<div class="ec66-totals"><small>⚔ Gesamtangriff</small><strong>'+fmt(v.attack)+'</strong><small>🛡 Gesamtschild</small><strong>'+fmt(v.shield)+'</strong><small>◈ Gesamtpanzerung</small><strong>'+fmt(v.armor)+'</strong></div>';
+ return '<div class="ec66-totals"><div><small>⚔ Gesamtangriff</small><strong>'+fmt(v.attack)+'</strong></div><div><small>🛡 Gesamtschild</small><strong>'+fmt(v.shield)+'</strong></div><div><small>◈ Gesamtpanzerung</small><strong>'+fmt(v.armor)+'</strong></div></div>';
 }
 function combatDetailedUnits(fleet,defense,owner){
  const t=techOf(owner),wp=1+(t.weapons||0)*.1,sp=1+(t.shields||0)*.1,ap=1+(t.armor||0)*.1;
@@ -3787,7 +3792,7 @@ function combatDetailedUnits(fleet,defense,owner){
  return '<div class="ec66-tablewrap"><table class="ec66-table"><thead><tr><th>Einheit</th><th>Anzahl</th><th>⚔ Angriff</th><th>🛡 Schild</th><th>◈ Panzerung</th></tr></thead><tbody>'+rows+'</tbody><tfoot><tr><th>Gesamt</th>'+sum.map(v=>'<th>'+fmt(v)+'</th>').join('')+'</tr></tfoot></table></div>';
 }
 function combatSide(name,fleet,defense,owner,tech,fort=0){
- return '<section><h3>'+(defense?'🛡 Verteidiger':'⚔ Angreifer')+' · '+escapeHTML(name)+'</h3>'+combatTotalsPanel(fleet,defense,owner,fort)+'<h4 class="ec66-units-title">⚗ Forschungsbonus</h4>'+techPanel(tech)+'<h4 class="ec66-units-title">'+(defense?'🚀 Schiffe & Verteidigungsanlagen':'🚀 Angreifende Schiffe')+'</h4>'+combatDetailedUnits(fleet,defense,owner)+(defense&&fort?'<p class="hint">Waffenkomplex: +'+(fort*4)+' Gesamtangriff (in der oberen Summe enthalten)</p>':'')+'</section>';
+ return '<section><h3>'+(defense?'🛡 Verteidiger':'⚔ Angreifer')+' · '+escapeHTML(name)+'</h3><p class="soe-battle-before-label">📸 Bestand zu Beginn dieses Kampfes (nicht der aktuelle Planetenbestand)</p>'+combatTotalsPanel(fleet,defense,owner,fort)+'<h4 class="ec66-units-title">⚗ Forschungsbonus</h4>'+techPanel(tech)+'<h4 class="ec66-units-title">'+(defense?'🚀 Schiffe & Verteidigungsanlagen':'🚀 Angreifende Schiffe')+'</h4>'+combatDetailedUnits(fleet,defense,owner)+(defense&&fort?'<p class="hint">Waffenkomplex: +'+(fort*4)+' Gesamtangriff (in der oberen Summe enthalten)</p>':'')+'</section>';
 }
 function ecAttackConsumption(from,to,fleet){
  const fmt=n=>Math.max(0,Math.ceil(Number(n)||0)).toLocaleString('de-DE');
@@ -3854,9 +3859,8 @@ function ecAttackShipControls(from){
  box.querySelectorAll('[data-attack-ship]').forEach(el=>el.addEventListener('input',update));
  box.querySelectorAll('[data-attack-max]').forEach(btn=>btn.addEventListener('click',()=>{
   const key=btn.dataset.attackMax, input=box.querySelector('[data-attack-ship="'+key+'"]');if(!input)return;
-  const fleet=ecReadAttackFleet(from),total=shipCount(p),other=SHIPS.reduce((sum,s)=>s.key===key?sum:sum+(fleet?.[s.key]||0),0);
-  const limit=Math.max(0,Math.min(p[key]||0,total-1-other));
-  input.value=Number(input.value)===limit?0:limit;
+  const total=shipCount(p), other=SHIPS.reduce((sum,s)=>s.key===key?sum:sum+(ecReadAttackFleet(from)?.[s.key]||0),0);
+  input.value=Math.max(0,Math.min(p[key]||0,total-1-other));
   update();
  }));
  
@@ -4191,7 +4195,7 @@ soe377Round=soe376Measure('KI-Nachberechnung pro Runde',soe377Round);soeAIProduc
 window.soe376Performance=()=>Object.fromEntries(Object.entries(soe376Metrics).map(([k,m])=>[k,{Aufrufe:m.n,Mittel_ms:Math.round(m.sum/m.n*10)/10,Maximum_ms:Math.round(m.max*10)/10,Letzter_ms:Math.round(m.last*10)/10}]));
 function next(){realtimeStep();render()}
 (()=>{const nav=$('tabs');if(!nav)return;const order=['build','xxx','lager','research','defense','fleet','war','trade','messages','ranking','alliance'];order.forEach(k=>{const btn=nav.querySelector('[data-tab="'+k+'"]');if(btn)nav.appendChild(btn)});})();
-$('galaxySelect').onchange=e=>{activeGalaxy=Number(e.target.value);selected=activeGalaxy*GALAXY_SIZE;render()};$('planetQuickSelect').onchange=e=>{selected=activeGalaxy*GALAXY_SIZE+Number(e.target.value);tab=state.planets[selected]?.owner===0?'build':'war';render()};$('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});$('battleClose').onclick=()=>$('battleOverlay').classList.remove('open');$('battleOverlay').onclick=e=>{if(e.target===$('battleOverlay'))$('battleOverlay').classList.remove('open')};$('end').onclick=()=>{realtimeStep();render()};$('endMap').onclick=next;$('save').onclick=async()=>{if(save()){try{await soePending;toast('Spielstand gespeichert!')}catch(e){toast('Speichern fehlgeschlagen')}}};$('reset').onclick=()=>toast('Ein Neustart steht im Spielermenü nicht zur Verfügung.');const SOE479_BUILD='20270101-compact-actions-max-toggle-5c15-08';
+$('galaxySelect').onchange=e=>{activeGalaxy=Number(e.target.value);selected=activeGalaxy*GALAXY_SIZE;render()};$('planetQuickSelect').onchange=e=>{selected=activeGalaxy*GALAXY_SIZE+Number(e.target.value);tab=state.planets[selected]?.owner===0?'build':'war';render()};$('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});$('battleClose').onclick=()=>$('battleOverlay').classList.remove('open');$('battleOverlay').onclick=e=>{if(e.target===$('battleOverlay'))$('battleOverlay').classList.remove('open')};$('end').onclick=()=>{realtimeStep();render()};$('endMap').onclick=next;$('save').onclick=async()=>{if(save()){try{await soePending;toast('Spielstand gespeichert!')}catch(e){toast('Speichern fehlgeschlagen')}}};$('reset').onclick=()=>toast('Ein Neustart steht im Spielermenü nicht zur Verfügung.');const SOE479_BUILD='20261231-background-clock-5c16-01';
 var soe479Paused=true,soe479ReleaseBoot;
 const soe479LocalReady=(async()=>{soeDB=await soeOpen();return true;})();
 const soe479BootGate=new Promise(resolve=>{soe479ReleaseBoot=resolve});
@@ -4941,7 +4945,7 @@ const init=()=>{
   ui.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;lastKey='';draw(true)});
   ui.querySelector('#a154Source').onchange=e=>{sourceChoice=Number(e.target.value);draft={};lastKey='';draw(true)};
   ui.querySelectorAll('[data-qty]').forEach(el=>el.oninput=()=>update());
-  ui.querySelectorAll('[data-max]').forEach(b=>b.onclick=()=>{const el=ui.querySelector('[data-qty="'+b.dataset.max+'"]');if(el){el.value=Number(el.value)===Number(el.max)?0:el.max;update()}});
+  ui.querySelectorAll('[data-max]').forEach(b=>b.onclick=()=>{const el=ui.querySelector('[data-qty="'+b.dataset.max+'"]');if(el){el.value=el.max;update()}});
   ui.querySelector('#a154Launch').onclick=launch;
   update();
  }
@@ -6892,44 +6896,64 @@ function soe498BrowserPreview(){
 }
 
 async function soe505CloudPreview(action){
- const out=dialog.querySelector('#soe505PreviewResult'),buttons=['start','status','cancel'].map(x=>dialog.querySelector('[data-a="auto-clock-'+x+'"]'));
+ const out=dialog.querySelector('#soe505PreviewResult'),buttons=['start','endurance','status','cancel'].map(x=>dialog.querySelector('[data-a="auto-clock-'+x+'"]'));
  if(!out||buttons.some(b=>!b||b.disabled)||dialog.dataset.lock||!enabled||!session||!soeReady)return;
  out.hidden=false;if(busy){out.textContent='Ein Cloud-Vorgang läuft. Bitte kurz warten.';return;}
- buttons.forEach(b=>b.disabled=true);out.textContent='Hintergrundtest wird '+(action==='start'?'angelegt':'abgefragt')+' …';
+ buttons.forEach(b=>b.disabled=true);out.textContent='Hintergrundtest wird '+(['start','endurance'].includes(action)?'angelegt':'abgefragt')+' …';
  try{await run(async()=>{try{
   const ask=async body=>{
    const a=await api('/functions/v1/soe-combat-grouped-preview','POST',body,await token());
-   if(a?.phase!=='5C.15'||a.mode!=='isolated-background-clock'||a.model!=='soe505-background-clock-test-v1'||a.gameStateChanged!==false||a.liveMigrationReady!==false)throw Error('Hintergrundstatus nicht bestätigt.');
+   if(!['5C.15','5C.16'].includes(a?.phase)||a.mode!=='isolated-background-clock'||a.model!=='soe505-background-clock-test-v1'||a.gameStateChanged!==false||a.liveMigrationReady!==false)throw Error('Hintergrundstatus nicht bestätigt.');
    return a;
   };
   let a=await ask({test:'auto-status'});
-  if(action==='start'&&!['queued','running'].includes(a.status)){
+  if(['start','endurance'].includes(action)&&!['queued','running'].includes(a.status)){
    const row=await remote(false),rev=Number(row?.revision);if(!Number.isSafeInteger(rev)||rev<1)throw Error('Kein gültiger Cloud-Spielstand gefunden.');
-   a=await ask({test:'auto-start',revision:rev});
+   a=await ask({test:action==='endurance'?'auto-endurance-start':'auto-start',revision:rev});
   }else if(action==='cancel'&&['queued','running'].includes(a.status)){
    if(!/^[a-f0-9-]{36}$/i.test(a.run||''))throw Error('Ungültiger Testauftrag.');
    a=await ask({test:'auto-cancel',run:a.run});
   }
   const n=v=>{if(!Number.isSafeInteger(v)||v<0)throw Error('Ungültige Anzahl');return v.toLocaleString('de-DE');};
   const dec=v=>{if(typeof v!=='string'||!/^(?:0|[1-9]\d*)(?:\.\d+)?$/.test(v)||v.length>800)throw Error('Ungültiger Rohstoffwert');const [w,f]=v.split('.');return w.replace(/\B(?=(\d{3})+(?!\d))/g,'.')+(f?','+f:'');};
-  const dt=v=>{const t=new Date(v);return Number.isFinite(t.getTime())?t.toLocaleString('de-DE'):'–';};
-  if(a.status==='missing'){out.textContent='Phase 5C.15 · Noch kein Hintergrundtest vorhanden.\nBitte Hintergrundtest starten.';return;}
-  if(a.status==='busy'){out.textContent='Phase 5C.15 · Ein anderer isolierter Test läuft. Bitte später erneut versuchen.';return;}
+  const dt=v=>{if(v==null)return '–';const t=new Date(v);return Number.isFinite(t.getTime())?t.toLocaleString('de-DE'):'–';};
+  if(a.status==='missing'){out.textContent='Noch kein Hintergrundtest vorhanden.\nBitte Hintergrundtest starten.';return;}
+  if(a.status==='busy'){out.textContent='Ein anderer isolierter Test läuft. Bitte später erneut versuchen.';return;}
   if(a.status==='run_conflict')throw Error('Testauftrag zwischenzeitlich geändert. Bitte Status erneut prüfen.');
-  const p=a.progress;
-  if(!p||!Number.isFinite(p.seconds)||p.seconds<0||p.seconds>120||!Number.isSafeInteger(p.rounds)||p.rounds<0||p.rounds>2||!Number.isSafeInteger(a.workerCalls)||a.workerCalls<0)throw Error('Ungültiger Hintergrundfortschritt.');
+  const p=a.progress,minutes=p?.totalRounds??2,total=minutes*60,phase=minutes===10?'5C.16':'5C.15';
+  if(![2,10].includes(minutes)||!p||!Number.isFinite(p.seconds)||p.seconds<0||p.seconds>total||!Number.isSafeInteger(p.rounds)||p.rounds<0||p.rounds>minutes||!Number.isSafeInteger(a.workerCalls)||a.workerCalls<0)throw Error('Ungültiger Hintergrundfortschritt.');
+  const metricLines=()=>{
+   const m=a.metrics;if(!m)return minutes===10?['Messwerte noch nicht bestätigt.']:[]; 
+   const sec=v=>Number.isFinite(v)?(v/1000).toLocaleString('de-DE',{maximumFractionDigits:2})+' s':'–';
+   const num=v=>Number.isSafeInteger(v)&&v>=0?n(v):'–';
+   const rounds=Array.isArray(m.rounds)?m.rounds:[],finished=rounds.filter(x=>Number.isFinite(x.latencyMs)),trend=finished.length>1?finished.at(-1).latencyMs-finished[0].latencyMs:null;
+   return ['--- Leistung (Datenbank-Zeit) ---',
+    'Zeitlücken (Zeitmarke, nicht vollständige KI-Runde): aktuell '+sec(m.currentLagMs)+' · min '+sec(m.minLagMs)+' · max '+sec(m.maxLagMs),
+    'Durchsatz seit Simulationsbasis: '+(Number.isFinite(m.simSecondsPerWallSecond)?m.simSecondsPerWallSecond.toLocaleString('de-DE',{maximumFractionDigits:3})+' simulierte s / reale s':'–'),
+    'Fällige offene KI-Runden: '+num(m.pendingRounds)+' · Maximum (Stichproben) '+num(m.maxPendingRounds),
+    'Dispatch / Übernahmen: '+num(m.dispatches)+' / '+n(a.workerCalls)+' · abgelaufene Leases: '+num(m.expiredLeases)+' · abgewiesene parallele Claims: '+num(m.claimConflicts),
+    'Gemeldete Wiederholungen: '+num(m.retries)+' · HTTP-Timeouts: '+num(m.httpTimeouts)+' · HTTP-/Netzfehler: '+num(m.httpErrors)+' · Antworten fehlen: '+num(m.httpMissing),
+    'Max. gepackte Daten je Snapshot: '+num(m.maxPackedBytes)+' Bytes · kumulierte gespeicherte gepackte Daten: '+num(m.totalPackedBytes)+' Bytes',
+    'Gemessene Worker-Wandzeit (bestätigte Releases/Abschluss): '+sec(m.workerWallMs),
+    'Rundenlatenz (Fälligkeit bis Commit): Ø '+sec(m.avgRoundLatencyMs)+' · max '+sec(m.maxRoundLatencyMs),
+    ...rounds.map(x=>'Runde '+num(x.round)+': fällig '+dt(x.dueAt)+' · erste KI-Batch-Übernahme '+dt(x.startedAt)+' · letzter KI-Commit '+dt(x.completedAt)+' · Latenz '+sec(x.latencyMs)),
+    'Latenz letzte minus erste fertige Runde: '+(trend==null?'–':(trend>0?'+':trend<0?'−':'')+sec(Math.abs(trend))),
+    'Rückstand anhand der Rundenlatenzen beurteilen; Endlatenz allein ist kein Dauerlast-Beweis. CPU-Zeit/physische DB-Größe nur im Supabase-Dashboard messbar.'
+   ];
+  };
   if(['queued','running'].includes(a.status)){
-   out.textContent=['Phase 5C.15 · Hintergrundtest '+(a.status==='queued'?'eingeplant':'aktiv'),'Nur Testkopie · Cloud-Revision '+a.sourceRevision,'Beginn: '+dt(a.createdAt),'Simulierte Zeit: '+p.seconds.toLocaleString('de-DE')+' / 120 Sek.','KI-Runden fertig: '+n(p.rounds)+' / 2','KI-Imperien in aktueller Runde: '+n(p.aiCursor)+' / 199','Gespeicherte Abschnitte: '+n(p.step),'Server-Worker-Aufrufe: '+n(a.workerCalls),'Letzter Worker: '+(a.lastWorkerAt?dt(a.lastWorkerAt):'noch keiner'),'Jetzt kannst du das Spiel schließen. Warte etwa 4–5 Minuten und prüfe dann den Hintergrundtest erneut.','Keine Berechnung durch diesen Browser. Keine Live-Spielwerte verändert.'].join('\n');
+   out.textContent=['Phase '+phase+' · Hintergrundtest '+(a.status==='queued'?'eingeplant':'aktiv'),'Nur Testkopie · Cloud-Revision '+a.sourceRevision,'Beginn: '+dt(a.createdAt),'Simulierte Zeit: '+p.seconds.toLocaleString('de-DE')+' / '+total+' Sek.','KI-Runden fertig: '+n(p.rounds)+' / '+minutes,'KI-Imperien in aktueller Runde: '+n(p.aiCursor)+' / 199','Gespeicherte Abschnitte: '+n(p.step),'Server-Worker-Aufrufe: '+n(a.workerCalls),'Letzter Worker: '+(a.lastWorkerAt?dt(a.lastWorkerAt):'noch keiner'),'Jetzt kannst du das Spiel schließen. '+(minutes===10?'Prüfe nach etwa 12–15 Minuten erneut. Spätestens nach 25 Minuten endet der Test.':'Prüfe nach etwa 4–5 Minuten erneut.'),'Keine Berechnung durch diesen Browser. Keine Live-Spielwerte verändert.',...metricLines()].join('\n');
    return;
   }
   if(a.status==='complete'){
-   const r=a.receipt;if(!r||p.seconds!==120||p.rounds!==2||r.model!=='soe504-server-clock-v1'||r.rounds!==2||r.through-r.base!==120000||r.step!==p.step||r.journalEntries!==p.step||!(/^[a-f0-9]{64}$/.test(r.stateHash||''))||a.snapshotCleared!==true||a.workerCalls<2)throw Error('Hintergrundabschluss nicht vollständig bestätigt.');
+   const r=a.receipt;if(!r||p.seconds!==total||p.rounds!==minutes||r.model!=='soe504-server-clock-v1'||r.rounds!==minutes||r.through-r.base!==total*1000||r.step!==p.step||r.journalEntries!==p.step||!(/^[a-f0-9]{64}$/.test(r.stateHash||''))||a.snapshotCleared!==true||a.workerCalls<2)throw Error('Hintergrundabschluss nicht vollständig bestätigt.');
+   if(minutes===10&&(!a.metrics||!Array.isArray(a.metrics.rounds)||a.metrics.rounds.length!==10||!a.metrics.rounds.every((x,i)=>x.round===i+1&&Number.isFinite(x.latencyMs)&&x.latencyMs>=0)))throw Error('Dauertest abgeschlossen, aber Rundenmessung nicht vollständig bestätigt.');
    const x=r.player,y=r.ai,elapsed=(new Date(a.finishedAt)-new Date(a.createdAt))/1000;
-   out.textContent=['Phase 5C.15 · Automatische Serverberechnung bestätigt','Nur Kopie des Cloud-Stands · Revision '+a.sourceRevision,'Beginn: '+dt(a.createdAt),'Abschluss: '+dt(a.finishedAt),'Simulierte Zeit: 120 Sek. · KI-Runden: 2 / 2','KI-Imperien je Runde: 199','Server-Worker-Aufrufe: '+n(a.workerCalls),'Gespeicherte Abschnitte: '+n(r.step)+' · Journal: '+n(r.journalEntries),'Spieler-Produktion Metall: +'+dec(r.playerCredit.metal),'KI-Produktion Metall: +'+dec(r.aiCredit.metal),'KI-Ausgaben Metall: −'+dec(r.aiSpent.metal),'Spieler: Schiffe '+n(x.ships)+' · Verteidigung '+n(x.defense),'KI: Gebäude '+n(y.build)+' · Forschung '+n(y.research),'KI: Schiffe '+n(y.ships)+' · Verteidigung '+n(y.defense),'Flotten angekommen / zurück: '+n(x.arrived+y.arrived)+' / '+n(x.returned+y.returned),'Kämpfe: '+n(r.combat)+' · Eroberungen: '+n(r.conquered),'Neue KI-Aufträge: '+n(r.planned.build)+' Gebäude · '+n(r.planned.ships)+' Schiffe','Zeitmarken & Datenbank-Journal: exakt (SHA-256)','Testkopie gelöscht · keine weiteren Worker-Aufrufe nötig','Server-Rechenzeit: '+Number(r.cpuMs).toLocaleString('de-DE')+' ms','Gesamte verstrichene Zeit: '+elapsed.toLocaleString('de-DE',{maximumFractionDigits:1})+' Sek.','Keine Live-Spielwerte verändert. Noch keine Live-Umstellung.'].join('\n');
+   out.textContent=['Phase '+phase+' · Automatische Serverberechnung bestätigt','Nur Kopie des Cloud-Stands · Revision '+a.sourceRevision,'Beginn: '+dt(a.createdAt),'Abschluss: '+dt(a.finishedAt),'Simulierte Zeit: '+total+' Sek. · KI-Runden: '+minutes+' / '+minutes,'KI-Imperien je Runde: 199 · insgesamt '+n(minutes*199),'Server-Worker-Aufrufe: '+n(a.workerCalls),'Gespeicherte Abschnitte: '+n(r.step)+' · Journal: '+n(r.journalEntries),'Spieler-Produktion Metall: +'+dec(r.playerCredit.metal),'KI-Produktion Metall: +'+dec(r.aiCredit.metal),'KI-Ausgaben Metall: −'+dec(r.aiSpent.metal),'Spieler: Schiffe '+n(x.ships)+' · Verteidigung '+n(x.defense),'KI: Gebäude '+n(y.build)+' · Forschung '+n(y.research),'KI: Schiffe '+n(y.ships)+' · Verteidigung '+n(y.defense),'Flotten angekommen / zurück: '+n(x.arrived+y.arrived)+' / '+n(x.returned+y.returned),'Kämpfe: '+n(r.combat)+' · Eroberungen: '+n(r.conquered),'Neue KI-Aufträge: '+n(r.planned.build)+' Gebäude · '+n(r.planned.ships)+' Schiffe','Zeitmarken & Datenbank-Journal: exakt (SHA-256)','Testkopie gelöscht · Cron entfernt sich beim nächsten Takt','Gemessene Rechenabschnitts-Wandzeit (kein CPU-Zähler): '+Number(r.cpuMs).toLocaleString('de-DE')+' ms','Gesamte verstrichene Zeit: '+elapsed.toLocaleString('de-DE',{maximumFractionDigits:1})+' Sek.','Keine Live-Spielwerte verändert. Noch keine Live-Umstellung.',...metricLines()].join('\n');
    return;
   }
   if(!['blocked','cancelled','expired'].includes(a.status))throw Error('Unbekannter Hintergrundstatus.');
-  out.textContent=['Phase 5C.15 · Hintergrundtest '+({blocked:'sicher angehalten',cancelled:'beendet',expired:'abgelaufen'}[a.status]),'Grund: '+(a.reason||'–'),'Simulierte Sekunden: '+p.seconds.toLocaleString('de-DE')+' / 120','Worker-Aufrufe: '+n(a.workerCalls),'Testkopie gelöscht: '+(a.snapshotCleared?'ja':'nicht bestätigt'),'Keine Live-Spielwerte verändert.'].join('\n');
+  out.textContent=['Phase '+phase+' · Hintergrundtest '+({blocked:'sicher angehalten',cancelled:'beendet',expired:'abgelaufen'}[a.status]),'Grund: '+(a.reason||'–'),'Simulierte Sekunden: '+p.seconds.toLocaleString('de-DE')+' / '+total,'Worker-Aufrufe: '+n(a.workerCalls),'Testkopie gelöscht: '+(a.snapshotCleared?'ja':'nicht bestätigt'),'Keine Live-Spielwerte verändert.',...metricLines()].join('\n');
  }catch(e){out.textContent='Hintergrundtest nicht bestätigt: '+e.message+' · Keine Live-Spielwerte durch die Vorschau verändert.';}});}finally{buttons.forEach(b=>b.disabled=!!dialog.dataset.lock);}
 }
 
@@ -7332,7 +7356,7 @@ async function switchWorld(){
 function ui(){
  loginCard();
  dialog=document.createElement('dialog');dialog.id='soe479CloudDialog';dialog.style.cssText='width:min(460px,90vw);max-height:85dvh;overflow:auto;background:#102436;color:#eaf7ff;border:1px solid #55cbe8;border-radius:12px;padding:18px';
- dialog.innerHTML='<h2 id="soe480CloudTitle">Mein Account</h2><p id="soe479Account"></p><p>Dein Cloud-Spielstand wird automatisch gespeichert. Bei einem Gerätewechsel kannst du hier zusätzlich synchronisieren.</p><div style="display:grid;gap:8px;margin:10px 0"><button data-a="save">Jetzt synchronisieren</button><pre id="soe484ProductionReceipt" hidden role="status" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0;padding:8px;border:1px solid #31566a;border-radius:6px"></pre><pre id="soe486QueueReceipt" hidden role="status" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0;padding:8px;border:1px solid #31566a;border-radius:6px"></pre><pre id="soe488FlightReceipt" hidden role="status" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0;padding:8px;border:1px solid #31566a;border-radius:6px"></pre><pre id="soe491CombatReceipt" hidden role="status" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0;padding:8px;border:1px solid #31566a;border-radius:6px"></pre><button data-a="online-combat" type="button">Server-Onlinekämpfe testen (Phase 5B)</button><button data-a="online-flights" type="button">Server-Onlineflotten testen (Phase 4B)</button><button data-a="online-queues" type="button">Server-Onlineaufträge testen (Phase 3B)</button><button data-a="online-production" type="button">Server-Onlineproduktion testen (Phase 2B)</button><button data-a="auto-clock-start" type="button">Hintergrundtest starten (Phase 5C.15)</button><button data-a="auto-clock-status" type="button">Hintergrundtest prüfen</button><button data-a="auto-clock-cancel" type="button">Hintergrundtest beenden</button><pre id="soe505PreviewResult" hidden role="status" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0;padding:8px;border:1px solid #31566a;border-radius:6px"></pre><button data-a="server-clock-preview" type="button">Server-Zeitsteuerung prüfen (Phase 5C.14)</button><pre id="soe504PreviewResult" hidden role="status" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0;padding:8px;border:1px solid #31566a;border-radius:6px"></pre><button data-a="ai-event-preview" type="button">KI-Ereignisse prüfen (Phase 5C.13)</button><pre id="soe503PreviewResult" hidden role="status" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0;padding:8px;border:1px solid #31566a;border-radius:6px"></pre><button data-a="ai-round-preview" type="button">Server-KI-Runde prüfen (Phase 5C.12)</button><pre id="soe502PreviewResult" hidden role="status" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0;padding:8px;border:1px solid #31566a;border-radius:6px"></pre><button data-a="transaction-lab-preview" type="button">Datenbank-Buchung prüfen (Phase 5C.11)</button><pre id="soe501PreviewResult" hidden role="status" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0;padding:8px;border:1px solid #31566a;border-radius:6px"></pre><button data-a="exact-combat-integration-preview" type="button">Exakte Kampfabrechnung prüfen (Phase 5C.10)</button><pre id="soe500PreviewResult" hidden role="status" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0;padding:8px;border:1px solid #31566a;border-radius:6px"></pre><button data-a="exact-actions-preview" type="button">Spielaktionen prüfen (Phase 5C.9)</button><pre id="soe499PreviewResult" hidden role="status" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0;padding:8px;border:1px solid #31566a;border-radius:6px"></pre><button data-a="browser-exact-preview" type="button">Browserberechnungen prüfen (Phase 5C.8)</button><pre id="soe498PreviewResult" hidden role="status" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0;padding:8px;border:1px solid #31566a;border-radius:6px"></pre><button data-a="server-integration-preview" type="button">Server-Integration prüfen (Phase 5C.7)</button><pre id="soe497PreviewResult" hidden role="status" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0;padding:8px;border:1px solid #31566a;border-radius:6px"></pre><button data-a="exact-economy-preview" type="button">Exakte Rohstoffe prüfen (Phase 5C.6)</button><pre id="soe496PreviewResult" hidden role="status" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0;padding:8px;border:1px solid #31566a;border-radius:6px"></pre><button data-a="grouped-preview" type="button">Cloud-Kampfvorschau (Phase 5C.5)</button><pre id="soe495PreviewResult" hidden role="status" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0;padding:8px;border:1px solid #31566a;border-radius:6px"></pre><button data-a="combat-pilot" type="button">Server-Kampftest (Phase 5A)</button><pre id="soe490CombatResult" hidden role="status" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0;padding:8px;border:1px solid #31566a;border-radius:6px"></pre><button data-a="server-pilot" type="button">Server-Test (Phase 1)</button><pre id="soeServerPilotResult" hidden role="status" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0;padding:8px;border:1px solid #31566a;border-radius:6px"></pre><button data-a="retry" hidden>Erneut synchronisieren</button><button data-a="pull" hidden disabled>Neuesten Cloud-Spielstand laden</button><button data-a="push" hidden disabled>Lokalen Stand bewusst in Cloud übernehmen</button><button data-a="backup">Konfliktsicherung herunterladen</button><button data-a="reset-world" hidden style="background:#672f43;border-color:#c5687b">Dieses Multiversum neu starten</button><button data-a="logout">Speichern und abmelden</button><button data-a="close">Schließen</button></div><p id="soe456Status" role="status"></p>';
+ dialog.innerHTML='<h2 id="soe480CloudTitle">Mein Account</h2><p id="soe479Account"></p><p>Dein Cloud-Spielstand wird automatisch gespeichert. Bei einem Gerätewechsel kannst du hier zusätzlich synchronisieren.</p><div style="display:grid;gap:8px;margin:10px 0"><button data-a="save">Jetzt synchronisieren</button><pre id="soe484ProductionReceipt" hidden role="status" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0;padding:8px;border:1px solid #31566a;border-radius:6px"></pre><pre id="soe486QueueReceipt" hidden role="status" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0;padding:8px;border:1px solid #31566a;border-radius:6px"></pre><pre id="soe488FlightReceipt" hidden role="status" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0;padding:8px;border:1px solid #31566a;border-radius:6px"></pre><pre id="soe491CombatReceipt" hidden role="status" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0;padding:8px;border:1px solid #31566a;border-radius:6px"></pre><button data-a="online-combat" type="button">Server-Onlinekämpfe testen (Phase 5B)</button><button data-a="online-flights" type="button">Server-Onlineflotten testen (Phase 4B)</button><button data-a="online-queues" type="button">Server-Onlineaufträge testen (Phase 3B)</button><button data-a="online-production" type="button">Server-Onlineproduktion testen (Phase 2B)</button><button data-a="auto-clock-endurance" type="button">Server-Dauertest starten (Phase 5C.16 · 10 Min.)</button><button data-a="auto-clock-start" type="button">Kurzer Hintergrundtest (Phase 5C.15 · 2 Min.)</button><button data-a="auto-clock-status" type="button">Hintergrundtest prüfen</button><button data-a="auto-clock-cancel" type="button">Hintergrundtest beenden</button><pre id="soe505PreviewResult" hidden role="status" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0;padding:8px;border:1px solid #31566a;border-radius:6px"></pre><button data-a="server-clock-preview" type="button">Server-Zeitsteuerung prüfen (Phase 5C.14)</button><pre id="soe504PreviewResult" hidden role="status" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0;padding:8px;border:1px solid #31566a;border-radius:6px"></pre><button data-a="ai-event-preview" type="button">KI-Ereignisse prüfen (Phase 5C.13)</button><pre id="soe503PreviewResult" hidden role="status" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0;padding:8px;border:1px solid #31566a;border-radius:6px"></pre><button data-a="ai-round-preview" type="button">Server-KI-Runde prüfen (Phase 5C.12)</button><pre id="soe502PreviewResult" hidden role="status" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0;padding:8px;border:1px solid #31566a;border-radius:6px"></pre><button data-a="transaction-lab-preview" type="button">Datenbank-Buchung prüfen (Phase 5C.11)</button><pre id="soe501PreviewResult" hidden role="status" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0;padding:8px;border:1px solid #31566a;border-radius:6px"></pre><button data-a="exact-combat-integration-preview" type="button">Exakte Kampfabrechnung prüfen (Phase 5C.10)</button><pre id="soe500PreviewResult" hidden role="status" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0;padding:8px;border:1px solid #31566a;border-radius:6px"></pre><button data-a="exact-actions-preview" type="button">Spielaktionen prüfen (Phase 5C.9)</button><pre id="soe499PreviewResult" hidden role="status" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0;padding:8px;border:1px solid #31566a;border-radius:6px"></pre><button data-a="browser-exact-preview" type="button">Browserberechnungen prüfen (Phase 5C.8)</button><pre id="soe498PreviewResult" hidden role="status" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0;padding:8px;border:1px solid #31566a;border-radius:6px"></pre><button data-a="server-integration-preview" type="button">Server-Integration prüfen (Phase 5C.7)</button><pre id="soe497PreviewResult" hidden role="status" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0;padding:8px;border:1px solid #31566a;border-radius:6px"></pre><button data-a="exact-economy-preview" type="button">Exakte Rohstoffe prüfen (Phase 5C.6)</button><pre id="soe496PreviewResult" hidden role="status" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0;padding:8px;border:1px solid #31566a;border-radius:6px"></pre><button data-a="grouped-preview" type="button">Cloud-Kampfvorschau (Phase 5C.5)</button><pre id="soe495PreviewResult" hidden role="status" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0;padding:8px;border:1px solid #31566a;border-radius:6px"></pre><button data-a="combat-pilot" type="button">Server-Kampftest (Phase 5A)</button><pre id="soe490CombatResult" hidden role="status" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0;padding:8px;border:1px solid #31566a;border-radius:6px"></pre><button data-a="server-pilot" type="button">Server-Test (Phase 1)</button><pre id="soeServerPilotResult" hidden role="status" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0;padding:8px;border:1px solid #31566a;border-radius:6px"></pre><button data-a="retry" hidden>Erneut synchronisieren</button><button data-a="pull" hidden disabled>Neuesten Cloud-Spielstand laden</button><button data-a="push" hidden disabled>Lokalen Stand bewusst in Cloud übernehmen</button><button data-a="backup">Konfliktsicherung herunterladen</button><button data-a="reset-world" hidden style="background:#672f43;border-color:#c5687b">Dieses Multiversum neu starten</button><button data-a="logout">Speichern und abmelden</button><button data-a="close">Schließen</button></div><p id="soe456Status" role="status"></p>';
  document.body.append(dialog);status=dialog.querySelector('#soe456Status');
  const booking=document.createElement('div');booking.id='soe485Booking';booking.hidden=true;booking.setAttribute('role','status');booking.style.cssText='position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:2147483647;background:#102436;border:1px solid #55cbe8;border-radius:8px;padding:8px 14px;color:#eaf7ff;pointer-events:none';booking.textContent='Server-Gutschrift wird bestätigt …';document.body.append(booking);
  for(const type of ['pointerdown','pointerup','click','dblclick','keydown','keyup','beforeinput','input','change','submit','touchstart','touchend','contextmenu'])window.addEventListener(type,e=>{if(soe485Busy){e.preventDefault();e.stopImmediatePropagation();return;}if((type==='click'||type==='submit')&&soe487TryOnlineQueue()){e.preventDefault();e.stopImmediatePropagation();}},{capture:true,passive:false});
@@ -7341,6 +7365,7 @@ function ui(){
  dialog.onclick=e=>{const a=e.target.closest('button[data-a]')?.dataset.a;if(!a)return;
   if(a==='close'){if(!dialog.dataset.lock)dialog.close();return;}
   if(a==='server-pilot'){serverPilot();return;}
+  if(a==='auto-clock-endurance'){soe505CloudPreview('endurance');return;}
   if(a==='auto-clock-start'){soe505CloudPreview('start');return;}
   if(a==='auto-clock-status'){soe505CloudPreview('status');return;}
   if(a==='auto-clock-cancel'){soe505CloudPreview('cancel');return;}
@@ -7697,103 +7722,13 @@ html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen]>header :is
   const topTrade=document.createElement('button');topTrade.type='button';topTrade.id='soeMobileTradeButton';topTrade.className='soe472-top-action';topTrade.innerHTML='<span aria-hidden="true">⇄</span><span>Handel</span>';
   if(headerRow&&homeButton){headerRow.insertBefore(topScan,homeButton);headerRow.insertBefore(topTrade,homeButton);}
   const dialog=document.createElement('dialog');dialog.id='soeMobileDialog';dialog.innerHTML='<div class="soe-mobile-dialog-head"><h2 id="soeMobileDialogTitle"></h2><button type="button">✕ Schließen</button></div><div id="soeMobileDialogBody"></div>';dialog.setAttribute('aria-labelledby','soeMobileDialogTitle');body.append(dialog);dialog.querySelector('button').onclick=()=>dialog.close();
-  const backdrop=document.createElement('button');backdrop.type='button';backdrop.id='soeLandscapeBackdrop';backdrop.setAttribute('aria-label','Fenster schließen');backdrop.tabIndex=-1;layout.append(backdrop);
-  const planetMenu=document.createElement('section');planetMenu.id='soeLandscapePlanetMenu';planetMenu.hidden=true;planetMenu.setAttribute('role','dialog');planetMenu.setAttribute('aria-label','Planetenaktionen');
-  planetMenu.innerHTML='<button type="button" data-map-planet-action="attack"><span aria-hidden="true">⚔</span>Angreifen</button><button type="button" data-map-planet-action="move"><span aria-hidden="true">🚀</span>Flottenbewegung</button><button type="button" data-map-planet-action="build"><span aria-hidden="true">🏗</span>Versorgung</button><button type="button" data-map-planet-action="research"><span aria-hidden="true">🔬</span>Forschung</button><button type="button" data-map-planet-action="galaxy" hidden>◎ Galaxie wechseln</button>';
-  layout.append(planetMenu);
-  let active=false,screen='map',current=null,zoom=1,attackOpen=false,wasLandscape=false,portraitMap=null;
-  let menuPlanet=null,menuSide='left',landscapeAction=null,landscapeSource=null,contextSerial=0;
-  // Delegate each context option to the real, existing tab.
-  const landscapeActionTabs=Object.freeze({attack:'war',move:'war',build:'build',research:'xxx'});
-  const landscapeActionLabels=Object.freeze({attack:'Angreifen',move:'Flottenbewegung',build:'Versorgung',research:'Forschung'});
-  function landscapeMode(){return active&&orientationQuery.matches;}
-  function closePlanetMenu(){menuPlanet=null;planetMenu.hidden=true;}
-  function landscapeActionPan(){return landscapeMode()&&screen==='tab'&&landscapeAction!==null;}
-  function resetLandscapeAction(){landscapeAction=null;landscapeSource=null;command.removeAttribute('data-soe-map-action');layout.removeAttribute('data-soe-map-side');}
-  function setMenuSide(side){menuSide=side;planetMenu.dataset.side=side;layout.dataset.soeMapSide=side;}
-  function positionPlanetMenu(picked,pointerX){
-   const bounds=mapBox.getBoundingClientRect(),svgBounds=mapSvg.getBoundingClientRect();
-   let x=pointerX;
-   // Use the planet's actual centre, even when the user tapped its large territory.
-   try{const pos=ecTerritoryCenter(galaxyOf(picked),localIndex(picked));const cx=svgBounds.left+pos[0]*svgBounds.width/1130;if(cx>=bounds.left&&cx<=bounds.right)x=cx;}catch(_){}
-   if(!Number.isFinite(x)||x<bounds.left||x>bounds.right)x=(bounds.left+bounds.right)/2;
-   setMenuSide(x<bounds.left+bounds.width/2?'right':'left');
-  }
-  function connectedGalaxyGate(picked){
-   if(!Number.isInteger(picked)||picked<0||!state?.planets?.[picked]||!isGate(picked))return null;
-   const target=gateDestination(picked);
-   return Number.isInteger(target)&&target>=0&&!!state.planets[target]&&gateConnected(picked,target)?target:null;
-  }
-  function refreshPlanetMenu(picked){
-   const own=state?.planets?.[picked]?.owner===0,target=connectedGalaxyGate(picked);
-   for(const kind of Object.keys(landscapeActionTabs))planetMenu.querySelector('button[data-map-planet-action="'+kind+'"]').hidden=!own;
-   const gateButton=planetMenu.querySelector('button[data-map-planet-action="galaxy"]');
-   gateButton.hidden=target===null;
-   if(target!==null){
-    const number=galaxyOf(target)+1;
-    gateButton.textContent='◎ Zu Galaxie '+number;
-    gateButton.setAttribute('aria-label','Karte von Galaxie '+number+' anzeigen');
-   }
-   return own||target!==null;
-  }
-  function showPlanetMenu(picked,pointerX){
-   if(!landscapeMode()||screen!=='map'||!Number.isInteger(picked)||selected!==picked||!refreshPlanetMenu(picked)){closePlanetMenu();return;}
-   if(menuPlanet===picked&&!planetMenu.hidden){closePlanetMenu();return;}
-   menuPlanet=picked;
-   positionPlanetMenu(picked,pointerX);planetMenu.hidden=false;
-  }
-  function centerLandscapePlanet(picked){
-   if(!landscapeMode()||screen!=='map'||selected!==picked||galaxyOf(picked)!==activeGalaxy)return;
-   try{
-    const [x,y]=ecTerritoryCenter(galaxyOf(picked),localIndex(picked));
-    const r=mapBox.getBoundingClientRect(),svgRect=mapSvg.getBoundingClientRect();
-    const cx=svgRect.left+x*svgRect.width/1130,cy=svgRect.top+y*svgRect.height/800;
-    mapBox.scrollLeft=Math.max(0,Math.min(mapBox.scrollWidth-mapBox.clientWidth,mapBox.scrollLeft+cx-(r.left+r.width/2)));
-    mapBox.scrollTop=Math.max(0,Math.min(mapBox.scrollHeight-mapBox.clientHeight,mapBox.scrollTop+cy-(r.top+r.height/2)));
-   }catch(_){}
-  }
-  function openLandscapeAction(kind){
-   const source=menuPlanet;
-   if(!landscapeMode()||source===null||source!==selected){closePlanetMenu();return;}
-   if(kind==='galaxy'){
-    const target=connectedGalaxyGate(source);
-    if(target===null){closePlanetMenu();return;}
-    // This is map navigation only, not a flight or a conquest. Normal map
-    // visibility checks still run inside render; gateways may be viewed even
-    // when foreign-owned, just as from the existing galaxy selector.
-    closePlanetMenu();resetLandscapeAction();attackOpen=false;
-    screen='map';body.dataset.soeMobileScreen='map';
-    activeGalaxy=galaxyOf(target);selected=target;tab=state.planets[target].owner===0?'build':'war';
-    render();update();
-    requestAnimationFrame(()=>centerLandscapePlanet(target));
-    return;
-   }
-   if(!Object.hasOwn(landscapeActionTabs,kind)||state?.planets?.[source]?.owner!==0){closePlanetMenu();return;}
-   closePlanetMenu();landscapeAction=kind;landscapeSource=source;command.dataset.soeMapAction=kind;setMenuSide(menuSide);
-   // Attack and transfer use the selected planet as their source; supply and
-   // research use the existing building/technology tabs without copying logic.
-   if(kind==='attack'||kind==='move')soe402WarOpen=kind;
-   show(landscapeActionTabs[kind]);content.scrollTop=0;update();
-  }
-  planetMenu.addEventListener('click',e=>{const b=e.target.closest('button[data-map-planet-action]');if(b)openLandscapeAction(b.dataset.mapPlanetAction);});
+  let active=false,screen='map',current=null,zoom=1,attackOpen=true,wasLandscape=false;
   const attackToggle=tools.querySelector('#soeMobileAttackToggle');
   function updateAttackLayout(){
    const open=active&&orientationQuery.matches&&screen==='map'&&attackOpen;
    const changed=root.classList.contains('soe-mobile-attack-open')!==open;
    root.classList.toggle('soe-mobile-attack-open',open);
    attackToggle.setAttribute('aria-pressed',String(open));
-   const overlay=active&&orientationQuery.matches&&(open||screen!=='map');
-   root.classList.toggle('soe-mobile-landscape-overlay',overlay);
-   // The actual action drawer does not block dragging the visible map.
-   // Other modal screens retain their existing inert map protection.
-   const panOpen=landscapeActionPan(),blockMap=overlay&&!panOpen;
-   if(map.inert!==blockMap)map.inert=blockMap;
-   if(panOpen){backdrop.setAttribute('data-pan-open','true');backdrop.setAttribute('aria-hidden','true');}
-   else{backdrop.removeAttribute('data-pan-open');backdrop.removeAttribute('aria-hidden');}
-   if(overlay&&(screen==='tab'||open)){command.setAttribute('role','dialog');command.setAttribute('aria-label',open?'Flotte – Angriff':(labels[current]||'Planetenmenü'));}
-   else{command.removeAttribute('role');command.removeAttribute('aria-label');}
-   const overview=document.getElementById('planetOverview');
-   if(overlay&&screen==='overview'){overview.setAttribute('role','dialog');overview.setAttribute('aria-label','Planetendetails');}else{overview.removeAttribute('role');overview.removeAttribute('aria-label');}
    if(changed)document.dispatchEvent(new Event('soe-mobile-attack-layout'));
   }
   function size(){if(!active)return;const h=window.visualViewport?.height||window.innerHeight;root.style.setProperty('--soe-mobile-height',Math.max(1,Math.floor(h))+'px');root.style.setProperty('--soe-mobile-top', Math.max(0,Math.floor(window.visualViewport?.offsetTop||0))+'px');}
@@ -7801,14 +7736,10 @@ html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen]>header :is
   function update(){
    if(!active)return;
    if(screen==='tab')current=activeTab();
-   if(menuPlanet!==null&&(!landscapeMode()||screen!=='map'||selected!==menuPlanet||!refreshPlanetMenu(menuPlanet)))closePlanetMenu();
-   if(landscapeAction&&(!landscapeMode()||selected!==landscapeSource||state?.planets?.[landscapeSource]?.owner!==0)){
-    resetLandscapeAction();screen='map';body.dataset.soeMobileScreen='map';
-   }
    updateAttackLayout();
    const title=document.getElementById('planetTitle')?.textContent?.trim()||'Planet';
    const info=document.getElementById('planetInfo')?.textContent?.trim()||'';
-   const label=landscapeActionLabels[landscapeAction]||labels[current]||'Planetenmenü';
+   const label=labels[current]||'Planetenmenü';
    winHead.querySelector('#soeMobileTitle').textContent=label;
    winHead.querySelector('#soeMobilePlanet').textContent=title+(info?' · '+info:'');
    for(const b of nav.querySelectorAll('button')){const on=screen==='map'?b.dataset.soeMobileView==='map':screen==='tab'&&(b.dataset.soeMobileView===current||(current==='research'&&b.dataset.soeMobileView==='xxx'));if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}
@@ -7817,10 +7748,10 @@ html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen]>header :is
   }
   function show(key){
    if(!active)return;
-   if(key==='map'||key==='overview'){closePlanetMenu();resetLandscapeAction();attackOpen=false;screen=key;body.dataset.soeMobileScreen=screen;update();if(key==='overview')document.getElementById('planetOverview').scrollTop=0;return;}
+   if(key==='map'||key==='overview'){if(key==='map'&&screen!=='map'&&orientationQuery.matches)attackOpen=true;screen=key;body.dataset.soeMobileScreen=screen;update();if(key==='overview')document.getElementById('planetOverview').scrollTop=0;return;}
    const b=tabs.querySelector('button[data-tab="'+key+'"]');if(!b)return;
    const changed=screen!=='tab'||current!==key;
-   closePlanetMenu();if(!landscapeAction||key!==landscapeActionTabs[landscapeAction])resetLandscapeAction();attackOpen=false;screen='tab';current=key;body.dataset.soeMobileScreen=screen;
+   screen='tab';current=key;body.dataset.soeMobileScreen=screen;
    // Same real game tab handler as on desktop; no duplicate game content or state.
    b.click();update();
    if(changed)content.scrollTop=0;
@@ -7830,37 +7761,22 @@ html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen]>header :is
   nav.addEventListener('click',select);settings?.addEventListener('click',select);
   topTrade.addEventListener('click',()=>{if(active){closeSettings();show('trade')}});
   topScan.addEventListener('click',()=>{if(!active)return;const scan=document.getElementById('soe195ScanBtn');if(scan&&!scan.disabled&&Number(state?.tech?.deepSensors||0)>=1){closeSettings();show('map');scan.click()}});
-  backdrop.onclick=()=>show('map');winHead.querySelector('button').onclick=()=>show('map');overviewHead.querySelector('button').onclick=()=>show('map');details.onclick=()=>show('overview');
+  winHead.querySelector('button').onclick=()=>show('map');overviewHead.querySelector('button').onclick=()=>show('map');details.onclick=()=>show('overview');
   function popup(title,bodyText){dialog.querySelector('h2').textContent=title;const dst=document.getElementById('soeMobileDialogBody');dst.replaceChildren();for(const line of bodyText){const p=document.createElement('p');p.textContent=line;dst.append(p)}if(!dialog.open)dialog.showModal();}
-  function minMapZoom(){
-   if(!active||!orientationQuery.matches||!mapBox.clientWidth)return 1;
-   const cs=getComputedStyle(mapBox);
-   const usable=Math.max(1,mapBox.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom));
-   return Math.min(1,usable*1130/(mapBox.clientWidth*800));
-  }
-  function mapOrigin(){
-   if(!orientationQuery.matches)return {x:0,y:0};
-   const r=mapSvg.getBoundingClientRect(),b=mapBox.getBoundingClientRect();
-   return {x:r.left-b.left-mapBox.clientLeft+mapBox.scrollLeft,y:r.top-b.top-mapBox.clientTop+mapBox.scrollTop};
-  }
-  function mapWorld(x,y){const o=mapOrigin();return {x:(mapBox.scrollLeft+x-o.x)/zoom,y:(mapBox.scrollTop+y-o.y)/zoom};}
-  function updateZoomButtons(){tools.querySelector('[data-mobile-zoom="-1"]').disabled=landscapeMode()||zoom<=minMapZoom()+.00001;tools.querySelector('[data-mobile-zoom="1"]').disabled=landscapeMode()||zoom>=2.99999;}
   function setMapZoom(next,worldX,worldY,focusX,focusY){
-   if(landscapeMode())return;
-   zoom=Math.max(minMapZoom(),Math.min(3,next));mapBox.style.setProperty('--soe-map-size',(zoom*100)+'%');
+   zoom=Math.max(1,Math.min(3,next));mapBox.style.setProperty('--soe-map-size',(zoom*100)+'%');
    // Force the new scrollable dimensions before applying the anchored scroll position.
    void mapBox.scrollWidth;
-   const o=mapOrigin();mapBox.scrollLeft=o.x+worldX*zoom-focusX;mapBox.scrollTop=o.y+worldY*zoom-focusY;
-   updateZoomButtons();
+   mapBox.scrollLeft=worldX*zoom-focusX;mapBox.scrollTop=worldY*zoom-focusY;
+   tools.querySelector('[data-mobile-zoom="-1"]').disabled=zoom<=1.00001;
+   tools.querySelector('[data-mobile-zoom="1"]').disabled=zoom>=2.99999;
   }
   tools.addEventListener('click',e=>{
    const b=e.target.closest('button');if(!active||!b)return;
-   if(b===attackToggle){attackOpen=!attackOpen;updateAttackLayout();if(attackOpen)document.getElementById('a154Exit')?.focus({preventScroll:true});return;}
-   const delta=Number(b.dataset.mobileZoom);if(!delta||landscapeMode())return;
+   if(b===attackToggle){attackOpen=!attackOpen;updateAttackLayout();return;}
+   const delta=Number(b.dataset.mobileZoom);if(!delta)return;
    const fx=mapBox.clientWidth/2,fy=mapBox.clientHeight/2;
-   const world=mapWorld(fx,fy);
-   const next=orientationQuery.matches&&delta<0&&zoom<=1.00001?minMapZoom():orientationQuery.matches&&delta>0&&zoom<1?1:zoom+delta*.5;
-   setMapZoom(next,world.x,world.y,fx,fy);
+   setMapZoom(zoom+delta*.5,(mapBox.scrollLeft+fx)/zoom,(mapBox.scrollTop+fy)/zoom,fx,fy);
   });
   tools.querySelector('[data-mobile-zoom="-1"]').disabled=true;
   let gesture=null,gestureUsed=false,suppressMapClickUntil=0;
@@ -7869,10 +7785,7 @@ html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen]>header :is
   const mapTouches=e=>Array.from(e.touches).filter(t=>mapBox.contains(t.target));
   function mapPoint(t){const r=mapBox.getBoundingClientRect();return {x:t.clientX-r.left-mapBox.clientLeft,y:t.clientY-r.top-mapBox.clientTop};}
   function pinchPoint(ts){const a=mapPoint(ts[0]),b=mapPoint(ts[1]);return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))};}
-  function startPinch(ts){
-   if(landscapeMode()){++contextSerial;gestureUsed=true;gesture={kind:'blocked-multitouch'};return;}
-   const m=pinchPoint(ts),world=mapWorld(m.x,m.y);gestureUsed=true;gesture={kind:'pinch',start:m,zoom,x:world.x,y:world.y};
-  }
+  function startPinch(ts){const m=pinchPoint(ts);gestureUsed=true;gesture={kind:'pinch',start:m,zoom,x:(mapBox.scrollLeft+m.x)/zoom,y:(mapBox.scrollTop+m.y)/zoom};}
   function startPan(t){const m=mapPoint(t);gesture={kind:'pan',start:m,left:mapBox.scrollLeft,top:mapBox.scrollTop};}
   mapBox.addEventListener('touchstart',e=>{
    if(!active)return;const ts=mapTouches(e);if(!ts.length)return;
@@ -7883,20 +7796,12 @@ html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen]>header :is
   mapBox.addEventListener('touchmove',e=>{
    if(!active||!gesture)return;const ts=mapTouches(e);if(!ts.length)return;
    if(ts.length>=2){
-    e.preventDefault();
-    if(landscapeMode()){if(gesture.kind!=='blocked-multitouch')startPinch(ts);return;}
-    if(gesture.kind!=='pinch')startPinch(ts);
+    e.preventDefault();if(gesture.kind!=='pinch')startPinch(ts);
     const m=pinchPoint(ts);setMapZoom(gesture.zoom*m.d/gesture.start.d,gesture.x,gesture.y,m.x,m.y);
    }else{
     if(gesture.kind!=='pan')startPan(ts[0]);
     const m=mapPoint(ts[0]),dx=m.x-gesture.start.x,dy=m.y-gesture.start.y;
-    if(gestureUsed||Math.hypot(dx,dy)>6){
-     e.preventDefault();
-     // A pan keeps the contextual menu/action form and selected source open.
-     // Cancel any queued planet activation when the manipulation starts.
-     if(landscapeMode()&&!gestureUsed)++contextSerial;
-     gestureUsed=true;mapBox.scrollLeft=gesture.left-dx;mapBox.scrollTop=gesture.top-dy;
-    }
+    if(gestureUsed||Math.hypot(dx,dy)>6){e.preventDefault();gestureUsed=true;mapBox.scrollLeft=gesture.left-dx;mapBox.scrollTop=gesture.top-dy;}
    }
   },{passive:false});
   function endMapGesture(e){
@@ -7904,36 +7809,10 @@ html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen]>header :is
    if(gestureUsed){if(e.cancelable)e.preventDefault();suppressMapClickUntil=Date.now()+450;}
    if(ts.length>=2)startPinch(ts);else if(ts.length===1)startPan(ts[0]);else{gesture=null;gestureUsed=false;if(mapSvg)mapSvg._soe472GestureActive=false;}
   }
-  for(const event of ['gesturestart','gesturechange','gestureend'])mapBox.addEventListener(event,e=>{if(landscapeMode()&&e.cancelable)e.preventDefault();},{passive:false});
   mapBox.addEventListener('touchend',endMapGesture,{passive:false});
   mapBox.addEventListener('touchcancel',endMapGesture,{passive:false});
-  // A pinch/pan must never trigger a planet click or close an action window.
-  // With the full action drawer open, a genuine tap outside dismisses it
-  // (as the old backdrop did); the original planet handler must not run.
-  mapBox.addEventListener('click',e=>{
-   if(active&&(gestureUsed||Date.now()<suppressMapClickUntil)){e.preventDefault();e.stopImmediatePropagation();return;}
-   if(landscapeActionPan()){e.preventDefault();e.stopImmediatePropagation();++contextSerial;show('map');}
-  },true);
-  mapBox.addEventListener('keydown',e=>{
-   if(landscapeActionPan()&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopImmediatePropagation();++contextSerial;show('map');}
-  },true);
-  // Observe genuine map activations without replacing the game's planet selection.
-  // Existing drag/pinch click suppression above runs first and blocks gestures.
-  function contextSelection(e){
-   if(!landscapeMode()||screen!=='map'||gestureUsed||Date.now()<suppressMapClickUntil)return;
-   if(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' ')return;
-   const serial=++contextSerial;
-   const node=e.target.closest('[data-planet]');
-   if(!node||!mapSvg.contains(node)){closePlanetMenu();return;}
-   const picked=Number(node.getAttribute('data-planet'));
-   const pointerX=e.type==='click'&&e.detail!==0?e.clientX:NaN;
-   // Run in a new task after native event dispatch, not a microtask between
-   // capture and target listeners. The original handler sets selected and
-   // re-renders the SVG; retain the ID, not a possibly detached node.
-   setTimeout(()=>{if(serial===contextSerial)showPlanetMenu(picked,pointerX);},0);
-  }
-  mapBox.addEventListener('click',contextSelection,true);
-  mapBox.addEventListener('keydown',contextSelection,true);
+  // A pinch/pan must never trigger the planet's click handler on lift.
+  mapBox.addEventListener('click',e=>{if(active&&(gestureUsed||Date.now()<suppressMapClickUntil)){e.preventDefault();e.stopImmediatePropagation();}},true);
   document.addEventListener('soe-mobile-attack-close',()=>{if(active&&orientationQuery.matches&&screen==='map'){attackOpen=false;updateAttackLayout();}});
   // On the narrow dashboard, full unabridged resource values are available in a small scrollable window.
   function resourceDetail(e){
@@ -7954,19 +7833,8 @@ html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen]>header :is
   function sync(){
    const enable=mobileQuery.matches;
    if(enable&&!active){closeLegacyFull();active=true;screen='map';current=null;body.dataset.soeMobileScreen='map';switcher.setAttribute('aria-hidden','false');root.classList.add('soe-mobile-app');window.scrollTo(0,0);}
-   else if(!enable&&active){closePlanetMenu();resetLandscapeAction();active=false;gesture=null;gestureUsed=false;suppressMapClickUntil=0;if(mapSvg)mapSvg._soe472GestureActive=false;root.classList.remove('soe-mobile-app','soe-mobile-landscape','soe-mobile-attack-open','soe-mobile-landscape-overlay');map.inert=false;backdrop.removeAttribute('data-pan-open');backdrop.removeAttribute('aria-hidden');command.removeAttribute('role');command.removeAttribute('aria-label');document.getElementById('planetOverview').removeAttribute('role');document.getElementById('planetOverview').removeAttribute('aria-label');wasLandscape=false;attackOpen=false;portraitMap=null;zoom=1;mapBox.style.removeProperty('--soe-map-size');delete body.dataset.soeMobileScreen;switcher.setAttribute('aria-hidden','true');root.style.removeProperty('--soe-mobile-height');root.style.removeProperty('--soe-mobile-top');if(dialog.open)dialog.close();return;}
-   if(!active)return;
-   const landscape=orientationQuery.matches,entering=landscape&&!wasLandscape,leaving=!landscape&&wasLandscape;
-   if(entering||leaving){++contextSerial;gesture=null;gestureUsed=false;suppressMapClickUntil=0;if(mapSvg)mapSvg._soe472GestureActive=false;}
-   if(entering){portraitMap={zoom,left:mapBox.scrollLeft,top:mapBox.scrollTop};closePlanetMenu();resetLandscapeAction();screen='map';body.dataset.soeMobileScreen='map';attackOpen=false;zoom=1;mapBox.style.setProperty('--soe-map-size','100%');}
-   if(leaving){closePlanetMenu();resetLandscapeAction();screen='map';body.dataset.soeMobileScreen='map';attackOpen=false;zoom=portraitMap?.zoom||1;mapBox.style.setProperty('--soe-map-size',(zoom*100)+'%');}
-   wasLandscape=landscape;root.classList.toggle('soe-mobile-landscape',landscape);size();update();updateZoomButtons();
-   if(entering||leaving)requestAnimationFrame(()=>{
-    if(!active||orientationQuery.matches!==landscape)return;
-    if(entering){mapBox.scrollLeft=Math.max(0,(mapBox.scrollWidth-mapBox.clientWidth)/2);mapBox.scrollTop=Math.max(0,(mapBox.scrollHeight-mapBox.clientHeight)/2);if(typeof state!=='undefined'&&state?.planets?.[selected])centerLandscapePlanet(selected);}
-    else if(portraitMap){mapBox.scrollLeft=portraitMap.left;mapBox.scrollTop=portraitMap.top;portraitMap=null;}
-    updateZoomButtons();
-   });
+   else if(!enable&&active){active=false;gesture=null;gestureUsed=false;suppressMapClickUntil=0;if(mapSvg)mapSvg._soe472GestureActive=false;root.classList.remove('soe-mobile-app','soe-mobile-landscape','soe-mobile-attack-open');wasLandscape=false;attackOpen=true;delete body.dataset.soeMobileScreen;switcher.setAttribute('aria-hidden','true');root.style.removeProperty('--soe-mobile-height');root.style.removeProperty('--soe-mobile-top');if(dialog.open)dialog.close();return;}
+   if(!active)return;const landscape=orientationQuery.matches;if(landscape&&!wasLandscape)attackOpen=true;wasLandscape=landscape;root.classList.toggle('soe-mobile-landscape',landscape);size();update();
   }
   // Existing game render() changes the active tab and selected planet. Reflect those changes without replacing inputs.
   const observer=new MutationObserver(update);
@@ -7974,7 +7842,7 @@ html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen]>header :is
   for(const id of ['planetTitle','planetInfo','soeMessageCount']){const el=document.getElementById(id);if(el)observer.observe(el,{childList:true,subtree:true,characterData:true});}
   // Home uses the legacy handler to select Solara; leave the drawer and show the map.
   document.getElementById('soeHomeButton')?.addEventListener('click',()=>{if(active)show('map')});
-  document.addEventListener('keydown',e=>{if(active&&e.key==='Escape'&&!document.querySelector('dialog[open],#battleOverlay.open,#ec89Dialog.open,.soe-settings-wrap.open')){if(!planetMenu.hidden)closePlanetMenu();else if(screen!=='map'||attackOpen)show('map');}});
+  document.addEventListener('keydown',e=>{if(active&&e.key==='Escape'&&screen!=='map'&&!document.querySelector('dialog[open],#battleOverlay.open,#ec89Dialog.open,.soe-settings-wrap.open'))show('map')});
   mobileQuery.addEventListener?.('change',sync);orientationQuery.addEventListener?.('change',sync);
   window.addEventListener('resize',sync,{passive:true});window.visualViewport?.addEventListener('resize',size,{passive:true});window.visualViewport?.addEventListener('scroll',size,{passive:true});
   sync();
@@ -8133,239 +8001,6 @@ html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen="map"] .gal
   font-size:16px!important;line-height:normal!important;
 }
 </style>
-<style id="soe-mobile-landscape-map-overlay">
-/* The existing map is the permanent landscape canvas. Menus are drawers
-   layered over that same map, never a second map or duplicated game UI. */
-#soeLandscapeBackdrop{display:none!important}
-html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen]>.wrap{padding:0!important}
-html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen]>.wrap>.galaxy-layout{visibility:visible!important;gap:0!important;isolation:isolate}
-html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen]>.wrap>.galaxy-layout>.panel:first-child,
-html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen="tab"]>.wrap>.galaxy-layout>.panel:first-child,
-html.soe-mobile-app.soe-mobile-landscape.soe-mobile-attack-open body[data-soe-mobile-screen="map"]>.wrap>.galaxy-layout>.panel:first-child{
- display:flex!important;position:relative!important;order:0!important;flex:1 1 0!important;width:100%!important;height:100%!important;
- min-width:0!important;padding:0!important;border:0!important;border-radius:0!important;z-index:0!important;gap:0!important
-}
-html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen]>.wrap>.galaxy-layout>.panel:first-child>#mapContainer{
- position:absolute!important;inset:0!important;box-sizing:border-box!important;width:100%!important;height:100%!important;
- max-height:none!important;margin:0!important;padding:42px 0 42px!important;overflow:auto!important;border:0!important;border-radius:0!important;
- background:#081628!important;scrollbar-width:none!important
-}
-html.soe-mobile-app.soe-mobile-landscape #mapContainer::-webkit-scrollbar{display:none!important}
-html.soe-mobile-app.soe-mobile-landscape #mapContainer #galaxyFallback{
- display:block!important;width:var(--soe-map-size,100%)!important;height:auto!important;aspect-ratio:1130/800!important;
- max-width:none!important;max-height:none!important;min-height:0!important;min-width:0!important;margin:0 auto!important
-}
-html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen]>.wrap>.galaxy-layout>.panel:first-child>.galaxy-switch{
- position:absolute!important;top:3px!important;left:50%!important;transform:translateX(-50%)!important;
- z-index:1!important;box-sizing:border-box!important;width:min(620px,calc(100% - 12px))!important;max-width:none!important;
- background:#0b1c2ee8!important;border:1px solid #31566d!important;border-radius:8px!important;padding:2px!important;gap:4px!important
-}
-html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen] .galaxy-switch label{font-size:0!important;line-height:0!important;gap:0!important}
-html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen] .galaxy-switch select{font-size:16px!important;line-height:normal!important}
-html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen] .galaxy-layout>.panel:first-child>.map-controls{
- position:absolute!important;bottom:3px!important;left:5px!important;right:5px!important;z-index:1!important;
- background:#0b1c2ee8!important;border:1px solid #31566d!important;border-radius:8px!important;padding:2px!important
-}
-html.soe-mobile-app.soe-mobile-landscape.soe-mobile-landscape-overlay #soeLandscapeBackdrop{
- display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;z-index:2!important;
- border:0!important;border-radius:0!important;margin:0!important;padding:0!important;background:#02091678!important;box-shadow:none!important
-}
-html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen="tab"]>.wrap>.galaxy-layout>.command-panel,
-html.soe-mobile-app.soe-mobile-landscape.soe-mobile-attack-open body[data-soe-mobile-screen="map"]>.wrap>.galaxy-layout>.command-panel{
- display:flex!important;position:absolute!important;inset:5px auto 5px 50%!important;transform:translateX(-50%)!important;
- order:0!important;flex:none!important;width:min(790px,84%)!important;max-width:calc(100% - 16px)!important;
- height:auto!important;min-height:0!important;max-height:calc(100% - 10px)!important;z-index:4!important;
- padding:5px!important;overflow:hidden!important;background:#0b1c2efc!important;border:1px solid #45a5c4!important;
- border-radius:10px!important;box-shadow:0 12px 30px #000b!important
-}
-html.soe-mobile-app.soe-mobile-landscape.soe-mobile-attack-open body[data-soe-mobile-screen="map"]>.wrap>.galaxy-layout>.command-panel{
- width:min(600px,80%)!important
-}
-html.soe-mobile-app.soe-mobile-landscape.soe-mobile-attack-open #soe154Attack .a154-unit{
- grid-template-columns:42px minmax(0,1fr) minmax(52px,90px) 48px!important;gap:5px!important
-}
-html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen="overview"]>.wrap>#planetOverview{
- display:block!important;position:absolute!important;inset:5px auto 5px 50%!important;transform:translateX(-50%)!important;
- width:min(790px,84%)!important;max-width:calc(100% - 16px)!important;z-index:5!important;
- background:#0b1c2efc!important;border:1px solid #45a5c4!important;border-radius:10px!important;box-shadow:0 12px 30px #000b!important
-}
-html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen="overview"] #soeMobileOverviewHead{
- inset:6px auto auto 50%!important;transform:translateX(-50%)!important;
- box-sizing:border-box!important;width:min(788px,calc(84% - 2px))!important;max-width:calc(100% - 18px)!important;z-index:6!important
-}
-</style>
-
-<style id="soe-mobile-landscape-context">
-/* Only the mobile landscape screen: an uninterrupted map and a contextual
-   planet menu which lives on the opposite side of the selected planet. */
-#soeLandscapePlanetMenu{display:none!important}
-html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen]>header,
-html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen]>#soeMobileNav,
-html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen]>.wrap>.galaxy-layout>.panel:first-child>.galaxy-switch,
-html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen] .galaxy-layout>.panel:first-child>.map-controls{display:none!important}
-html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen]>.wrap>.galaxy-layout>.panel:first-child>#mapContainer{
- padding:0!important;box-shadow:none!important;border-radius:0!important
-}
-/* The fixed native map is pannable in both directions on typical phones.
-   Portrait still uses its existing variable zoom size. */
-html.soe-mobile-app.soe-mobile-landscape #mapContainer #galaxyFallback{
- width:max(100%,960px)!important;height:auto!important;aspect-ratio:1130/800!important;margin:0!important;touch-action:none!important
-}
-html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen="map"] #soeLandscapePlanetMenu:not([hidden]){
- display:flex!important;position:absolute!important;z-index:4!important;top:50%!important;bottom:auto!important;left:5px!important;right:auto!important;transform:translateY(-50%)!important;
- flex-direction:column!important;gap:clamp(5px,1.8dvh,9px)!important;width:clamp(192px,29%,340px)!important;max-width:calc(50% - 8px)!important;max-height:calc(100% - 16px)!important;overflow-y:auto!important;
- box-sizing:border-box!important;margin:0!important;padding:clamp(8px,1.4vw,16px)!important;border:2px solid #36d5f7!important;border-radius:12px!important;
- background:linear-gradient(160deg,#102c48,#06192e)!important;color:#eaf7ff!important;box-shadow:0 10px 24px #0009!important;
- touch-action:pan-y!important;overscroll-behavior:contain
-}
-html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen="map"] #soeLandscapePlanetMenu[data-side="right"]:not([hidden]){left:auto!important;right:5px!important}
-#soeLandscapePlanetMenu button[data-map-planet-action]{
- display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:clamp(5px,1vw,12px)!important;
- min-width:0!important;width:100%!important;min-height:44px!important;height:auto!important;flex:0 0 auto!important;box-sizing:border-box!important;
- padding:6px!important;margin:0!important;text-align:left!important;white-space:normal!important;overflow-wrap:anywhere!important;
- color:#f0fbff!important;font-size:clamp(12px,1.85vw,19px)!important;line-height:1.16!important;font-weight:700!important;
- border:1px solid #2ed3ed!important;border-radius:8px!important;background:linear-gradient(145deg,#123b53,#081f36)!important;box-shadow:inset 0 1px #ffffff12!important
-}
-#soeLandscapePlanetMenu button[data-map-planet-action][hidden]{display:none!important}
-#soeLandscapePlanetMenu button[data-map-planet-action]>span{font-size:clamp(17px,2.6vw,27px);flex:none;color:#80deff}
-#soeLandscapePlanetMenu button[data-map-planet-action]:active{background:#17647c!important}
-#soeLandscapePlanetMenu button[data-map-planet-action]:focus-visible{outline:2px solid #c1fbff;outline-offset:2px}
-/* Once an action is chosen, keep the genuine action controls on the same side.
-   Outside the drawer the real map accepts touch drags; an ordinary tap
-   is intercepted in its capture listener and dismisses the drawer. */
-html.soe-mobile-app.soe-mobile-landscape.soe-mobile-landscape-overlay #soeLandscapeBackdrop{background:transparent!important}
-html.soe-mobile-app.soe-mobile-landscape.soe-mobile-landscape-overlay #soeLandscapeBackdrop[data-pan-open="true"]{pointer-events:none!important}
-html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen="tab"]>.wrap>.galaxy-layout[data-soe-map-side]>.command-panel[data-soe-map-action]{
- inset:6px auto 6px 6px!important;transform:none!important;width:min(540px,calc(50% - 10px))!important;max-width:calc(50% - 10px)!important;
- background:#081d32fa!important;border:2px solid #36d5f7!important
-}
-html.soe-mobile-app.soe-mobile-landscape body[data-soe-mobile-screen="tab"]>.wrap>.galaxy-layout[data-soe-map-side="right"]>.command-panel[data-soe-map-action]{inset:6px 6px 6px auto!important}
-/* Only the chosen attack/movement form is shown, keeping the proven existing
-   handlers and input controls. All other tabs stay unchanged in portrait. */
-html.soe-mobile-app.soe-mobile-landscape .command-panel[data-soe-map-action] #tabContent>.soe-flight-jobs,
-html.soe-mobile-app.soe-mobile-landscape .command-panel[data-soe-map-action] #tabContent>.soe402-war-buttons,
-html.soe-mobile-app.soe-mobile-landscape .command-panel[data-soe-map-action="attack"] #tabContent>[data-war-panel="move"],
-html.soe-mobile-app.soe-mobile-landscape .command-panel[data-soe-map-action="move"] #tabContent>[data-war-panel="attack"]{display:none!important}
-html.soe-mobile-app.soe-mobile-landscape .command-panel[data-soe-map-action] #tabContent>.soe-war-attack,
-html.soe-mobile-app.soe-mobile-landscape .command-panel[data-soe-map-action] #tabContent>.soe-war-move{padding:7px!important;margin:0!important;min-width:0!important}
-html.soe-mobile-app.soe-mobile-landscape .command-panel[data-soe-map-action] #tabContent select{max-width:100%!important;min-width:0!important;width:100%!important}
-/* The movement drawer uses its own responsive grid below. */
-
-/* The half-screen building/technology windows must use the actual pane
-   width rather than the full device's landscape width to lay out cards. */
-html.soe-mobile-app.soe-mobile-landscape .command-panel[data-soe-map-action="build"] #tabContent .actions{grid-template-columns:minmax(0,1fr)!important;gap:6px!important}
-html.soe-mobile-app.soe-mobile-landscape .command-panel:is([data-soe-map-action="build"],[data-soe-map-action="research"]) #tabContent .ec909-building-row{
- min-width:0!important;grid-template-columns:min(74px,26%) minmax(0,1fr)!important;gap:6px!important;padding:6px!important
-}
-html.soe-mobile-app.soe-mobile-landscape .command-panel:is([data-soe-map-action="build"],[data-soe-map-action="research"]) #tabContent .ec909-building-row>.ec909-image-button{
- flex:0 0 min(74px,26%)!important;width:min(74px,26%)!important;min-width:0!important;max-width:74px!important;height:66px!important;min-height:0!important
-}
-html.soe-mobile-app.soe-mobile-landscape .command-panel[data-soe-map-action="research"] #tabContent .research-list>.ec909-building-row>.ec909-image-button{width:100%!important}
-html.soe-mobile-app.soe-mobile-landscape .command-panel:is([data-soe-map-action="build"],[data-soe-map-action="research"]) #tabContent .ec909-building-row>.ui-art-copy{
- min-width:0!important;max-width:100%!important;overflow-wrap:anywhere!important
-}
-html.soe-mobile-app.soe-mobile-landscape .command-panel:is([data-soe-map-action="build"],[data-soe-map-action="research"]) #tabContent .ec909-building-row .soe428-controls{flex-wrap:wrap!important;white-space:normal!important;min-width:0!important}
-html.soe-mobile-app.soe-mobile-landscape .command-panel:is([data-soe-map-action="build"],[data-soe-map-action="research"]) #tabContent .ec909-building-row .ec909-build-button{min-width:0!important;white-space:normal!important;overflow-wrap:anywhere!important}
-</style>
-
-<style id="soe-landscape-compact-actions">
-/* PC and mobile portrait keep their existing art and layout. */
-.soe-landscape-building-info{display:none!important}
-/* Supply: retain the existing info handler, but replace its picture with
-   a compact text button. Costs, times, auto-build and build controls remain. */
-html.soe-mobile-app.soe-mobile-landscape .command-panel[data-soe-map-action="build"] #tabContent .ec909-building-row{
- position:relative!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;
- min-height:0!important;height:auto!important;grid-template-columns:minmax(0,1fr)!important;gap:4px!important;padding:7px!important
-}
-html.soe-mobile-app.soe-mobile-landscape .command-panel[data-soe-map-action="build"] #tabContent .ec909-building-row>.ec909-image-button{
- display:flex!important;align-items:center!important;justify-content:center!important;position:absolute!important;
- inset:7px 7px auto auto!important;z-index:2!important;flex:none!important;
- width:44px!important;min-width:44px!important;max-width:44px!important;height:28px!important;min-height:28px!important;max-height:28px!important;
- padding:2px!important;margin:0!important;border:1px solid #378aa9!important;border-radius:6px!important;background:#123d56!important;color:#e3f7ff!important;overflow:hidden!important
-}
-html.soe-mobile-app.soe-mobile-landscape .command-panel[data-soe-map-action="build"] #tabContent .ec909-building-row>.ec909-image-button>img{display:none!important}
-html.soe-mobile-app.soe-mobile-landscape .command-panel[data-soe-map-action="build"] #tabContent .soe-landscape-building-info{
- display:block!important;font-size:11px!important;line-height:1.2!important;font-weight:700!important
-}
-html.soe-mobile-app.soe-mobile-landscape .command-panel[data-soe-map-action="build"] #tabContent .ec909-building-row>.ui-art-copy{
- width:100%!important;max-width:100%!important;min-width:0!important;flex:none!important;align-items:stretch!important;gap:3px!important
-}
-html.soe-mobile-app.soe-mobile-landscape .command-panel[data-soe-map-action="build"] #tabContent .ec909-building-row .soe428-heading{
- display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:flex-start!important;min-height:28px!important;gap:4px!important
-}
-html.soe-mobile-app.soe-mobile-landscape .command-panel[data-soe-map-action="build"] #tabContent .ec909-building-row .soe428-heading>strong{
- box-sizing:border-box!important;flex:1 0 100%!important;min-width:0!important;padding:0 50px 0 0!important;min-height:28px!important;
- display:flex!important;align-items:center!important;font-size:14px!important;line-height:1.25!important;overflow-wrap:anywhere!important
-}
-html.soe-mobile-app.soe-mobile-landscape .command-panel[data-soe-map-action="build"] #tabContent .ec909-building-row .soe428-controls{flex-wrap:wrap!important;max-width:100%!important;white-space:normal!important;margin:0!important}
-html.soe-mobile-app.soe-mobile-landscape .command-panel[data-soe-map-action="build"] #tabContent .ec909-building-row :is(.ec909-build-button,.soe-max-build){
- width:100%!important;box-sizing:border-box!important;min-height:32px!important;margin-top:3px!important;padding:5px!important
-}
-html.soe-mobile-app.soe-mobile-landscape .command-panel[data-soe-map-action="build"] #tabContent .soe469-build-stat{
- grid-template-columns:54px minmax(0,1fr)!important;gap:4px!important;min-width:0!important
-}
-/* Fleet movement: the half-screen pane scrolls vertically, never clips the
-   form, and uses the actual list width (not the whole phone's viewport). */
-html.soe-mobile-app.soe-mobile-landscape .command-panel[data-soe-map-action="move"] #tabContent>.soe-war-move{
- width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;padding:6px!important;border-width:1px!important
-}
-html.soe-mobile-app.soe-mobile-landscape .command-panel[data-soe-map-action="move"] #tabContent .soe-war-move h3{
- font-size:14px!important;line-height:1.25!important;margin:0 0 5px!important;overflow-wrap:anywhere!important
-}
-html.soe-mobile-app.soe-mobile-landscape .command-panel[data-soe-map-action="move"] #tabContent .soe-war-move .hint{
- font-size:11px!important;line-height:1.35!important;margin:5px 0!important;white-space:normal!important;overflow-wrap:anywhere!important
-}
-html.soe-mobile-app.soe-mobile-landscape .command-panel[data-soe-map-action="move"] #tabContent .soe-destination-select{
- display:block!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important;
- min-height:34px!important;font-size:16px!important;margin:4px 0 7px!important;padding:4px!important
-}
-html.soe-mobile-app.soe-mobile-landscape .command-panel[data-soe-map-action="move"] #tabContent .soe-transfer-box{
- width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;padding:5px!important;margin:6px 0 0!important
-}
-html.soe-mobile-app.soe-mobile-landscape .command-panel[data-soe-map-action="move"] #tabContent .soe-transfer-grid{
- display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:4px!important;width:100%!important;min-width:0!important;container:soe-move-list / inline-size
-}
-html.soe-mobile-app.soe-mobile-landscape .command-panel[data-soe-map-action="move"] #tabContent .soe-transfer-row{
- display:grid!important;grid-template-columns:minmax(0,1fr) 48px!important;grid-template-areas:"name name" "quantity max"!important;
- align-items:center!important;justify-content:stretch!important;gap:4px!important;padding:5px!important;box-sizing:border-box!important;min-width:0!important;max-width:100%!important
-}
-html.soe-mobile-app.soe-mobile-landscape .command-panel[data-soe-map-action="move"] #tabContent .soe-transfer-row>span{
- grid-area:name!important;display:block!important;min-width:0!important;font-size:12px!important;font-weight:700!important;line-height:1.2!important;
- white-space:normal!important;overflow-wrap:anywhere!important
-}
-html.soe-mobile-app.soe-mobile-landscape .command-panel[data-soe-map-action="move"] #tabContent .soe-transfer-row>span>small{
- display:block!important;font-size:10px!important;line-height:1.3!important;font-weight:400!important;white-space:normal!important;overflow-wrap:anywhere!important
-}
-html.soe-mobile-app.soe-mobile-landscape .command-panel[data-soe-map-action="move"] #tabContent .soe-transfer-row>input{
- grid-area:quantity!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important;
- height:34px!important;min-height:34px!important;margin:0!important;padding:4px!important;font-size:16px!important
-}
-html.soe-mobile-app.soe-mobile-landscape .command-panel[data-soe-map-action="move"] #tabContent .soe-transfer-row>button{
- grid-area:max!important;box-sizing:border-box!important;min-width:0!important;width:100%!important;min-height:34px!important;height:34px!important;margin:0!important;padding:3px!important;font-size:11px!important
-}
-@container soe-move-list (min-width:340px){
- html.soe-mobile-app.soe-mobile-landscape .command-panel[data-soe-map-action="move"] #tabContent .soe-transfer-row{
-  grid-template-columns:minmax(0,1fr) minmax(0,40%) 48px!important;grid-template-areas:"name quantity max"!important
- }
-}
-html.soe-mobile-app.soe-mobile-landscape .command-panel[data-soe-map-action="move"] #tabContent .soe-transfer-controls{
- display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:4px!important;margin:6px 0!important;width:100%!important;min-width:0!important
-}
-html.soe-mobile-app.soe-mobile-landscape .command-panel[data-soe-map-action="move"] #tabContent .soe-transfer-controls button{
- min-width:0!important;max-width:100%!important;min-height:34px!important;box-sizing:border-box!important;padding:4px!important;font-size:11px!important;white-space:normal!important;overflow-wrap:anywhere!important
-}
-html.soe-mobile-app.soe-mobile-landscape .command-panel[data-soe-map-action="move"] #tabContent button[data-action="move"]{
- display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;width:100%!important;min-width:0!important;max-width:100%!important;
- min-height:38px!important;height:auto!important;box-sizing:border-box!important;padding:6px!important;gap:4px!important;text-align:center!important
-}
-html.soe-mobile-app.soe-mobile-landscape .command-panel[data-soe-map-action="move"] #tabContent button[data-action="move"]>img,
-html.soe-mobile-app.soe-mobile-landscape .command-panel[data-soe-map-action="move"] #tabContent button[data-action="move"] .ui-art-copy>small,
-html.soe-mobile-app.soe-mobile-landscape .command-panel[data-soe-map-action="move"] #tabContent button[data-action="move"]>.ui-art-chevron{display:none!important}
-html.soe-mobile-app.soe-mobile-landscape .command-panel[data-soe-map-action="move"] #tabContent button[data-action="move"] .ui-art-copy>strong{
- font-size:13px!important;line-height:1.2!important;white-space:normal!important;overflow-wrap:anywhere!important;text-align:center!important
-}
-</style>
-
 <script id="soe498-exact-browser-preview">
 const SOE498_BROWSER=(()=>{
 // SoE Phase 5C.4 — exact arithmetic for a synthetic settlement preview.
